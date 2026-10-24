@@ -71,6 +71,10 @@ manifest, `${VAR}` expanded) plus a site `title` and `notice_file`. `--single` u
 layout for a one-book manifest; `--force` re-parses everything. The exit status is non-zero if any
 book fails. PDF figures are converted to SVG when `pdftocairo` (poppler) is installed.
 
+## Writing a book for texgraph
+
+See [docs/WRITING.md](docs/WRITING.md) for a template and the conventions that give a complete dependency graph.
+
 ## Configuring a book (`texgraph.toml`)
 
 Optional. Put it next to `main.tex`, or in `~/.texgraph/<book>/config.toml` if the book folder is
