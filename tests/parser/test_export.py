@@ -211,10 +211,6 @@ def _figure_book(tmp_path: Path) -> Path:
 
 
 @pytest.mark.skipif(not pdfsvg.available(), reason="pdftocairo (poppler) not installed")
-needs_poppler = pytest.mark.skipif(shutil.which("pdftocairo") is None, reason="pdftocairo (poppler) not installed")
-
-
-@needs_poppler
 def test_pdf_figures_become_svg(tmp_path):
     book = _figure_book(tmp_path)
     cache = tmp_path / "cache"
@@ -255,7 +251,7 @@ XFIG_LEBL = r"""\begin{picture}(0,0)%
 """
 
 
-@needs_poppler
+@pytest.mark.skipif(not pdfsvg.available(), reason="pdftocairo (poppler) not installed")
 def test_xfig_labels_positioned_over_drawing(tmp_path):
     """xfig .pdf_t: every \\put label over the drawing at ((x-x0)/W, (y-y0)/H), baseline on the point."""
     body = r"\begin{figure}\myincludepdft{over}{alt}\caption{C}\end{figure} Text \myincludepdft{over}{alt}."
