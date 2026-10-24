@@ -28,11 +28,16 @@ test('clicking a result header opens the DAG panel and keeps the reader position
   expect(id, 'a result below scrollTop 3000').toBeTruthy();
   await scrollReaderTo(page, page.locator(`section.result[data-node-id="${id}"] .result-header`).first());
   expect(await scrollTop(page)).toBeGreaterThanOrEqual(Math.min(start, max) - 500);
-  const before = await scrollTop(page);
-  await page.locator(`section.result[data-node-id="${id}"] .result-header`).first().click();
+  // The panel narrows the reader; with the contents sidebar open the text reflows, so scrollTop may change: the
+  // clicked header must stay where it was on screen.
+  const header = page.locator(`section.result[data-node-id="${id}"] .result-header`).first();
+  const onScreen = () => header.evaluate((h) =>
+    h.getBoundingClientRect().top - h.closest('[data-testid="reader"]')!.getBoundingClientRect().top);
+  const before = await onScreen();
+  await header.click();
   await expect(panel(page)).toBeVisible();
   await waitRoot(page, id!);
-  expect(await scrollTop(page)).toBe(before);
+  await expect.poll(async () => Math.abs((await onScreen()) - before)).toBeLessThanOrEqual(1);
 });
 
 test('plain click on a cross-ref re-roots the DAG and does not scroll', async ({ page, request }) => {

@@ -9,13 +9,23 @@ const XLINK = 'http://www.w3.org/1999/xlink'
 interface Props {
   html: string
   proofsCollapsed: boolean
+  /** Called with the mounted book (after first paint) and with null on unmount. Must be a stable function. */
+  onReady?(api: ReaderApi | null): void
+}
+
+/** What the reader exposes to its neighbours (the table of contents). */
+export interface ReaderApi {
+  scroller: HTMLElement
+  root: HTMLElement
+  /** Scroll the element with this id to `offset` px below the reader's top, re-applied until the layout settles. */
+  scrollToTop(id: string, offset: number): void
 }
 
 /**
  * The book. book.html is written into the DOM once per `html` value (imperatively, never by React
  * reconciliation); everything afterwards is classes toggled on existing elements plus event delegation.
  */
-export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
+export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const restoreNonce = useRef<number | null>(null)
@@ -53,6 +63,69 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
       : null
     return () => { settleRef.current?.(); stopMath?.(); stopTracking?.() }
   }, [html])
+
+  // Hand the mounted book to neighbours. A passive effect, so a consumer's render never delays the first paint.
+  useEffect(() => {
+    if (!onReady) return
+    const scroller = scrollRef.current!
+    const root = rootRef.current!
+    onReady({
+      scroller,
+      root,
+      scrollToTop: (id, offset) => scrollToTop(root, id, offset, settleRef),
+    })
+    return () => onReady(null)
+  }, [html, onReady])
+
+  // Width changes (contents sidebar, DAG panel, divider, window) reflow the text: keep the text that was under the
+  // reader's top in place. The position is the block clicked last (opening the panel keeps the clicked header still), else
+  // the block at the top, as of the last scroll; once the width has changed it is too late to measure.
+  useEffect(() => {
+    const scroller = scrollRef.current!
+    const root = rootRef.current!
+    let width = scroller.clientWidth
+    let kept: ReadingAnchor | null = null
+    let recordRaf = 0
+    let putRaf = 0
+    let frames = 0 // > 0 while putting the position back (those scrolls are ours: not recorded)
+    const record = () => { recordRaf = 0; kept = readingAnchor(scroller, root, true) }
+    const onScroll = () => { if (!recordRaf && frames <= 0) recordRaf = requestAnimationFrame(record) }
+    const onPick = (e: Event) => {
+      cancelAnimationFrame(recordRaf)
+      recordRaf = 0
+      kept = clickedAnchor(scroller, root, e.target) ?? kept
+    }
+    // Reflow is synchronous and off-screen blocks keep their remembered sizes, so a few frames are enough (a long
+    // settle loop here would fight later programmatic scrolls).
+    const put = () => {
+      putRaf = 0
+      const el = kept && anchorElement(root, kept.id)
+      if (el && kept) {
+        const delta = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - kept.off
+        if (Math.abs(delta) >= 0.5) scroller.scrollTop += delta
+      }
+      if (--frames > 0) putRaf = requestAnimationFrame(put)
+    }
+    const ro = new ResizeObserver(() => {
+      if (scroller.clientWidth === width) return
+      width = scroller.clientWidth
+      cancelAnimationFrame(putRaf)
+      frames = 3
+      put()
+    })
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    scroller.addEventListener('click', onPick, true) // before the click opens the panel
+    scroller.addEventListener('keydown', onPick, true)
+    ro.observe(scroller)
+    return () => {
+      cancelAnimationFrame(recordRaf)
+      cancelAnimationFrame(putRaf)
+      ro.disconnect()
+      scroller.removeEventListener('scroll', onScroll)
+      scroller.removeEventListener('click', onPick, true)
+      scroller.removeEventListener('keydown', onPick, true)
+    }
+  }, [])
 
   // Wide displays: mark the ones that overflow (fade + scrollbar) and track whether they are scrolled to the end.
   useEffect(() => {
@@ -187,13 +260,13 @@ function mountBook(root: HTMLElement, html: string) {
 }
 
 /**
- * LaTeX picture labels were typeset at the document's 10pt in a picture `--w` pt wide: size them as that fraction of
- * the figure's rendered width (cqw), so they shrink with the drawing. Figures without --w keep the book size.
+ * LaTeX picture labels: 11pt (matches the source's \SetFigFont with MathJax's wider math) in a picture `--w` pt wide.
+ * Size them as that fraction of the figure's rendered width (cqw), so they shrink with the drawing.
  */
 function scaleFigureLabels(root: HTMLElement) {
   for (const fig of root.querySelectorAll<HTMLElement>('.xfig')) {
     const w = parseFloat(fig.style.getPropertyValue('--w'))
-    if (w > 0) fig.style.setProperty('--xfig-fs', `${(1000 / w).toFixed(3)}cqw`)
+    if (w > 0) fig.style.setProperty('--xfig-fs', `${(1100 / w).toFixed(3)}cqw`)
   }
 }
 
@@ -203,7 +276,7 @@ function blocksOf(root: HTMLElement): HTMLCollection {
 }
 
 /** The block under the reader's top edge, as a ReadingAnchor (null for an empty book). */
-function readingAnchor(scroller: HTMLElement, root: HTMLElement): ReadingAnchor | null {
+function readingAnchor(scroller: HTMLElement, root: HTMLElement, exact = false): ReadingAnchor | null {
   const blocks = blocksOf(root)
   if (!blocks.length) return null
   const viewTop = scroller.getBoundingClientRect().top
@@ -216,7 +289,18 @@ function readingAnchor(scroller: HTMLElement, root: HTMLElement): ReadingAnchor 
   }
   const b = blocks[lo] as HTMLElement
   const id = b.id || b.dataset.nodeId || `~${lo}`
-  return { id, off: Math.round(b.getBoundingClientRect().top - viewTop) }
+  const off = b.getBoundingClientRect().top - viewTop
+  return { id, off: exact ? off : Math.round(off) }
+}
+
+/** The top-level block containing `target`, as an exact ReadingAnchor (null outside the book). */
+function clickedAnchor(scroller: HTMLElement, root: HTMLElement, target: EventTarget | null): ReadingAnchor | null {
+  const container = root.querySelector(':scope > article') ?? root
+  let b = target instanceof Element ? target : null
+  while (b && b.parentElement !== container) b = b.parentElement
+  if (!(b instanceof HTMLElement)) return null
+  const id = b.id || b.dataset.nodeId || `~${Array.prototype.indexOf.call(container.children, b)}`
+  return { id, off: b.getBoundingClientRect().top - scroller.getBoundingClientRect().top }
 }
 
 function anchorElement(root: HTMLElement, id: string): HTMLElement | null {
@@ -475,6 +559,18 @@ function jump(root: HTMLElement, id: string, settleRef: { current: (() => void) 
   el.classList.add('flash')
   window.clearTimeout(flashTimers.get(el))
   flashTimers.set(el, window.setTimeout(() => el.classList.remove('flash'), FLASH_MS))
+}
+
+/** Put an element `offset` px below the reader's top (no flash, no store change), until the layout settles. */
+function scrollToTop(root: HTMLElement, id: string, offset: number, settleRef: { current: (() => void) | null }) {
+  const el = byId(root, id)
+  const scroller = root.closest<HTMLElement>('.reader')
+  if (!el || !scroller) return
+  settleRef.current?.()
+  settleRef.current = settle(scroller, () => {
+    const delta = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - offset
+    if (Math.abs(delta) >= 1) scroller.scrollTop += delta
+  })
 }
 
 function markSelected(root: HTMLElement, prev: string | null, next: string | null) {

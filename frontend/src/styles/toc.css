@@ -1,0 +1,87 @@
+/* texgraph — toc.css: table of contents on the left of the reader, and its header toggle. Requires tokens.css. */
+
+/* header toggle: before the title, borderless icon button */
+.toc-toggle {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--control-h); height: var(--control-h); margin-left: calc(-1 * var(--space-2)); padding: 0;
+  color: var(--fg-muted); background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+  transition: background-color .12s, color .12s;
+}
+.toc-toggle:hover { color: var(--fg); background: var(--surface-2); }
+.toc-toggle:active { background: var(--surface-3); }
+.toc-toggle[aria-pressed="true"] { color: var(--fg); }
+
+.toc {
+  flex: none; width: 260px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg-sunk); border-right: 1px solid var(--border);
+  font: var(--text-ui)/1.35 var(--font-sans); color: var(--fg);
+  padding-bottom: var(--space-6);
+  scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+}
+.toc-label {
+  position: sticky; top: 0; z-index: 1;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  background: var(--bg-sunk);
+  font: 600 var(--text-ui-xs)/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.toc-list { list-style: none; margin: 0; padding: 0; }
+
+/* one row: [chevron] number title; the item fills the row so the hover / current band spans the sidebar */
+.toc-row { position: relative; }
+.toc-item {
+  --indent: 0px;
+  display: flex; gap: 6px; align-items: baseline; width: 100%;
+  padding: 4px var(--space-3) 4px calc(28px + var(--indent));
+  font: inherit; color: inherit; text-align: left;
+  background: transparent; border: 0; border-radius: 0; cursor: pointer;
+}
+.toc-item:hover { background: var(--surface-2); }
+.toc-item:focus-visible { outline-offset: -2px; }
+.toc-item[aria-current="true"] { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--fg); }
+.toc-num { flex: none; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.toc-title { min-width: 0; overflow-wrap: break-word; }
+.toc-title mjx-container { font-size: 105% !important; }
+
+.toc-part > .toc-row > .toc-item {
+  margin-top: var(--space-3); padding-left: var(--space-4);
+  font-size: var(--text-ui-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-muted);
+}
+.toc-chapter > .toc-row > .toc-item { font-weight: 600; padding-top: 5px; padding-bottom: 5px; }
+.toc-section > .toc-row > .toc-item { --indent: 12px; }
+.toc-subsection > .toc-row > .toc-item { --indent: 24px; color: var(--fg-muted); }
+.toc-subsection > .toc-row > .toc-item[aria-current="true"] { color: var(--fg); }
+
+.toc-chevron {
+  --indent: 0px;
+  position: absolute; z-index: 1; top: 3px; left: calc(7px + var(--indent));
+  width: 18px; height: 18px; padding: 0;
+  background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--fg-faint); cursor: pointer;
+}
+.toc-chevron::before {
+  content: ""; position: absolute; top: 6px; left: 6px; width: 5px; height: 5px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+  transition: transform .12s;
+}
+.toc-chevron[aria-expanded="true"]::before { top: 5px; transform: rotate(45deg); }
+.toc-chevron:hover { color: var(--fg); background: var(--surface-3); }
+.toc-section > .toc-row > .toc-chevron { --indent: 12px; }
+.toc-chapter > .toc-row > .toc-chevron { top: 4px; }
+
+.toc-backdrop { display: none; }
+
+/* narrow screens: a drawer over the reader */
+@media (max-width: 899px) {
+  .toc {
+    position: fixed; z-index: 40; top: var(--header-h); bottom: 0; left: 0;
+    width: min(300px, 85vw); box-shadow: var(--shadow-pop);
+  }
+  .toc-backdrop {
+    display: block; position: fixed; z-index: 39; inset: var(--header-h) 0 0 0;
+    background: rgba(20, 20, 18, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-chevron::before { transition: none; }
+}

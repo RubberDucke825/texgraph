@@ -5,6 +5,7 @@ import './styles/tokens.css'
 import './styles/reader.css'
 import './styles/library.css'
 import './styles/app.css'
+import './styles/toc.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

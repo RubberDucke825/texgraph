@@ -336,20 +336,24 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .book-root figcaption { font-size: 0.94em; line-height: 1.5; text-wrap: balance; }
 .book-root .caption-label { font-weight: 600; }
 
-/* LaTeX picture: the drawing plus its \put labels at % positions (alignment transform inline, from the parser).
-   --w is the picture's natural width; Reader.tsx sets --xfig-fs so labels keep their size relative to the drawing
-   when the figure is narrower than that (container units, the figure is the container). */
+/* LaTeX picture: the drawing plus its \put labels (position, alignment, rotation and colour all inline, from the
+   parser: never set top/bottom/transform here). --w is the picture's natural width; Reader.tsx sets --xfig-fs so
+   labels keep their size relative to the drawing when the figure is narrower (container units). Labels may sit
+   outside the box, so overflow stays visible. */
 .book-root .xfig {
   position: relative; display: inline-block; vertical-align: middle;
   width: min(100%, var(--w, 100%)); max-width: 100%;
   container-type: inline-size; text-align: left; line-height: 1.2;
 }
 .book-root .xfig > img { display: block; width: 100%; height: auto; }
-.book-root .xfig-label { position: absolute; white-space: nowrap; font-size: var(--xfig-fs, 1em); }
+.book-root .xfig-label { position: absolute; white-space: nowrap; line-height: 1; pointer-events: none; font-size: var(--xfig-fs, 11pt); }
 
 /* Line art is black on transparent and would vanish on the dark theme: invert the drawing (hue-rotate keeps
    colours roughly right), never its labels, which are text in the theme colour. */
 :root[data-theme="dark"] .book-root img.graphic[src$=".svg" i] { filter: invert(1) hue-rotate(180deg); }
+/* labels the source colours explicitly (e.g. grey) follow the drawing's inversion, so they stay legible */
+:root[data-theme="dark"] .book-root .xfig-label[style*="color"] { filter: invert(1) hue-rotate(180deg); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .book-root img.graphic[src$=".svg" i] { filter: invert(1) hue-rotate(180deg); }
+  :root:not([data-theme="light"]) .book-root .xfig-label[style*="color"] { filter: invert(1) hue-rotate(180deg); }
 }

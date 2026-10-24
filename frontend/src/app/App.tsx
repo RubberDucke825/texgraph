@@ -5,9 +5,10 @@ import type { ParseReport } from '../types/graph'
 import { DagPanel } from '../dag/DagPanel'
 import { injectTypeColors } from '../dag/typeStyle'
 import { Library } from '../library/Library'
-import { Reader } from '../reader/Reader'
+import { Reader, type ReaderApi } from '../reader/Reader'
+import { Toc } from '../reader/Toc'
 import { SplitPane } from './SplitPane'
-import { LS_PROOFS_COLLAPSED, readLS, writeLS } from './storage'
+import { LS_PROOFS_COLLAPSED, LS_TOC_OPEN, readLS, writeLS } from './storage'
 import { useTheme, type Theme } from './useTheme'
 
 type Load =
@@ -116,6 +117,39 @@ function LibraryPage(props: ThemeProps) {
   )
 }
 
+// Below this width the contents open as a drawer over the reader; below WIDE they start closed.
+const NARROW = '(max-width: 899px)'
+const WIDE = 1100
+
+function useMedia(query: string): boolean {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const on = () => setMatch(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [query])
+  return match
+}
+
+function initialTocOpen(): boolean {
+  if (window.matchMedia(NARROW).matches) return false
+  const stored = readLS(LS_TOC_OPEN)
+  return stored == null ? window.innerWidth >= WIDE : stored === 'true'
+}
+
+function TocButton({ open, onClick }: { open: boolean; onClick(): void }) {
+  return (
+    <button className="toc-toggle" data-testid="toc-toggle" aria-label="Table of contents" title="Table of contents"
+      aria-pressed={open} onClick={onClick}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3">
+        <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+        <path d="M6 2.5v11M3.2 5.5h1.3M3.2 7.5h1.3M3.2 9.5h1.3" />
+      </svg>
+    </button>
+  )
+}
+
 function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): void }) {
   const graph = useSession((s) => s.graph)
   const setGraph = useSession((s) => s.setGraph)
@@ -125,6 +159,9 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
   const [load, setLoad] = useState<Load>({ state: 'loading', step: 'Checking for changes…' })
   const [report, setReport] = useState<ParseReport | null>(null)
   const [proofsCollapsed, setProofsCollapsed] = useState(() => readLS(LS_PROOFS_COLLAPSED) === 'true')
+  const [readerApi, setReaderApi] = useState<ReaderApi | null>(null)
+  const [tocOpen, setTocOpen] = useState(initialTocOpen)
+  const narrow = useMedia(NARROW)
 
   useMathJaxCss()
 
@@ -169,6 +206,14 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
     setProofsCollapsed(next)
   }
 
+  // (The reader keeps its text in place when the inline sidebar changes its width.)
+  const toggleToc = () => {
+    const next = !tocOpen
+    if (!narrow) writeLS(LS_TOC_OPEN, String(next))
+    setTocOpen(next)
+  }
+  const closeDrawer = useCallback(() => setTocOpen(false), [])
+
   const book = graph?.raw.book
   const title = book?.title || book?.name || 'texgraph'
   useEffect(() => { document.title = book ? `${title} · texgraph` : 'texgraph' }, [book, title])
@@ -177,6 +222,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
   return (
     <div className="app">
       <header className="app-header">
+        {load.state === 'ready' && <TocButton open={tocOpen} onClick={toggleToc} />}
         <h1 className="app-title" title={book?.path}>{title}</h1>
         <a className="app-library-link" href={bookName() ? siteRoot() : `${pageDir()}library`} data-testid="library-link">Library</a>
         <ParseStatus report={report} />
@@ -208,7 +254,13 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
         <SplitPane
           open={panelOpen}
           onClose={closePanel}
-          left={<Reader html={load.html} proofsCollapsed={proofsCollapsed} />}
+          left={
+            <>
+              {tocOpen && narrow && <div className="toc-backdrop" onClick={closeDrawer} />}
+              {tocOpen && <Toc api={readerApi} onNavigate={narrow ? closeDrawer : undefined} />}
+              <Reader html={load.html} proofsCollapsed={proofsCollapsed} onReady={setReaderApi} />
+            </>
+          }
           right={<DagPanel />}
         />
       )}
