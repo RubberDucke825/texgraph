@@ -1,1 +1,1390 @@
 \chapter{The Real and Complex Number Systems}\label{ch:numbers}
+
+Analysis is the study of limits, and limits need a number system without holes. The rational
+numbers are perfectly good for arithmetic, yet a sequence of rationals can creep ever closer to a
+``place'' where no rational number sits. This chapter makes that defect precise, isolates the
+single property (the least-upper-bound property) that repairs it, and fixes the axioms on which
+the rest of the book is built: the field axioms (\cref{def:field}), the order axioms
+(\cref{def:ordered-set,def:ordered-field}) and the least-upper-bound property
+(\cref{def:lub-property}). We then derive the basic structure of the real line, build the complex
+numbers and Euclidean spaces on top of it, and close by constructing an ordered field with the
+least-upper-bound property out of the rationals, so that the axioms are known to be consistent.
+
+\section{Rational numbers and their gaps}\label{sec:numbers-rationals}
+
+We take for granted the positive integers $\N = \set{1, 2, 3, \dots}$, the integers $\Z$ and the
+rational numbers $\Q$, together with their usual arithmetic and order. In particular we use the
+principle of induction and its equivalent form, the \emph{well-ordering principle}: every nonempty
+set of integers that is bounded below has a least element (and every nonempty set of integers that
+is bounded above has a largest element). Every rational number can be written as $m/n$ with
+$m \in \Z$, $n \in \N$, and $m, n$ not both even.
+
+\begin{remark}
+Once \cref{def:ordered-field} is available we shall see that $\Q$ is an ordered field; we use this
+freely, since every property of an ordered field listed in \cref{sec:numbers-fields} is a familiar
+rule of rational arithmetic. In \cref{sec:numbers-dedekind} the rationals are the raw material from
+which the real numbers are built, and there we use nothing about $\Q$ beyond these rules, the
+well-ordering principle, and \cref{lem:numbers-q-archimedean} below.
+\end{remark}
+
+\begin{lemma}[Parity of squares]\label{lem:numbers-even-square}
+If $n$ is an integer and $n^2$ is even, then $n$ is even.
+\end{lemma}
+
+\begin{proof}
+If $n$ is odd, write $n = 2k + 1$ with $k \in \Z$. Then $n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$ is
+odd. So an integer with even square cannot be odd.
+\end{proof}
+
+\begin{example}[No rational square root of two]\label{ex:sqrt2-irrational}
+There is no rational number $p$ with $p^2 = 2$.
+\end{example}
+
+\begin{proof}
+Suppose $p = m/n$ with $m \in \Z$, $n \in \N$, not both even, and $p^2 = 2$. Then $m^2 = 2n^2$ is
+even, so $m$ is even by \cref{lem:numbers-even-square}; write $m = 2k$. Then $4k^2 = 2n^2$, so
+$n^2 = 2k^2$ is even and $n$ is even by \cref{lem:numbers-even-square} again. Both $m$ and $n$ are
+even, a contradiction.
+\end{proof}
+
+The next fact is the rational version of a property we shall later prove for the real numbers
+(\cref{thm:archimedean}). For the rationals it is a matter of clearing denominators.
+
+\begin{lemma}[Archimedean property of the rationals]\label{lem:numbers-q-archimedean}
+If $h$ and $x$ are rational and $h > 0$, then there is $N \in \N$ with $Nh > x$.
+\end{lemma}
+
+\begin{proof}
+Write $h = c/d$ and $x = a/b$ with $a \in \Z$ and $b, c, d \in \N$ (here $c \ge 1$ because
+$h > 0$). Put $N = \abs{a}\, d + 1$. Since $c \ge 1$ and $b \ge 1$,
+\[
+  Nh = \frac{Nc}{d} \ge \frac{N}{d} = \abs{a} + \frac{1}{d} > \abs{a} \ge \frac{\abs{a}}{b} \ge x. \qedhere
+\]
+\end{proof}
+
+The rationals do not merely miss $\sqrt{2}$; they miss it in a way that leaves a ``gap'': the
+rationals below the would-be square root have no largest element, and those above it have no
+smallest.
+
+\begin{example}[A gap in the rationals]\label{ex:numbers-gap-sets}
+Let $A = \set{p \in \Q : p > 0,\ p^2 < 2}$ and $B = \set{p \in \Q : p > 0,\ p^2 > 2}$. Then $A$ has
+no largest element and $B$ has no smallest element.
+\end{example}
+
+\begin{proof}
+For a rational $p > 0$ put
+\begin{equation}\label{eq:numbers-gap-map}
+  q = p - \frac{p^2 - 2}{p + 2} = \frac{2p + 2}{p + 2},
+  \qquad\text{so that}\qquad
+  q^2 - 2 = \frac{2(p^2 - 2)}{(p + 2)^2}.
+\end{equation}
+Indeed $(2p + 2)^2 - 2(p + 2)^2 = 2p^2 - 4$. Clearly $q$ is rational and $q > 0$. If $p \in A$, then
+$p^2 - 2 < 0$, so $q > p$ by the first formula and $q^2 < 2$ by the second; thus $q \in A$ and $q$
+exceeds $p$. If $p \in B$, then $p^2 - 2 > 0$, so $q < p$ and $q^2 > 2$; thus $q \in B$ and $q$ is
+smaller than $p$. By \cref{ex:sqrt2-irrational} every positive rational lies in exactly one of $A$,
+$B$, or has square below $2$ or above $2$, so nothing is lost by this dichotomy.
+\end{proof}
+
+\section{Ordered sets and least upper bounds}\label{sec:numbers-order}
+
+The gap exhibited in \cref{ex:numbers-gap-sets} is a statement about order alone, so we first
+study order in the abstract.
+
+\begin{definition}[Ordered set]\label{def:ordered-set}
+Let $S$ be a set. An \emph{order} on $S$ is a relation, written $<$, with the following two
+properties.
+\begin{enumerate}[label=(O\arabic*)]
+\item \emph{Trichotomy.} For all $x, y \in S$ exactly one of $x < y$, $x = y$, $y < x$ holds.
+\item \emph{Transitivity.} For all $x, y, z \in S$, if $x < y$ and $y < z$ then $x < z$.
+\end{enumerate}
+A set together with an order is an \emph{ordered set}. We write $y > x$ for $x < y$, and
+$x \le y$ for ``$x < y$ or $x = y$''. By trichotomy, $x \le y$ and $y \le x$ together force
+$x = y$, and $x \le y$ fails exactly when $y < x$.
+\end{definition}
+
+\begin{example}[Ordered sets]\label{ex:numbers-ordered-sets}
+\begin{enumerate}[label=(\alph*)]
+\item $\Q$ with its usual order is an ordered set, and so is every subset of an ordered set, with
+the inherited order.
+\item On $\Q \times \Q$ declare $(a, b) < (c, d)$ if $a < c$, or if $a = c$ and $b < d$
+(the \emph{dictionary order}). Checking the cases shows that \cref{def:ordered-set} holds.
+\item The relation ``$E$ is a proper subset of $F$'' on the family of all subsets of $\set{1, 2}$
+is transitive but violates trichotomy: neither $\set{1} \subsetneq \set{2}$ nor
+$\set{2} \subsetneq \set{1}$. So it is not an order in the sense of \cref{def:ordered-set}.
+\end{enumerate}
+\end{example}
+
+\begin{definition}[Bounds]\label{def:upper-bound}
+Let $S$ be an ordered set and $E \subseteq S$. An element $\beta \in S$ is an \emph{upper bound}
+of $E$ if $x \le \beta$ for every $x \in E$; if $E$ has an upper bound it is \emph{bounded above}.
+Similarly $\beta$ is a \emph{lower bound} of $E$ if $\beta \le x$ for every $x \in E$, and $E$ is
+\emph{bounded below} if it has a lower bound. A set bounded above and below is \emph{bounded}.
+\end{definition}
+
+\begin{definition}[Supremum and infimum]\label{def:sup}
+Let $S$ be an ordered set and $E \subseteq S$. An element $\alpha \in S$ is a \emph{least upper
+bound}, or \emph{supremum}, of $E$ if
+\begin{enumerate}[label=(\alph*)]
+\item $\alpha$ is an upper bound of $E$, and
+\item no $\gamma < \alpha$ is an upper bound of $E$.
+\end{enumerate}
+We then write $\alpha = \sup E$. Dually, $\alpha$ is a \emph{greatest lower bound}, or
+\emph{infimum}, of $E$, written $\alpha = \inf E$, if $\alpha$ is a lower bound of $E$ and no
+$\gamma > \alpha$ is a lower bound of $E$.
+\end{definition}
+
+The notation $\sup E$ is justified because there is at most one supremum.
+
+\begin{proposition}[Uniqueness of suprema]\label{prop:numbers-sup-unique}
+A subset of an ordered set has at most one supremum and at most one infimum.
+\end{proposition}
+
+\begin{proof}
+Let $\alpha$ and $\alpha'$ both satisfy \cref{def:sup} for $E$. If $\alpha' < \alpha$, then
+$\alpha'$ is an upper bound smaller than $\alpha$, which (b) forbids; symmetrically
+$\alpha < \alpha'$ is impossible. By trichotomy (\cref{def:ordered-set}), $\alpha = \alpha'$. The
+argument for infima is the same with the inequalities reversed.
+\end{proof}
+
+\begin{proposition}[Approximation by elements]\label{prop:numbers-sup-approx}
+Let $E$ be a subset of an ordered set with $\alpha = \sup E$. For every $\gamma < \alpha$ there is
+$x \in E$ with $\gamma < x \le \alpha$. Dually, if $\alpha = \inf E$ and $\gamma > \alpha$, there
+is $x \in E$ with $\alpha \le x < \gamma$.
+\end{proposition}
+
+\begin{proof}
+By \cref{def:sup}(b) $\gamma$ is not an upper bound of $E$, so by \cref{def:upper-bound} some
+$x \in E$ fails $x \le \gamma$, which by trichotomy (\cref{def:ordered-set}) means $\gamma < x$.
+Also $x \le \alpha$ because $\alpha$ is an upper bound. The dual statement is proved the same way.
+\end{proof}
+
+\begin{example}[Suprema inside and outside the set]\label{ex:numbers-sup-examples}
+Work in $\Q$.
+\begin{enumerate}[label=(\alph*)]
+\item The sets $E_1 = \set{r \in \Q : r < 0}$ and $E_2 = \set{r \in \Q : r \le 0}$ both have
+supremum $0$; it belongs to $E_2$ but not to $E_1$. Indeed $0$ is an upper bound of both, and if
+$\gamma < 0$ then $\gamma/2$ lies in $E_1 \subseteq E_2$ and exceeds $\gamma$.
+\item Let $E = \set{1/n : n \in \N}$. Then $\sup E = 1 \in E$ and $\inf E = 0 \notin E$. Here $0$
+is a lower bound, and if $\gamma > 0$ is rational, \cref{lem:numbers-q-archimedean} gives
+$n \in \N$ with $n\gamma > 1$, so $1/n < \gamma$ and $\gamma$ is not a lower bound.
+\end{enumerate}
+\end{example}
+
+\begin{definition}[Least-upper-bound property]\label{def:lub-property}
+An ordered set $S$ has the \emph{least-upper-bound property} if every nonempty subset
+$E \subseteq S$ that is bounded above has a supremum in $S$. It has the
+\emph{greatest-lower-bound property} if every nonempty subset that is bounded below has an
+infimum in $S$.
+\end{definition}
+
+\begin{example}[The rationals lack the least-upper-bound property]\label{ex:numbers-q-no-lub}
+With $A$ and $B$ as in \cref{ex:numbers-gap-sets}, the set $A$ is nonempty ($1 \in A$) and bounded
+above in $\Q$ (by $2$), yet it has no supremum in $\Q$. So $\Q$ does not have the property of
+\cref{def:lub-property}.
+\end{example}
+
+\begin{proof}
+We claim that the rational upper bounds of $A$ are exactly the elements of $B$. If $p \in B$ and
+$a \in A$, then $a^2 < 2 < p^2$ with $a, p > 0$, which forces $a < p$; so $p$ is an upper bound.
+Conversely let $u \in \Q$ be an upper bound of $A$. Then $u \ge 1 > 0$. By
+\cref{ex:sqrt2-irrational}, $u^2 \ne 2$. If $u^2 < 2$ then $u \in A$, and \cref{ex:numbers-gap-sets}
+provides an element of $A$ larger than $u$, which is absurd. Hence $u^2 > 2$ and $u \in B$.
+
+A supremum of $A$ would be a smallest element of the set of upper bounds (\cref{def:sup}), that is,
+a smallest element of $B$. By \cref{ex:numbers-gap-sets} there is none.
+\end{proof}
+
+At first sight the least-upper-bound property says nothing about lower bounds. In fact it implies
+its mirror image, by a pleasant trick: the infimum of a set is the supremum of its lower bounds.
+
+\begin{theorem}[Least upper bounds give greatest lower bounds]\label{thm:lub-glb}
+Let $S$ be an ordered set with the least-upper-bound property, and let $B \subseteq S$ be nonempty
+and bounded below. Let $L$ be the set of all lower bounds of $B$. Then $\alpha = \sup L$ exists in
+$S$ and $\alpha = \inf B$. In particular $S$ has the greatest-lower-bound property.
+\end{theorem}
+
+\begin{proof}
+$L$ is nonempty because $B$ is bounded below (\cref{def:upper-bound}). Every $x \in B$ satisfies
+$y \le x$ for all $y \in L$, so every element of $B$ is an upper bound of $L$; as $B \ne \emptyset$,
+$L$ is bounded above. By \cref{def:lub-property} the supremum $\alpha = \sup L$ exists.
+
+If $\gamma < \alpha$, then $\gamma$ is not an upper bound of $L$ (\cref{def:sup}), hence
+$\gamma \notin B$. Thus no element of $B$ is smaller than $\alpha$, i.e.\ $\alpha \le x$ for all
+$x \in B$, and $\alpha \in L$. If $\beta > \alpha$, then $\beta \notin L$ because $\alpha$ is an
+upper bound of $L$. So $\alpha$ is a lower bound of $B$ and no larger element is one: by
+\cref{def:sup}, $\alpha = \inf B$.
+\end{proof}
+
+\section{Fields and ordered fields}\label{sec:numbers-fields}
+
+Order is half of the structure of the number line; arithmetic is the other half. We now list the
+algebraic axioms.
+
+\begin{definition}[Field]\label{def:field}
+A \emph{field} is a set $F$ with two operations, \emph{addition} $(x, y) \mapsto x + y$ and
+\emph{multiplication} $(x, y) \mapsto xy$, each assigning an element of $F$ to every pair of
+elements of $F$, such that the following axioms hold for all $x, y, z \in F$.
+\begin{enumerate}[label=(A\arabic*)]
+\item $x + y = y + x$.
+\item $(x + y) + z = x + (y + z)$.
+\item There is an element $0 \in F$ with $0 + x = x$ for every $x \in F$.
+\item For each $x \in F$ there is an element $-x \in F$ with $x + (-x) = 0$.
+\end{enumerate}
+\begin{enumerate}[label=(M\arabic*)]
+\item $xy = yx$.
+\item $(xy)z = x(yz)$.
+\item There is an element $1 \in F$ with $1 \ne 0$ and $1x = x$ for every $x \in F$.
+\item For each $x \in F$ with $x \ne 0$ there is an element $1/x \in F$ with $x \cdot (1/x) = 1$.
+\end{enumerate}
+\begin{enumerate}[label=(D)]
+\item $x(y + z) = xy + xz$.
+\end{enumerate}
+We write $x - y = x + (-y)$, $x/y = x(1/y)$, $x^{-1} = 1/x$, $2 = 1 + 1$, $3 = 2 + 1$ and so on,
+$x^1 = x$ and $x^{n+1} = x^n x$, and $nx = x + \dots + x$ ($n$ summands) for $n \in \N$. By (A2) and
+(M2), sums and products of several terms may be written without parentheses.
+\end{definition}
+
+\begin{example}[Fields and non-fields]\label{ex:numbers-fields}
+\begin{enumerate}[label=(a)]
+\item $\Q$ with its usual operations is a field.
+\end{enumerate}
+\begin{enumerate}[label=(b)]
+\item The two-element set $\set{0, 1}$ with $1 + 1 = 0$ and the other sums and products as
+usual (\emph{arithmetic modulo $2$}) is a field; in it $2 = 0$.
+\end{enumerate}
+\begin{enumerate}[label=(c)]
+\item $\Z$ satisfies every axiom of \cref{def:field} except (M4): $2$ has no integer reciprocal.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[Consequences of the addition axioms]\label{prop:field-add}
+In a field, for all $x, y, z$:
+\begin{enumerate}[label=(\alph*)]
+\item if $x + y = x + z$ then $y = z$ (cancellation);
+\item if $x + y = x$ then $y = 0$ (so $0$ is unique);
+\item if $x + y = 0$ then $y = -x$ (so negatives are unique);
+\item $-(-x) = x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), using (A1)--(A4) of \cref{def:field},
+\[
+  y = 0 + y = (-x + x) + y = -x + (x + y) = -x + (x + z) = (-x + x) + z = 0 + z = z.
+\]
+Statement (b) is (a) with $z = 0$, since $x + 0 = x$ by (A1) and (A3). Statement (c) is (a) with
+$z = -x$, since $x + (-x) = 0$ by (A4). For (d), $(-x) + x = 0$ by (A1) and (A4), so (c) applied
+to $-x$ gives $x = -(-x)$.
+\end{proof}
+
+\begin{remark}
+The proof of \cref{prop:field-add} uses only (A1)--(A4). The same statements therefore hold in any
+set with an addition satisfying those four axioms; we use this in \cref{sec:numbers-dedekind}.
+\end{remark}
+
+\begin{proposition}[Consequences of the multiplication axioms]\label{prop:field-mult}
+In a field, for all $x, y, z$ with $x \ne 0$:
+\begin{enumerate}[label=(\alph*)]
+\item if $xy = xz$ then $y = z$;
+\item if $xy = x$ then $y = 1$ (so $1$ is unique);
+\item if $xy = 1$ then $y = 1/x$ (so reciprocals are unique);
+\item $1/(1/x) = x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+This is the proof of \cref{prop:field-add} with (M1)--(M4) of \cref{def:field} in place of
+(A1)--(A4). For (a): $y = 1y = ((1/x)x)y = (1/x)(xy) = (1/x)(xz) = ((1/x)x)z = 1z = z$. Then (b),
+(c) are (a) with $z = 1$ and $z = 1/x$. For (d), note $1/x \ne 0$ (otherwise
+$1 = x \cdot 0$, which is $0$ by \cref{prop:numbers-field-mixed} below, whose proof does not use
+this item, contradicting $1 \ne 0$), and apply (c) to $(1/x) \cdot x = 1$.
+\end{proof}
+
+The distributive law is the only axiom linking the two operations, and it is responsible for the
+familiar sign rules.
+
+\begin{proposition}[Mixed rules]\label{prop:numbers-field-mixed}
+In a field, for all $x, y$:
+\begin{enumerate}[label=(\alph*)]
+\item $0x = 0$;
+\item if $x \ne 0$ and $y \ne 0$ then $xy \ne 0$;
+\item $(-x)y = -(xy) = x(-y)$;
+\item $(-x)(-y) = xy$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By (D) and (A3) of \cref{def:field}, $0x + 0x = (0 + 0)x = 0x$, so $0x = 0$ by
+\cref{prop:field-add}(b).
+
+(b) If $xy = 0$, then by (M2)--(M4) and (a),
+$1 = (1/y)(1/x)\, xy = (1/y)(1/x) \cdot 0 = 0$, contradicting (M3).
+
+(c) $(-x)y + xy = (-x + x)y = 0y = 0$ by (D), (A4) and (a), so $(-x)y = -(xy)$ by
+\cref{prop:field-add}(c). The other equality follows by (M1).
+
+(d) By (c) twice and \cref{prop:field-add}(d), $(-x)(-y) = -(x(-y)) = -(-(xy)) = xy$.
+\end{proof}
+
+Now we combine arithmetic with order.
+
+\begin{definition}[Ordered field]\label{def:ordered-field}
+An \emph{ordered field} is a field $F$ (\cref{def:field}) which is also an ordered set
+(\cref{def:ordered-set}) such that, for all $x, y, z \in F$,
+\begin{enumerate}[label=(OF\arabic*)]
+\item if $y < z$ then $x + y < x + z$;
+\item if $x > 0$ and $y > 0$ then $xy > 0$.
+\end{enumerate}
+An element $x$ is \emph{positive} if $x > 0$ and \emph{negative} if $x < 0$.
+\end{definition}
+
+The rationals form an ordered field. The field with two elements of \cref{ex:numbers-fields} does
+not admit any order making it an ordered field (see \cref{prop:numbers-ordered-sums}).
+
+\begin{proposition}[Consequences of the order axioms]\label{prop:ordered-field}
+In an ordered field, for all $x, y, z$:
+\begin{enumerate}[label=(\alph*)]
+\item $x > 0$ if and only if $-x < 0$;
+\item if $x > 0$ and $y < z$ then $xy < xz$; if $x \ge 0$ and $y \le z$ then $xy \le xz$;
+\item if $x < 0$ and $y < z$ then $xy > xz$;
+\item if $x \ne 0$ then $x^2 > 0$; in particular $1 > 0$;
+\item if $0 < x < y$ then $0 < 1/y < 1/x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We use the axioms of \cref{def:field,def:ordered-field} and the rules of
+\cref{prop:field-add,prop:numbers-field-mixed}.
+
+(a) If $x > 0$, then by (OF1) $0 = -x + x > -x + 0 = -x$. If $-x < 0$, then by (OF1)
+$x + (-x) < x + 0$, i.e.\ $0 < x$.
+
+(b) From $y < z$, (OF1) gives $0 = -y + y < -y + z$, so $z - y > 0$. By (OF2), $x(z - y) > 0$, and
+$xz = x(z - y) + xy > 0 + xy = xy$ by (D) and (OF1). The weak version follows, since the cases
+$x = 0$ or $y = z$ give equality.
+
+(c) By (a), $-x > 0$, so (b) gives $(-x)y < (-x)z$, that is $-(xy) < -(xz)$ by
+\cref{prop:numbers-field-mixed}(c). Adding $xy + xz$ to both sides (OF1) yields $xz < xy$.
+
+(d) If $x > 0$, then $x^2 > 0$ by (OF2). If $x < 0$, then $-x > 0$ by (a), so
+$x^2 = (-x)(-x) > 0$ by \cref{prop:numbers-field-mixed}(d). Since $1 \ne 0$ and $1 = 1^2$, we get
+$1 > 0$.
+
+(e) First, $1/x \ne 0$ (\cref{prop:field-mult}(d)). If $1/x < 0$, then (c) would give
+$x \cdot (1/x) < x \cdot 0$... more precisely, applying (b) with the positive factor $x$ to
+$1/x < 0$ gives $1 = x(1/x) < x \cdot 0 = 0$, contradicting (d). So $1/x > 0$, and likewise
+$1/y > 0$. Then $(1/x)(1/y) > 0$ by (OF2), and multiplying $x < y$ by it, using (b), gives
+$1/y < 1/x$.
+\end{proof}
+
+\begin{proposition}[Inequalities between sums]\label{prop:numbers-ordered-sums}
+In an ordered field, for all $x, y, z, w$:
+\begin{enumerate}[label=(\alph*)]
+\item if $x < y$ and $z \le w$ then $x + z < y + w$; in particular positive elements have positive
+sums;
+\item $x < y$ if and only if $-y < -x$;
+\item $n \cdot 1 > 0$ for every $n \in \N$; consequently the elements $1, 2, 3, \dots$ are
+distinct and positive, and an ordered field is never finite.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By (OF1) of \cref{def:ordered-field} and (A1) of \cref{def:field}, $x + z < y + z \le y + w$,
+and transitivity (\cref{def:ordered-set}) finishes. (b) Add $-x - y$ to both sides of $x < y$
+using (OF1); the converse is the same computation. (c) We have $1 > 0$ by
+\cref{prop:ordered-field}(d), and by induction with (a), $(n + 1) \cdot 1 = n \cdot 1 + 1 > 0$.
+Then $(n + 1) \cdot 1 > n \cdot 1$, so the elements $n \cdot 1$ form a strictly increasing,
+hence injective, list.
+\end{proof}
+
+\begin{lemma}[Bernoulli's inequality]\label{lem:numbers-bernoulli}
+In an ordered field, if $x \ge -1$ and $n \in \N$, then $(1 + x)^n \ge 1 + nx$.
+\end{lemma}
+
+\begin{proof}
+For $n = 1$ there is equality. If the claim holds for $n$, multiply it by $1 + x \ge 0$ using
+\cref{prop:ordered-field}(b):
+\[
+  (1 + x)^{n+1} \ge (1 + nx)(1 + x) = 1 + (n + 1)x + nx^2 \ge 1 + (n + 1)x,
+\]
+where the last step uses $nx^2 \ge 0$ (\cref{prop:ordered-field}(d) and
+\cref{prop:numbers-ordered-sums}(a)).
+\end{proof}
+
+The following identity, valid in every field, is the algebraic engine behind roots and behind
+many estimates in later chapters.
+
+\begin{lemma}[Difference of powers]\label{lem:numbers-power-difference}
+In a field, for all $a, b$ and $n \in \N$,
+\begin{equation}\label{eq:numbers-power-difference}
+  b^n - a^n = (b - a)\left(b^{n-1} + b^{n-2}a + \dots + b a^{n-2} + a^{n-1}\right)
+  = (b - a) \sum_{j=0}^{n-1} b^{\,n-1-j} a^j .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By (D) and (M1) of \cref{def:field},
+\[
+  (b - a) \sum_{j=0}^{n-1} b^{n-1-j} a^j = \sum_{j=0}^{n-1} b^{n-j} a^j - \sum_{j=0}^{n-1} b^{n-1-j} a^{j+1}
+  = \sum_{j=0}^{n-1} b^{n-j} a^j - \sum_{j=1}^{n} b^{n-j} a^{j},
+\]
+and all terms cancel except $b^n$ (from $j = 0$) and $-a^n$ (from $j = n$). Here we used
+\cref{prop:numbers-field-mixed}(c) to move the minus signs.
+\end{proof}
+
+\begin{proposition}[Monotonicity of powers]\label{prop:numbers-power-monotone}
+In an ordered field, let $0 \le a < b$ and $n \in \N$. Then $a^n < b^n$ and
+\begin{equation}\label{eq:numbers-power-estimate}
+  0 < b^n - a^n \le n b^{n-1} (b - a).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $0 \le a \le b$ and $k \ge 0$ we have $0 \le a^k \le b^k$, by induction with
+\cref{prop:ordered-field}(b): $a^{k+1} = a \cdot a^k \le a \cdot b^k \le b \cdot b^k$. Hence each
+term $b^{n-1-j} a^j$ in \eqref{eq:numbers-power-difference} lies between $0$ and $b^{n-1}$, and the
+term with $j = 0$ equals $b^{n-1} > 0$. By \cref{prop:numbers-ordered-sums}(a) the sum $\Sigma$ of
+the $n$ terms satisfies $0 < \Sigma \le n b^{n-1}$. Multiplying by $b - a > 0$
+(\cref{prop:ordered-field}(b)) and using \cref{lem:numbers-power-difference} gives
+\eqref{eq:numbers-power-estimate}; in particular $a^n < b^n$.
+\end{proof}
+
+\section{The real field}\label{sec:numbers-reals}
+
+We can now state the theorem on which all of analysis rests. Its proof, a construction from the
+rationals, is deferred to \cref{sec:numbers-dedekind} so that we can first see what the theorem
+buys.
+
+\begin{theorem}[Existence of the real field]\label{thm:reals-exist}
+There exists an ordered field $R$ with the least-upper-bound property that contains $\Q$ as a
+subfield: $\Q \subseteq R$, the operations of $R$ restricted to $\Q$ are the usual rational
+operations, and the order of $R$ restricted to $\Q$ is the usual order.
+\end{theorem}
+
+\begin{definition}[Real numbers]\label{def:numbers-real-field}
+We fix, once and for all, a field $R$ as in \cref{thm:reals-exist}: an ordered field
+(\cref{def:ordered-field}) with the least-upper-bound property (\cref{def:lub-property}) containing
+$\Q$. We denote it $\R$ and call its elements \emph{real numbers}. Elements of $\R \setminus \Q$
+are \emph{irrational}. Thus $\N \subseteq \Z \subseteq \Q \subseteq \R$.
+\end{definition}
+
+\begin{remark}
+One can show that any two ordered fields with the least-upper-bound property are isomorphic: there
+is a bijection between them preserving sums, products and order. We do not need this fact and omit
+its proof; it says that the choice made in \cref{def:numbers-real-field} is immaterial.
+\end{remark}
+
+By \cref{thm:lub-glb}, $\R$ also has the greatest-lower-bound property. The first consequence of
+completeness is that the integers are not bounded in $\R$.
+
+\begin{theorem}[Archimedean property]\label{thm:archimedean}
+If $x, y \in \R$ and $x > 0$, then there is $n \in \N$ with $nx > y$.
+\end{theorem}
+
+\begin{proof}
+Suppose not: then $nx \le y$ for every $n \in \N$, so the set $A = \set{nx : n \in \N}$ is nonempty
+and bounded above by $y$ (\cref{def:upper-bound}). By \cref{def:numbers-real-field} and
+\cref{def:lub-property}, $\alpha = \sup A$ exists. Since $x > 0$ we have $\alpha - x < \alpha$
+(\cref{prop:ordered-field}(a) and (OF1) of \cref{def:ordered-field}), so by
+\cref{prop:numbers-sup-approx} there is $m \in \N$ with $mx > \alpha - x$. Then
+$(m + 1)x > \alpha$, although $(m + 1)x \in A$. This contradicts the choice of $\alpha$ as an upper
+bound of $A$ (\cref{def:sup}).
+\end{proof}
+
+\begin{corollary}[Small reciprocals and large integers]\label{cor:numbers-one-over-n}
+\begin{enumerate}[label=(\alph*)]
+\item For every real $y$ there is $n \in \N$ with $n > y$.
+\item For every real $x > 0$ there is $n \in \N$ with $1/n < x$.
+\item If $x \in \R$ and $0 \le x \le 1/n$ for every $n \in \N$, then $x = 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) is \cref{thm:archimedean} with $x = 1$. For (b), \cref{thm:archimedean} with $y = 1$ gives
+$nx > 1$; multiplying by $1/n > 0$ (\cref{prop:ordered-field}(b),(e)) gives $x > 1/n$. For (c), if
+$x > 0$, then (b) provides $n$ with $1/n < x$, contrary to the hypothesis.
+\end{proof}
+
+\begin{lemma}[Integer part]\label{lem:numbers-integer-part}
+For every $x \in \R$ there is a unique integer $m$ with $m \le x < m + 1$.
+\end{lemma}
+
+\begin{proof}
+By \cref{cor:numbers-one-over-n}(a) there are $n_1, n_2 \in \N$ with $n_1 > x$ and $n_2 > -x$, so
+$-n_2 < x < n_1$ (\cref{prop:numbers-ordered-sums}(b)). The set of integers $k$ with
+$-n_2 \le k \le x$ contains $-n_2$ and is bounded above by $n_1$, so by the well-ordering principle
+it has a largest element $m$. Then $m \le x$, and $m + 1 > x$: otherwise $m + 1$ would be a larger
+member of the same set. If $m < m'$ were two integers with the property, then
+$m' \ge m + 1 > x$, a contradiction; so $m$ is unique.
+\end{proof}
+
+\begin{theorem}[Density of the rationals]\label{thm:q-dense}
+If $x, y \in \R$ and $x < y$, then there is $p \in \Q$ with $x < p < y$.
+\end{theorem}
+
+\begin{proof}
+Since $y - x > 0$, \cref{thm:archimedean} gives $n \in \N$ with $n(y - x) > 1$. Let $m$ be the
+integer part of $nx$ (\cref{lem:numbers-integer-part}), so $m \le nx < m + 1$. Then
+\[
+  nx < m + 1 \le nx + 1 < ny .
+\]
+Dividing by $n > 0$ (\cref{prop:ordered-field}(b),(e)) gives $x < (m + 1)/n < y$, and
+$p = (m + 1)/n$ is rational.
+\end{proof}
+
+Next we show that positive reals have roots of every order. This is the first place where the
+least-upper-bound property produces a number that the rationals lack.
+
+\begin{theorem}[Existence of $n$-th roots]\label{thm:nth-root}
+For every real $x > 0$ and every $n \in \N$ there is exactly one real $y > 0$ with $y^n = x$.
+\end{theorem}
+
+\begin{proof}
+\emph{Uniqueness.} If $0 < y_1 < y_2$ then $y_1^n < y_2^n$ by
+\cref{prop:numbers-power-monotone}, so two different positive numbers cannot both have $n$-th power
+$x$.
+
+\emph{Existence.} Let $E = \set{t \in \R : t > 0,\ t^n < x}$. The number $t_0 = x/(1 + x)$ satisfies
+$0 < t_0 < 1$ and $t_0 < x$, so $t_0^n \le t_0 < x$ (\cref{prop:numbers-power-monotone}); thus
+$t_0 \in E$. If $t > 1 + x$, then $t > 1$ and $t^n \ge t > x$, so $t \notin E$; hence $1 + x$ is an
+upper bound of $E$. By \cref{def:numbers-real-field,def:lub-property}, $y = \sup E$ exists, and
+$y \ge t_0 > 0$. We rule out $y^n < x$ and $y^n > x$; by trichotomy (\cref{def:ordered-set}) this
+leaves $y^n = x$.
+
+Suppose $y^n < x$. By \cref{cor:numbers-one-over-n}(b) choose $h$ with $0 < h < 1$ and
+\[
+  h < \frac{x - y^n}{n (y + 1)^{n-1}} .
+\]
+By \cref{prop:numbers-power-monotone} applied to $y < y + h$,
+\[
+  (y + h)^n - y^n \le n (y + h)^{n-1} h < n (y + 1)^{n-1} h < x - y^n,
+\]
+so $(y + h)^n < x$ and $y + h \in E$. As $y + h > y$, this contradicts \cref{def:sup}.
+
+Suppose $y^n > x$. Put $k = (y^n - x)/(n y^{n-1})$. Then $k > 0$, and $k < y^n/(n y^{n-1}) \le y$,
+so $0 < y - k < y$. If $t \ge y - k$ then, by \cref{prop:numbers-power-monotone},
+\[
+  y^n - t^n \le y^n - (y - k)^n \le n y^{n-1} k = y^n - x
+\]
+when $t < y$, while $t^n \ge y^n > x$ when $t \ge y$. Either way $t^n \ge x$ and $t \notin E$. So
+$y - k$ is an upper bound of $E$ smaller than $y$, again contradicting \cref{def:sup}.
+\end{proof}
+
+We write $y = \sqrt[n]{x} = x^{1/n}$, set $0^{1/n} = 0$, and write $\sqrt{x}$ for $x^{1/2}$.
+
+\begin{corollary}[Roots are monotone and multiplicative]\label{cor:numbers-root-props}
+Let $a, b \ge 0$ be real and $n \in \N$.
+\begin{enumerate}[label=(\alph*)]
+\item $a < b$ if and only if $a^{1/n} < b^{1/n}$.
+\item $(ab)^{1/n} = a^{1/n} b^{1/n}$.
+\item If $c \ge 0$ and $c^2 = a$ then $c = \sqrt{a}$; in particular $\sqrt{a^2} = a$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) If $a^{1/n} < b^{1/n}$ then $a < b$ by \cref{prop:numbers-power-monotone}. If
+$a^{1/n} \ge b^{1/n}$ then, by the same proposition (or equality), $a \ge b$. (b) Both sides are
+$\ge 0$, and by (M1), (M2) of \cref{def:field}, $(a^{1/n} b^{1/n})^n = ab$. If $ab > 0$ the
+uniqueness in \cref{thm:nth-root} gives the claim; if $ab = 0$ both sides vanish
+(\cref{prop:numbers-field-mixed}). (c) is the uniqueness part of \cref{thm:nth-root} for $n = 2$
+(with the case $a = 0$ handled by \cref{prop:numbers-field-mixed}(b)).
+\end{proof}
+
+\begin{example}[The real number $\sqrt{2}$]\label{ex:numbers-sqrt2-real}
+By \cref{thm:nth-root} there is a positive real $\sqrt{2}$ with $(\sqrt 2)^2 = 2$, and by
+\cref{ex:sqrt2-irrational} it is irrational. So $\R \ne \Q$. Moreover $\sqrt{2}$ is the supremum
+in $\R$ of the set $A$ of \cref{ex:numbers-gap-sets}: each $a \in A$ has $a^2 < 2$, so
+$a < \sqrt{2}$ by \cref{cor:numbers-root-props}(a); and if $\gamma < \sqrt{2}$ then
+\cref{thm:q-dense} gives a rational $p$ with $\max(\gamma, 1) < p < \sqrt{2}$, which lies in $A$.
+The gap of $\Q$ is filled.
+\end{example}
+
+\begin{corollary}[Density of the irrationals]\label{cor:numbers-irrationals-dense}
+If $x < y$ are real, there is an irrational number $z$ with $x < z < y$.
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:q-dense} there is a rational $p$ with $x - \sqrt{2} < p < y - \sqrt{2}$. Put
+$z = p + \sqrt{2}$, so $x < z < y$. If $z$ were rational, so would be $z - p = \sqrt{2}$,
+contradicting \cref{ex:numbers-sqrt2-real}.
+\end{proof}
+
+Decimal expansions, which we have used informally since childhood, can now be justified.
+
+\begin{proposition}[Decimal expansions]\label{prop:numbers-decimal}
+Let $x \ge 0$ be real. Define integers $n_0, n_1, n_2, \dots$ recursively: $n_0$ is the integer
+part of $x$, and for $k \ge 1$, $n_k$ is the largest integer with
+\[
+  r_k := n_0 + \frac{n_1}{10} + \frac{n_2}{10^2} + \dots + \frac{n_k}{10^k} \le x .
+\]
+Then $n_k \in \set{0, 1, \dots, 9}$ for $k \ge 1$, $r_k \le x < r_k + 10^{-k}$ for all $k \ge 0$,
+and $x = \sup \set{r_k : k \ge 0}$.
+\end{proposition}
+
+\begin{proof}
+Put $r_0 = n_0$. The estimate $r_k \le x < r_k + 10^{-k}$ holds for $k = 0$ by
+\cref{lem:numbers-integer-part}. Suppose it holds for $k - 1$. Then $0 \le 10^k (x - r_{k-1}) < 10$,
+and the largest integer $n_k$ with $n_k \le 10^k (x - r_{k-1})$ is its integer part
+(\cref{lem:numbers-integer-part}); hence $0 \le n_k \le 9$ and
+$n_k \le 10^k(x - r_{k-1}) < n_k + 1$. Dividing by $10^k$ (\cref{prop:ordered-field}(b),(e)) gives
+$r_k \le x < r_k + 10^{-k}$, completing the induction.
+
+So $x$ is an upper bound of $\set{r_k}$. Let $s < x$. By \cref{cor:numbers-one-over-n}(b) pick
+$m \in \N$ with $1/m < x - s$, and note $10^m = (1 + 9)^m \ge 1 + 9m > m$ by
+\cref{lem:numbers-bernoulli}, so $10^{-m} < 1/m$. Then $r_m > x - 10^{-m} > s$, so $s$ is not an
+upper bound, and $x = \sup\set{r_k}$ by \cref{def:sup}.
+\end{proof}
+
+It is convenient to adjoin two ideal points to $\R$, so that every set has a supremum.
+
+\begin{definition}[Extended real numbers]\label{def:extended-reals}
+The \emph{extended real number system} is $\eR = \R \cup \set{-\infty, +\infty}$, where
+$-\infty$ and $+\infty$ are two new symbols, ordered by keeping the order of $\R$ and declaring
+$-\infty < x < +\infty$ for every $x \in \R$. For $x \in \R$ we adopt the conventions
+\[
+  x + \infty = +\infty, \quad x - \infty = -\infty, \quad \frac{x}{+\infty} = \frac{x}{-\infty} = 0,
+\]
+and $x \cdot (+\infty) = +\infty$, $x \cdot (-\infty) = -\infty$ if $x > 0$, with the signs
+reversed if $x < 0$. Expressions such as $\infty - \infty$ and $0 \cdot \infty$ are left undefined.
+Elements of $\R$ are called \emph{finite}.
+\end{definition}
+
+\begin{remark}
+$\eR$ is an ordered set but not a field: $+\infty$ has no additive inverse. In $\eR$ the number
+$+\infty$ is an upper bound of every set, so the boundedness hypothesis of
+\cref{def:lub-property} becomes vacuous, as the next proposition records.
+\end{remark}
+
+\begin{proposition}[Suprema in the extended reals]\label{prop:numbers-extended-sup}
+Every subset $E$ of $\eR$ has a supremum and an infimum in $\eR$. If $E \subseteq \R$ is nonempty,
+then $\sup E$ is finite exactly when $E$ is bounded above in $\R$, and in that case it agrees with
+the supremum in $\R$.
+\end{proposition}
+
+\begin{proof}
+If $+\infty \in E$, then $\sup E = +\infty$. Otherwise let $E' = E \cap \R$. If $E' = \emptyset$
+then $E \subseteq \set{-\infty}$ and $-\infty$ is the least upper bound. If $E'$ is nonempty but
+not bounded above in $\R$, then no finite number is an upper bound of $E$, and $+\infty$ is the
+only one, so it is the least. If $E'$ is nonempty and bounded above in $\R$, then
+$\alpha = \sup E'$ exists in $\R$ by \cref{def:numbers-real-field,def:lub-property}; it is an upper
+bound of $E$ (since $-\infty < \alpha$), and every upper bound of $E$ in $\eR$ is either
+$+\infty > \alpha$ or a real upper bound of $E'$, hence $\ge \alpha$. In all cases \cref{def:sup}
+is satisfied, by \cref{def:extended-reals}. The infimum is handled symmetrically, using
+\cref{thm:lub-glb} in the last case.
+\end{proof}
+
+\begin{proposition}[Arithmetic of suprema]\label{prop:numbers-sup-algebra}
+Let $A, B \subseteq \R$ be nonempty and bounded above, and let $c > 0$. Write
+$A + B = \set{a + b : a \in A,\ b \in B}$, $cA = \set{ca : a \in A}$ and $-A = \set{-a : a \in A}$.
+Then
+\begin{enumerate}[label=(\alph*)]
+\item $\sup(A + B) = \sup A + \sup B$;
+\item $\sup(cA) = c \sup A$;
+\item $-A$ is bounded below and $\inf(-A) = -\sup A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\alpha = \sup A$ and $\beta = \sup B$; they exist by \cref{def:lub-property}.
+
+(a) For $a \in A$, $b \in B$, $a + b \le \alpha + \beta$ by \cref{prop:numbers-ordered-sums}(a), so
+$\alpha + \beta$ is an upper bound. Given $\gamma < \alpha + \beta$, let
+$\delta = (\alpha + \beta - \gamma)/2 > 0$. By \cref{prop:numbers-sup-approx} there are $a \in A$,
+$b \in B$ with $a > \alpha - \delta$, $b > \beta - \delta$; then $a + b > \gamma$. So by
+\cref{def:sup} $\alpha + \beta = \sup(A + B)$.
+
+(b) $ca \le c\alpha$ for $a \in A$ by \cref{prop:ordered-field}(b). If $\gamma < c\alpha$ then
+$\gamma/c < \alpha$, so some $a \in A$ has $a > \gamma/c$ (\cref{prop:numbers-sup-approx}), whence
+$ca > \gamma$.
+
+(c) By \cref{prop:numbers-ordered-sums}(b), $a \le \alpha$ iff $-\alpha \le -a$, so $-\alpha$ is a
+lower bound of $-A$; and if $\gamma > -\alpha$ then $-\gamma < \alpha$, so some $a \in A$ has
+$a > -\gamma$, i.e.\ $-a < \gamma$. By \cref{def:sup}, $\inf(-A) = -\alpha$.
+\end{proof}
+
+\section{The complex field}\label{sec:numbers-complex}
+
+The equation $x^2 + 1 = 0$ has no real solution (by \cref{prop:ordered-field}(d), squares are
+non-negative). We enlarge $\R$ to a field in which it does.
+
+\begin{definition}[Complex numbers]\label{def:complex}
+A \emph{complex number} is an ordered pair $(a, b)$ of real numbers. Two complex numbers are equal
+when both coordinates agree. The set of complex numbers is denoted $\C$, and for
+$z = (a, b)$ and $w = (c, d)$ we define
+\[
+  z + w = (a + c,\ b + d), \qquad zw = (ac - bd,\ ad + bc).
+\]
+\end{definition}
+
+\begin{theorem}[$\C$ is a field]\label{thm:complex-field}
+With the operations of \cref{def:complex}, $\C$ is a field (\cref{def:field}), with zero element
+$(0, 0)$, unit element $(1, 0)$, negatives $-(a, b) = (-a, -b)$ and, for $(a, b) \ne (0, 0)$,
+\begin{equation}\label{eq:numbers-complex-inverse}
+  \frac{1}{(a, b)} = \left( \frac{a}{a^2 + b^2},\ \frac{-b}{a^2 + b^2} \right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Every axiom is checked coordinatewise, using that $\R$ is a field
+(\cref{def:numbers-real-field,def:field}) together with \cref{prop:numbers-field-mixed}. Let
+$z = (a, b)$, $w = (c, d)$, $u = (e, f)$.
+
+(A1)--(A4) hold because addition is coordinatewise: each coordinate inherits commutativity,
+associativity, the zero $0$ and negatives from $\R$.
+
+(M1): $zw = (ac - bd, ad + bc)$ and $wz = (ca - db, cb + da)$ agree.
+
+(M2): A direct expansion gives
+\[
+  (zw)u = \bigl((ac - bd)e - (ad + bc)f,\ (ac - bd)f + (ad + bc)e\bigr)
+        = (ace - bde - adf - bcf,\ acf - bdf + ade + bce),
+\]
+and $z(wu) = \bigl(a(ce - df) - b(cf + de),\ a(cf + de) + b(ce - df)\bigr)$ expands to the same pair.
+
+(M3): $(1, 0)(a, b) = (1a - 0b, 1b + 0a) = (a, b)$, and $(1, 0) \ne (0, 0)$.
+
+(M4): If $(a, b) \ne (0, 0)$ then $a^2 + b^2 > 0$, by \cref{prop:ordered-field}(d) applied to a
+nonzero coordinate and \cref{prop:numbers-ordered-sums}(a). With $s = a^2 + b^2$,
+\[
+  (a, b)\left( \frac{a}{s}, \frac{-b}{s} \right) = \left( \frac{a^2 + b^2}{s},\ \frac{-ab + ba}{s} \right) = (1, 0).
+\]
+
+(D): $z(w + u) = \bigl(a(c + e) - b(d + f),\ a(d + f) + b(c + e)\bigr)$, which equals
+$(ac - bd, ad + bc) + (ae - bf, af + be) = zw + zu$.
+\end{proof}
+
+\begin{proposition}[The reals inside $\C$]\label{prop:numbers-real-embedding}
+For real $a, b$ we have $(a, 0) + (b, 0) = (a + b, 0)$ and $(a, 0)(b, 0) = (ab, 0)$. Consequently
+the map $a \mapsto (a, 0)$ identifies $\R$ with a subfield of $\C$, and we write $a$ for $(a, 0)$.
+Under this identification, $a \cdot (c, d) = (ac, ad)$ for real $a$.
+\end{proposition}
+
+\begin{proof}
+Immediate from \cref{def:complex} and \cref{prop:numbers-field-mixed}(a):
+$(a, 0)(b, 0) = (ab - 0 \cdot 0, a \cdot 0 + 0 \cdot b) = (ab, 0)$, and
+$(a, 0)(c, d) = (ac - 0d, ad + 0c) = (ac, ad)$.
+\end{proof}
+
+\begin{definition}[Imaginary unit]\label{def:numbers-imaginary-unit}
+The complex number $i = (0, 1)$ is called the \emph{imaginary unit}.
+\end{definition}
+
+\begin{proposition}[Standard form]\label{prop:numbers-standard-form}
+$i^2 = -1$, and every complex number can be written uniquely as $(a, b) = a + bi$ with
+$a, b \in \R$.
+\end{proposition}
+
+\begin{proof}
+By \cref{def:complex,def:numbers-imaginary-unit}, $i^2 = (0 \cdot 0 - 1 \cdot 1, 0 \cdot 1 + 1 \cdot 0)
+= (-1, 0)$, which is $-1$ by \cref{prop:numbers-real-embedding}. Also
+$a + bi = (a, 0) + (b, 0)(0, 1) = (a, 0) + (0, b) = (a, b)$, and uniqueness holds because
+complex numbers with equal coordinates are equal by definition.
+\end{proof}
+
+\begin{example}[$\C$ cannot be ordered]\label{ex:numbers-c-not-ordered}
+There is no order on $\C$ that makes it an ordered field. Indeed, in any ordered field the square
+of a nonzero element is positive and $1 > 0$ (\cref{prop:ordered-field}(d)), so $-1 < 0$
+(\cref{prop:ordered-field}(a)). But $i \ne 0$ and $i^2 = -1$ by \cref{prop:numbers-standard-form}.
+\end{example}
+
+\begin{definition}[Conjugate, real and imaginary parts]\label{def:conjugate}
+For $z = a + bi$ with $a, b$ real, the \emph{complex conjugate} of $z$ is $\cl{z} = a - bi$. The
+real numbers $\Re z = a$ and $\Im z = b$ are the \emph{real part} and \emph{imaginary part} of $z$.
+\end{definition}
+
+\begin{theorem}[Properties of conjugation]\label{thm:conj-props}
+For all $z, w \in \C$:
+\begin{enumerate}[label=(\alph*)]
+\item $\cl{z + w} = \cl{z} + \cl{w}$;
+\item $\cl{zw} = \cl{z} \cdot \cl{w}$;
+\item $z + \cl{z} = 2 \Re z$ and $z - \cl{z} = 2i \Im z$;
+\item $\cl{\cl{z}} = z$, and $\cl{z} = z$ if and only if $z$ is real;
+\item $z\cl{z}$ is real and $z\cl{z} = (\Re z)^2 + (\Im z)^2 \ge 0$, with equality only if $z = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $z = a + bi$, $w = c + di$ (\cref{prop:numbers-standard-form}), and use
+\cref{def:conjugate,def:complex} with the field rules of \cref{thm:complex-field}.
+(a) $\cl{z + w} = (a + c) - (b + d)i = \cl z + \cl w$.
+(b) $zw = (ac - bd) + (ad + bc)i$, so $\cl{zw} = (ac - bd) - (ad + bc)i$, while
+$\cl z\, \cl w = (a - bi)(c - di) = (ac - bd) + (-ad - bc)i$.
+(c) $z + \cl z = 2a$ and $z - \cl z = 2bi$.
+(d) $\cl{\cl z} = a - (-b)i = z$, and $a - bi = a + bi$ iff $b = -b$ iff $b = 0$.
+(e) $z \cl z = (a + bi)(a - bi) = a^2 + b^2 + (ab - ab)i = a^2 + b^2$. This is $\ge 0$, and $> 0$
+unless $a = b = 0$, by \cref{prop:ordered-field}(d) and \cref{prop:numbers-ordered-sums}(a).
+\end{proof}
+
+\begin{definition}[Absolute value]\label{def:complex-abs}
+The \emph{absolute value} of $z \in \C$ is the non-negative real number $\abs{z} = \sqrt{z \cl{z}}$,
+which exists by \cref{thm:conj-props}(e) and \cref{thm:nth-root}. Thus
+$\abs{a + bi} = \sqrt{a^2 + b^2}$.
+\end{definition}
+
+\begin{theorem}[Properties of the absolute value]\label{thm:abs-props}
+For all $z, w \in \C$:
+\begin{enumerate}[label=(\alph*)]
+\item $\abs{z} \ge 0$, and $\abs{z} = 0$ if and only if $z = 0$;
+\item $\abs{\cl{z}} = \abs{z}$;
+\item $\abs{zw} = \abs{z}\abs{w}$;
+\item if $z = x$ is real, then $\abs{x} = x$ for $x \ge 0$ and $\abs{x} = -x$ for $x < 0$; that is,
+$\abs{x} = \max(x, -x)$;
+\item $\abs{\Re z} \le \abs{z}$ and $\abs{\Im z} \le \abs{z}$;
+\item (triangle inequality) $\abs{z + w} \le \abs{z} + \abs{w}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) follows from \cref{thm:conj-props}(e), \cref{def:complex-abs} and \cref{thm:nth-root} (the root
+of a positive number is positive, the root of $0$ is $0$). (b) holds because
+$\cl z \, \cl{\cl z} = \cl z \, z = z \cl z$ by \cref{thm:conj-props}(d).
+
+(c) By \cref{thm:conj-props}(b) and the field axioms (\cref{thm:complex-field}),
+$\abs{zw}^2 = zw\,\cl z\,\cl w = (z\cl z)(w \cl w) = \abs{z}^2\abs{w}^2 = (\abs z \abs w)^2$. Both
+$\abs{zw}$ and $\abs z\abs w$ are $\ge 0$, so they coincide by \cref{cor:numbers-root-props}(c).
+
+(d) For real $x$, $x \cl x = x^2$ by \cref{thm:conj-props}(d). If $x \ge 0$, then $\abs x = x$ by
+\cref{cor:numbers-root-props}(c); if $x < 0$, then $-x > 0$ and $(-x)^2 = x^2$
+(\cref{prop:numbers-field-mixed}(d)), so $\abs x = -x$.
+
+(e) With $z = a + bi$, $a^2 \le a^2 + b^2$, so $\abs{a} = \sqrt{a^2} \le \sqrt{a^2 + b^2} = \abs z$
+by (d) and \cref{cor:numbers-root-props}(a). Similarly for $b$.
+
+(f) Using \cref{thm:conj-props}(a),(c) and (b), (c), (e) above,
+\[
+  \abs{z + w}^2 = (z + w)(\cl z + \cl w) = \abs z^2 + z \cl w + \cl{z \cl w} + \abs w^2
+  = \abs z^2 + 2\Re(z \cl w) + \abs w^2 \le \abs z^2 + 2 \abs z \abs w + \abs w^2 = (\abs z + \abs w)^2 .
+\]
+Taking square roots (\cref{cor:numbers-root-props}(a)) gives the claim.
+\end{proof}
+
+\begin{corollary}[Consequences of the triangle inequality]\label{cor:numbers-reverse-triangle}
+For all $z, w, u \in \C$,
+\[
+  \abs{z - w} \le \abs{z - u} + \abs{u - w}
+  \qquad\text{and}\qquad
+  \bigl\lvert \abs z - \abs w \bigr\rvert \le \abs{z - w}.
+\]
+\end{corollary}
+
+\begin{proof}
+The first inequality is \cref{thm:abs-props}(f) applied to $z - u$ and $u - w$. For the second,
+$\abs z = \abs{(z - w) + w} \le \abs{z - w} + \abs w$, so $\abs z - \abs w \le \abs{z - w}$;
+exchanging $z$ and $w$ and using $\abs{w - z} = \abs{-1}\abs{z - w} = \abs{z - w}$
+(\cref{thm:abs-props}(c),(d)) gives $\abs w - \abs z \le \abs{z - w}$. By
+\cref{thm:abs-props}(d) these two bounds say exactly that
+$\bigl\lvert \abs z - \abs w \bigr\rvert \le \abs{z - w}$.
+\end{proof}
+
+The next inequality is one of the most frequently used estimates in analysis. It bounds a sum of
+products by the sizes of the factors.
+
+\begin{theorem}[Cauchy--Schwarz inequality]\label{thm:cauchy-schwarz}
+If $a_1, \dots, a_n$ and $b_1, \dots, b_n$ are complex numbers, then
+\begin{equation}\label{eq:numbers-cauchy-schwarz}
+  \Bigl\lvert \sum_{j=1}^n a_j \cl{b_j} \Bigr\rvert^2 \le \sum_{j=1}^n \abs{a_j}^2 \sum_{j=1}^n \abs{b_j}^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $A = \sum \abs{a_j}^2$, $B = \sum \abs{b_j}^2$ and $C = \sum a_j \cl{b_j}$; $A$ and $B$ are real
+and non-negative by \cref{thm:abs-props}(a). If $B = 0$, every $b_j = 0$ by
+\cref{thm:abs-props}(a) and \cref{prop:numbers-ordered-sums}(a), and both sides vanish. Let
+$B > 0$. By \cref{thm:abs-props}(a) and \cref{thm:conj-props}(a),(b),(d),
+\[
+  0 \le \sum_{j=1}^n \abs{B a_j - C b_j}^2
+  = \sum_{j=1}^n (B a_j - C b_j)(B \cl{a_j} - \cl C \, \cl{b_j}),
+\]
+using that $B$ is real. Expanding, the four sums are $B^2 A$, $-B \cl C \, C$, $-B C \cl C$ and
+$C \cl C B$, because $\sum b_j \cl{a_j} = \cl C$. Hence
+\[
+  0 \le B^2 A - B\abs{C}^2 = B\,(AB - \abs{C}^2).
+\]
+Since $B > 0$, \cref{prop:ordered-field}(b),(e) give $AB - \abs C^2 \ge 0$, which is
+\eqref{eq:numbers-cauchy-schwarz}.
+\end{proof}
+
+\begin{example}[Sums against sums of squares]\label{ex:numbers-cs-mean}
+For real $x_1, \dots, x_n$, taking $a_j = x_j$ and $b_j = 1$ in \cref{thm:cauchy-schwarz} gives
+\[
+  (x_1 + \dots + x_n)^2 \le n\,(x_1^2 + \dots + x_n^2),
+\]
+using $\abs{x_j}^2 = x_j^2$ (\cref{thm:abs-props}(d)). Equality holds when all $x_j$ are equal.
+\end{example}
+
+\section{Euclidean spaces}\label{sec:numbers-euclidean}
+
+Analysis in several variables takes place in spaces of $k$-tuples of real numbers. We set up the
+algebra and the notion of length.
+
+\begin{definition}[Euclidean space]\label{def:euclidean-space}
+For $k \in \N$, let $\R^k$ be the set of all ordered $k$-tuples $\mathbf{x} = (x_1, \dots, x_k)$ of
+real numbers; the $x_j$ are the \emph{coordinates} of $\mathbf{x}$, and elements of $\R^k$ are
+called \emph{points} or \emph{vectors}. For $\mathbf{x}, \mathbf{y} \in \R^k$ and $\alpha \in \R$
+define
+\[
+  \mathbf{x} + \mathbf{y} = (x_1 + y_1, \dots, x_k + y_k), \qquad
+  \alpha \mathbf{x} = (\alpha x_1, \dots, \alpha x_k),
+\]
+the \emph{inner product} $\mathbf{x} \cdot \mathbf{y} = \sum_{j=1}^k x_j y_j$, and the \emph{norm}
+$\abs{\mathbf{x}} = (\mathbf{x} \cdot \mathbf{x})^{1/2} = \bigl(\sum_{j=1}^k x_j^2\bigr)^{1/2}$.
+We write $\mathbf{0} = (0, \dots, 0)$ and $\mathbf{x} - \mathbf{y} = \mathbf{x} + (-1)\mathbf{y}$.
+With this structure $\R^k$ is called \emph{Euclidean $k$-space}.
+\end{definition}
+
+\begin{proposition}[Vector space rules]\label{prop:numbers-vector-space}
+For $\mathbf{x}, \mathbf{y}, \mathbf{z} \in \R^k$ and $\alpha, \beta \in \R$:
+\begin{enumerate}[label=(\alph*)]
+\item addition in $\R^k$ satisfies (A1)--(A4) of \cref{def:field}, with zero $\mathbf 0$ and
+$-\mathbf{x} = (-x_1, \dots, -x_k)$;
+\item $\alpha(\beta \mathbf{x}) = (\alpha\beta)\mathbf{x}$ and $1 \mathbf{x} = \mathbf{x}$;
+\item $\alpha(\mathbf{x} + \mathbf{y}) = \alpha \mathbf{x} + \alpha \mathbf{y}$ and
+$(\alpha + \beta)\mathbf{x} = \alpha\mathbf{x} + \beta \mathbf{x}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All operations of \cref{def:euclidean-space} act coordinate by coordinate, and in each coordinate
+the claimed identity is one of the field axioms of $\R$ (\cref{def:field,def:numbers-real-field}):
+(a) is (A1)--(A4), (b) is (M2) and (M3), and (c) is (D) together with (M1).
+\end{proof}
+
+\begin{proposition}[Inner product rules]\label{prop:numbers-inner-product}
+For $\mathbf{x}, \mathbf{y}, \mathbf{z} \in \R^k$ and $\alpha \in \R$:
+\begin{enumerate}[label=(\alph*)]
+\item $\mathbf{x} \cdot \mathbf{y} = \mathbf{y} \cdot \mathbf{x}$;
+\item $(\mathbf{x} + \mathbf{y}) \cdot \mathbf{z} = \mathbf{x} \cdot \mathbf{z} + \mathbf{y} \cdot \mathbf{z}$
+and $(\alpha \mathbf{x}) \cdot \mathbf{y} = \alpha (\mathbf{x} \cdot \mathbf{y})$;
+\item $\mathbf{x} \cdot \mathbf{x} \ge 0$, with equality only for $\mathbf{x} = \mathbf{0}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) and (b) follow from (M1), (M2) and (D) of \cref{def:field}, applied termwise to the sums in
+\cref{def:euclidean-space}. For (c), $\mathbf{x} \cdot \mathbf{x} = \sum x_j^2$ is a sum of
+non-negative terms, and is positive as soon as one $x_j \ne 0$, by \cref{prop:ordered-field}(d)
+and \cref{prop:numbers-ordered-sums}(a).
+\end{proof}
+
+\begin{theorem}[Properties of the Euclidean norm]\label{thm:euclidean-norm}
+For $\mathbf{x}, \mathbf{y}, \mathbf{z} \in \R^k$ and $\alpha \in \R$:
+\begin{enumerate}[label=(\alph*)]
+\item $\abs{\mathbf{x}} \ge 0$, and $\abs{\mathbf{x}} = 0$ if and only if $\mathbf{x} = \mathbf{0}$;
+\item $\abs{\alpha \mathbf{x}} = \abs{\alpha} \abs{\mathbf{x}}$;
+\item $\abs{\mathbf{x} \cdot \mathbf{y}} \le \abs{\mathbf{x}} \abs{\mathbf{y}}$;
+\item $\abs{\mathbf{x} + \mathbf{y}} \le \abs{\mathbf{x}} + \abs{\mathbf{y}}$;
+\item $\abs{\mathbf{x} - \mathbf{z}} \le \abs{\mathbf{x} - \mathbf{y}} + \abs{\mathbf{y} - \mathbf{z}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) is \cref{prop:numbers-inner-product}(c) together with \cref{thm:nth-root}.
+
+(b) $\abs{\alpha \mathbf{x}}^2 = \sum \alpha^2 x_j^2 = \alpha^2 \abs{\mathbf{x}}^2
+= (\abs\alpha \abs{\mathbf{x}})^2$, using $\abs\alpha^2 = \alpha^2$ (\cref{thm:abs-props}(d)).
+Both $\abs{\alpha\mathbf{x}}$ and $\abs\alpha\abs{\mathbf{x}}$ are $\ge 0$, so they are equal by
+\cref{cor:numbers-root-props}(c).
+
+(c) Real numbers are their own conjugates (\cref{thm:conj-props}(d)) and $\abs{x_j}^2 = x_j^2$
+(\cref{thm:abs-props}(d)), so \cref{thm:cauchy-schwarz} with $a_j = x_j$, $b_j = y_j$ reads
+$\abs{\mathbf{x} \cdot \mathbf{y}}^2 \le \abs{\mathbf{x}}^2 \abs{\mathbf{y}}^2$. Take square roots
+using \cref{cor:numbers-root-props}(a),(c).
+
+(d) By \cref{prop:numbers-inner-product} and (c),
+\[
+  \abs{\mathbf{x} + \mathbf{y}}^2 = \abs{\mathbf{x}}^2 + 2\, \mathbf{x} \cdot \mathbf{y} + \abs{\mathbf{y}}^2
+  \le \abs{\mathbf{x}}^2 + 2 \abs{\mathbf{x}}\abs{\mathbf{y}} + \abs{\mathbf{y}}^2
+  = (\abs{\mathbf{x}} + \abs{\mathbf{y}})^2,
+\]
+where $\mathbf{x} \cdot \mathbf{y} \le \abs{\mathbf{x}\cdot\mathbf{y}}$ by \cref{thm:abs-props}(d).
+Take square roots (\cref{cor:numbers-root-props}(a)).
+
+(e) Apply (d) to $\mathbf{x} - \mathbf{y}$ and $\mathbf{y} - \mathbf{z}$, whose sum is
+$\mathbf{x} - \mathbf{z}$ by \cref{prop:numbers-vector-space}.
+\end{proof}
+
+\begin{remark}
+Property (e) is the triangle inequality for the distance $d(\mathbf{x}, \mathbf{y}) =
+\abs{\mathbf{x} - \mathbf{y}}$; together with (a) and (b) it will make $\R^k$ the basic example of
+a metric space in \cref{ch:topology}.
+\end{remark}
+
+\begin{example}[Low dimensions]\label{ex:numbers-low-dimensions}
+For $k = 1$, the norm of $x \in \R^1 = \R$ is $\sqrt{x^2}$, which is the absolute value $\abs{x}$
+of \cref{thm:abs-props}(d). For $k = 2$, the map $(a, b) \mapsto a + bi$ is a bijection
+$\R^2 \to \C$ (\cref{prop:numbers-standard-form}) that preserves addition and multiplication by
+reals, and the Euclidean norm of $(a, b)$ equals the absolute value $\abs{a + bi}$ of
+\cref{def:complex-abs}. So $\C$, as far as addition and length are concerned, is $\R^2$.
+\end{example}
+
+\begin{proposition}[Norm and coordinates]\label{prop:numbers-norm-coordinates}
+For $\mathbf{x} \in \R^k$ and each $j$,
+\[
+  \abs{x_j} \le \abs{\mathbf{x}} \le \abs{x_1} + \dots + \abs{x_k} \le \sqrt{k}\, \abs{\mathbf{x}} .
+\]
+\end{proposition}
+
+\begin{proof}
+Since $x_j^2 \le \sum_i x_i^2$, we get $\abs{x_j} = \sqrt{x_j^2} \le \abs{\mathbf{x}}$ by
+\cref{thm:abs-props}(d) and \cref{cor:numbers-root-props}(a). Next,
+$(\sum \abs{x_i})^2 = \sum x_i^2 + \sum_{i \ne l} \abs{x_i}\abs{x_l} \ge \abs{\mathbf{x}}^2$, as the
+cross terms are $\ge 0$; take roots. Finally, \cref{ex:numbers-cs-mean} applied to
+$\abs{x_1}, \dots, \abs{x_k}$ gives $(\sum \abs{x_i})^2 \le k \abs{\mathbf{x}}^2$; take roots and use
+\cref{cor:numbers-root-props}(b).
+\end{proof}
+
+\begin{proposition}[Parallelogram law]\label{prop:numbers-parallelogram}
+For $\mathbf{x}, \mathbf{y} \in \R^k$,
+$\abs{\mathbf{x} + \mathbf{y}}^2 + \abs{\mathbf{x} - \mathbf{y}}^2 = 2\abs{\mathbf{x}}^2 + 2\abs{\mathbf{y}}^2$.
+\end{proposition}
+
+\begin{proof}
+Expand both squares with \cref{prop:numbers-inner-product}(a),(b):
+$\abs{\mathbf{x} \pm \mathbf{y}}^2 = \abs{\mathbf{x}}^2 \pm 2\,\mathbf{x}\cdot\mathbf{y} + \abs{\mathbf{y}}^2$,
+and add.
+\end{proof}
+
+\section{Construction of the real numbers}\label{sec:numbers-dedekind}
+
+We now prove \cref{thm:reals-exist}. The idea is to represent a real number by the set of all
+rationals lying below it. Such a set can be described without knowing the real number in advance,
+and the sets themselves will be the new numbers. In this section the letters $p, q, r, s, t$
+always denote rational numbers, and lowercase Greek letters denote sets of rationals.
+
+\begin{definition}[Cut]\label{def:numbers-cut}
+A \emph{cut} is a set $\alpha \subseteq \Q$ such that
+\begin{enumerate}[label=(\alph*)]
+\item $\alpha \ne \emptyset$ and $\alpha \ne \Q$;
+\item if $p \in \alpha$ and $q < p$, then $q \in \alpha$;
+\item $\alpha$ has no largest element: for each $p \in \alpha$ some $r \in \alpha$ has $r > p$.
+\end{enumerate}
+We write $\Rint$ for... rather, we write $\mathcal{K}$ for the set of all cuts.
+\end{definition}
+
+\begin{lemma}[Elements and non-elements of a cut]\label{lem:numbers-cut-basic}
+Let $\alpha$ be a cut. If $p \in \alpha$ and $q \notin \alpha$, then $p < q$. If $q \notin \alpha$
+and $q < r$, then $r \notin \alpha$.
+\end{lemma}
+
+\begin{proof}
+If $q \le p$, then $q \in \alpha$ by \cref{def:numbers-cut}(b) (or $q = p$). So $q \notin \alpha$
+forces $p < q$. The second claim is the contrapositive of \cref{def:numbers-cut}(b).
+\end{proof}
+
+\begin{lemma}[Stepping out of a cut]\label{lem:numbers-cut-step}
+Let $\alpha$ be a cut, $a \in \alpha$ and $h > 0$ rational. There is an integer $n \ge 0$ with
+$a + nh \in \alpha$ and $a + (n + 1)h \notin \alpha$.
+\end{lemma}
+
+\begin{proof}
+By \cref{def:numbers-cut}(a) pick $b \notin \alpha$. By \cref{lem:numbers-q-archimedean} there is
+$N \in \N$ with $Nh > b - a$, so $a + Nh > b$ and $a + Nh \notin \alpha$ by
+\cref{lem:numbers-cut-basic}. By the well-ordering principle there is a least integer $m \ge 0$
+with $a + mh \notin \alpha$; $m \ge 1$ because $a \in \alpha$. Then $n = m - 1$ works.
+\end{proof}
+
+\begin{proposition}[Cuts form an ordered set]\label{prop:numbers-cut-order}
+For cuts $\alpha, \beta$ define $\alpha < \beta$ to mean that $\alpha$ is a proper subset of
+$\beta$. This is an order on $\mathcal K$ in the sense of \cref{def:ordered-set}.
+\end{proposition}
+
+\begin{proof}
+Transitivity is clear, and at most one of $\alpha < \beta$, $\alpha = \beta$, $\beta < \alpha$ can
+hold. Suppose neither $\alpha < \beta$ nor $\alpha = \beta$. Then $\alpha \not\subseteq \beta$, so
+there is $p \in \alpha$ with $p \notin \beta$. For every $q \in \beta$,
+\cref{lem:numbers-cut-basic} gives $q < p$, so $q \in \alpha$ by \cref{def:numbers-cut}(b). Thus
+$\beta \subseteq \alpha$, and $\beta \ne \alpha$; so $\beta < \alpha$.
+\end{proof}
+
+\begin{proposition}[Completeness of the cuts]\label{prop:numbers-cut-lub}
+The ordered set $\mathcal K$ has the least-upper-bound property (\cref{def:lub-property}).
+\end{proposition}
+
+\begin{proof}
+Let $A \subseteq \mathcal K$ be nonempty and bounded above by a cut $\beta$, and let $\gamma$ be the
+union of all $\alpha \in A$. We check \cref{def:numbers-cut}: $\gamma \ne \emptyset$ since $A$
+contains a nonempty cut; $\gamma \subseteq \beta \ne \Q$; if $p \in \gamma$ then $p \in \alpha$
+for some $\alpha \in A$, so every $q < p$ is in $\alpha \subseteq \gamma$, and some $r > p$ lies in
+$\alpha \subseteq \gamma$. Thus $\gamma \in \mathcal K$.
+
+Clearly $\alpha \le \gamma$ for every $\alpha \in A$ (\cref{prop:numbers-cut-order}), so $\gamma$ is
+an upper bound of $A$. If $\delta < \gamma$, there is $p \in \gamma \setminus \delta$, and
+$p \in \alpha$ for some $\alpha \in A$. Then $\alpha \not\subseteq \delta$, so $\alpha \le \delta$
+fails, and $\delta$ is not an upper bound of $A$. By \cref{def:sup}, $\gamma = \sup A$.
+\end{proof}
+
+\begin{definition}[Addition of cuts]\label{def:numbers-cut-addition}
+For cuts $\alpha, \beta$ let $\alpha + \beta = \set{r + s : r \in \alpha,\ s \in \beta}$, let
+$0^* = \set{p \in \Q : p < 0}$, and let
+\[
+  -\alpha = \set{p \in \Q : \text{there is } q \notin \alpha \text{ with } q < -p}.
+\]
+\end{definition}
+
+\begin{proposition}[Addition axioms for cuts]\label{prop:numbers-cut-addition}
+If $\alpha, \beta$ are cuts, then $\alpha + \beta$, $0^*$ and $-\alpha$ are cuts, and the addition
+of \cref{def:numbers-cut-addition} satisfies axioms (A1)--(A4) of \cref{def:field} with zero $0^*$
+and negative $-\alpha$.
+\end{proposition}
+
+\begin{proof}
+\emph{$\alpha + \beta$ is a cut.} It is nonempty. Pick $r' \notin \alpha$, $s' \notin \beta$; for
+$r \in \alpha$, $s \in \beta$ we have $r < r'$, $s < s'$ (\cref{lem:numbers-cut-basic}), so
+$r + s < r' + s'$ and $r' + s' \notin \alpha + \beta$. If $p < r + s$, then $p = r + (p - r)$ with
+$p - r < s$, so $p - r \in \beta$ and $p \in \alpha + \beta$. Choosing $s'' \in \beta$ with
+$s'' > s$ (\cref{def:numbers-cut}(c)) gives a larger element $r + s''$. Clearly $0^*$ is a cut.
+
+(A1), (A2) follow from commutativity and associativity of rational addition: both
+$(\alpha + \beta) + \gamma$ and $\alpha + (\beta + \gamma)$ equal
+$\set{r + s + t : r \in \alpha, s \in \beta, t \in \gamma}$.
+
+(A3) If $r \in \alpha$ and $s < 0$ then $r + s < r$, so $r + s \in \alpha$; thus
+$0^* + \alpha \subseteq \alpha$. If $p \in \alpha$, pick $r \in \alpha$ with $r > p$; then
+$p = r + (p - r)$ with $p - r \in 0^*$. So $0^* + \alpha = \alpha$.
+
+\emph{$-\alpha$ is a cut.} If $q \notin \alpha$ then $p = -q - 1$ satisfies $-p = q + 1 > q$, so
+$p \in -\alpha$. If $r \in \alpha$ then $-r \notin -\alpha$, since $q < r$ would force
+$q \in \alpha$; so $-\alpha \ne \Q$. If $p \in -\alpha$ with witness $q$, and $p' < p$, then
+$-p' > -p > q$, so $p' \in -\alpha$. Finally $p' = p + (-p - q)/2$ satisfies $p' > p$ and
+$-p' = (-p + q)/2 > q$, so $p' \in -\alpha$; there is no largest element.
+
+(A4) Let $r \in \alpha$ and $p \in -\alpha$, with $q \notin \alpha$, $q < -p$. Then $r < q$ by
+\cref{lem:numbers-cut-basic}, so $r + p < q + p < 0$; thus $\alpha + (-\alpha) \subseteq 0^*$.
+Conversely let $v < 0$ and $h = -v/2$. Pick $a \in \alpha$ and, by \cref{lem:numbers-cut-step}, an
+integer $n \ge 0$ with $a + nh \in \alpha$ and $a + (n + 1)h \notin \alpha$. Put
+$p = -(a + (n + 2)h)$. Then $-p > a + (n + 1)h \notin \alpha$, so $p \in -\alpha$, and
+$(a + nh) + p = -2h = v$. Hence $\alpha + (-\alpha) = 0^*$.
+\end{proof}
+
+\begin{lemma}[Addition respects order]\label{lem:numbers-cut-add-order}
+For cuts $\alpha, \beta, \gamma$: if $\beta < \gamma$ then $\alpha + \beta < \alpha + \gamma$.
+Consequently $\alpha > 0^*$ if and only if $-\alpha < 0^*$.
+\end{lemma}
+
+\begin{proof}
+From $\beta \subseteq \gamma$ and \cref{def:numbers-cut-addition},
+$\alpha + \beta \subseteq \alpha + \gamma$. If equality held, cancellation
+(\cref{prop:field-add}(a), whose proof uses only (A1)--(A4), valid here by
+\cref{prop:numbers-cut-addition}) would give $\beta = \gamma$. So
+$\alpha + \beta < \alpha + \gamma$ by \cref{prop:numbers-cut-order}. The second statement follows
+exactly as \cref{prop:ordered-field}(a), whose proof uses only (A1)--(A4) and this monotonicity.
+\end{proof}
+
+Multiplication is first defined for positive cuts, where no sign issues arise. Note that a cut
+$\alpha$ is positive, $\alpha > 0^*$, exactly when $0 \in \alpha$: if $0^* \subsetneq \alpha$ then
+some $p \ge 0$ lies in $\alpha$, hence $0 \in \alpha$, and conversely. A positive cut also contains
+positive rationals, by \cref{def:numbers-cut}(c). Let $\mathcal K^+$ be the set of positive cuts
+and $1^* = \set{p \in \Q : p < 1}$.
+
+\begin{definition}[Product of positive cuts]\label{def:numbers-cut-mult-positive}
+For $\alpha, \beta \in \mathcal K^+$ let
+\[
+  \alpha\beta = \set{p \in \Q : p \le rs \text{ for some } r \in \alpha,\ s \in \beta \text{ with } r > 0,\ s > 0},
+\]
+and let $\alpha^{-1} = \set{p \in \Q : p \le 0} \cup \set{p \in \Q : p > 0 \text{ and there is } q \notin \alpha \text{ with } q < 1/p}$.
+\end{definition}
+
+\begin{proposition}[Multiplication of positive cuts]\label{prop:numbers-cut-mult-positive}
+For $\alpha, \beta, \gamma \in \mathcal K^+$: $\alpha\beta$, $\alpha^{-1}$ and $1^*$ lie in
+$\mathcal K^+$; $\alpha\beta = \beta\alpha$; $(\alpha\beta)\gamma = \alpha(\beta\gamma)$;
+$1^*\alpha = \alpha$; $\alpha\alpha^{-1} = 1^*$; and $\alpha(\beta + \gamma) = \alpha\beta + \alpha\gamma$.
+\end{proposition}
+
+\begin{proof}
+\emph{$\alpha\beta \in \mathcal K^+$.} It contains $0$ and a positive product $rs$. Pick
+$r' \notin \alpha$, $s' \notin \beta$; positive $r \in \alpha$, $s \in \beta$ satisfy $r < r'$,
+$s < s'$ (\cref{lem:numbers-cut-basic}), so $rs < r's'$ and $r's' \notin \alpha\beta$. Downward
+closure is built into the definition. If $p \le rs$, choose $r'' \in \alpha$ with $r'' > r$; then
+$r''s > rs \ge p$ and $r''s \in \alpha\beta$, so there is no largest element. Clearly
+$1^* \in \mathcal K^+$.
+
+\emph{Commutativity and associativity.} The definition is symmetric in $\alpha$ and $\beta$. An
+element of $(\alpha\beta)\gamma$ satisfies $p \le ut$ with $0 < u \le rs$, so $p \le rst$ with
+positive $r \in \alpha$, $s \in \beta$, $t \in \gamma$; conversely, if $p \le rst$, then
+$rs \in \alpha\beta$ is positive and $p \in (\alpha\beta)\gamma$. So $(\alpha\beta)\gamma$ is the
+set of $p \le rst$ with such $r, s, t$, and by symmetry so is $\alpha(\beta\gamma)$.
+
+\emph{Unit.} If $p \le rs$ with $0 < s < 1$ and $r \in \alpha$, then $p < r$ and $p \in \alpha$. If
+$p \in \alpha$, choose $r \in \alpha$ with $r > \max(p, 0)$; then $p \le r s$ with
+$s = \max(p/r, 1/2) \in 1^*$, $s > 0$. So $1^*\alpha = \alpha$.
+
+\emph{$\alpha^{-1} \in \mathcal K^+$.} It contains $0$. For $q \notin \alpha$ (so $q > 0$), the
+number $p = 1/(2q)$ has $1/p = 2q > q$, so $p \in \alpha^{-1}$. If $r \in \alpha$, $r > 0$, then
+$1/r \notin \alpha^{-1}$, since $q < r$ would put $q$ in $\alpha$. Downward closure: if $p > 0$ is
+in $\alpha^{-1}$ with witness $q$, and $0 < p' < p$, then $1/p' > 1/p > q$
+(\cref{prop:ordered-field}(e)). No largest element: given such $p$ and $q$, the number
+$p' = 2/(1/p + q)$ satisfies $p' > p$ and $1/p' = (1/p + q)/2 > q$.
+
+\emph{Inverse.} If $r \in \alpha$, $s \in \alpha^{-1}$ are positive and $q \notin \alpha$ with
+$q < 1/s$, then $r < q < 1/s$, so $rs < 1$; thus $\alpha\alpha^{-1} \subseteq 1^*$. Conversely, let
+$0 < v < 1$ (non-positive $v$ lie in $\alpha\alpha^{-1}$ trivially). Fix a positive $a \in \alpha$,
+put $h = a(1 - v)/2 > 0$, and use \cref{lem:numbers-cut-step} to get $n \ge 0$ with
+$r = a + nh \in \alpha$ and $a + (n + 1)h \notin \alpha$. Then $s = 1/(a + (n + 2)h)$ lies in
+$\alpha^{-1}$, and
+\[
+  rs = 1 - \frac{2h}{a + (n + 2)h} \ge 1 - \frac{2h}{a} = v ,
+\]
+so $v \in \alpha\alpha^{-1}$. Hence $\alpha\alpha^{-1} = 1^*$.
+
+\emph{Distributivity.} Note $\beta + \gamma \in \mathcal K^+$ by \cref{lem:numbers-cut-add-order}.
+Let $p \le ru$ with $r \in \alpha$ positive and $u = s + t > 0$, $s \in \beta$, $t \in \gamma$.
+Replace $s, t$ by positive elements $s' \ge s$ of $\beta$ and $t' \ge t$ of $\gamma$ (positive
+cuts contain positive elements, and $\max$ of two elements of a cut lies in it). Then
+$p \le rs' + rt'$, so $p = rs' + (p - rs')$ with $rs' \in \alpha\beta$ and $p - rs' \le rt'$, i.e.\
+$p - rs' \in \alpha\gamma$. Thus $\alpha(\beta + \gamma) \subseteq \alpha\beta + \alpha\gamma$.
+Conversely, if $x \le r_1 s$ and $y \le r_2 t$ with positive $r_1, r_2 \in \alpha$, $s \in \beta$,
+$t \in \gamma$, put $r = \max(r_1, r_2)$; then $x + y \le r(s + t)$ with $s + t > 0$ in
+$\beta + \gamma$, so $x + y \in \alpha(\beta + \gamma)$.
+\end{proof}
+
+To multiply arbitrary cuts we reduce to positive ones. For a cut $\alpha$ let $\abs\alpha = \alpha$
+if $\alpha \ge 0^*$ and $\abs\alpha = -\alpha$ if $\alpha < 0^*$; by
+\cref{lem:numbers-cut-add-order}, $\abs\alpha \in \mathcal K^+$ whenever $\alpha \ne 0^*$.
+
+\begin{definition}[Product of cuts]\label{def:numbers-cut-mult}
+For cuts $\alpha, \beta$ define $\alpha\beta = 0^*$ if $\alpha = 0^*$ or $\beta = 0^*$;
+$\alpha\beta = \abs\alpha\abs\beta$ if both are positive or both are negative; and
+$\alpha\beta = -(\abs\alpha\abs\beta)$ if one is positive and the other negative. Here
+$\abs\alpha\abs\beta$ is the product of \cref{def:numbers-cut-mult-positive}.
+\end{definition}
+
+\begin{proposition}[Cuts form an ordered field]\label{prop:numbers-cut-field}
+With the addition of \cref{def:numbers-cut-addition}, the multiplication of
+\cref{def:numbers-cut-mult} and the order of \cref{prop:numbers-cut-order}, $\mathcal K$ is an
+ordered field (\cref{def:ordered-field}) with the least-upper-bound property.
+\end{proposition}
+
+\begin{proof}
+The addition axioms hold by \cref{prop:numbers-cut-addition} and the least-upper-bound property by
+\cref{prop:numbers-cut-lub}. By \cref{prop:field-add}(d), valid for cuts by the remark following
+that proposition, $-(-\alpha) = \alpha$, and hence $\abs{-\alpha} = \abs\alpha$. A nonzero cut is
+determined by its absolute value and its sign, being $\abs\alpha$ or $-\abs\alpha$. From
+\cref{def:numbers-cut-mult} we read off, for nonzero $\alpha, \beta$, the rule
+\begin{equation}\label{eq:numbers-cut-sign-rule}
+  \abs{\alpha\beta} = \abs\alpha\abs\beta, \qquad \alpha\beta > 0^* \iff \alpha, \beta \text{ have the same sign},
+\end{equation}
+and, for all $\alpha, \beta$, the identity $(-\alpha)\beta = -(\alpha\beta)$, since $-\alpha$ has
+the same absolute value as $\alpha$ and the opposite sign.
+
+(M1) is clear from the symmetry of \cref{def:numbers-cut-mult} and
+\cref{prop:numbers-cut-mult-positive}. (M2): if one factor is $0^*$ both sides are $0^*$; otherwise,
+by \eqref{eq:numbers-cut-sign-rule} and \cref{prop:numbers-cut-mult-positive}, both sides have
+absolute value $\abs\alpha\abs\beta\abs\gamma$ and are positive exactly when an even number of the
+factors are negative, so they coincide. (M3): $1^* \ne 0^*$, and $1^*\alpha$ has the sign of
+$\alpha$ and absolute value $1^*\abs\alpha = \abs\alpha$, so it equals $\alpha$. (M4): for
+$\alpha \ne 0^*$ let $\alpha^{-1}$ be $\abs\alpha^{-1}$ if $\alpha > 0^*$ and $-(\abs\alpha^{-1})$ if
+$\alpha < 0^*$; the product $\alpha\alpha^{-1}$ is positive with absolute value
+$\abs\alpha\abs\alpha^{-1} = 1^*$, so it is $1^*$.
+
+(D): First let $\alpha > 0^*$ and write $f(\beta) = \alpha\beta$. Then $f(-\beta) = -f(\beta)$, and
+$f(\beta + \gamma) = f(\beta) + f(\gamma)$ for positive $\beta, \gamma$ by
+\cref{prop:numbers-cut-mult-positive}. If one of $\beta, \gamma, \beta + \gamma$ is $0^*$ the
+additivity is immediate. If $\beta > 0^* > \gamma$ and $\beta + \gamma > 0^*$, then
+$\beta = (\beta + \gamma) + (-\gamma)$ is a sum of positive cuts, so
+$f(\beta) = f(\beta + \gamma) - f(\gamma)$; if instead $\beta + \gamma < 0^*$, then
+$-\gamma = (-(\beta + \gamma)) + \beta$ is a sum of positive cuts and again
+$f(\beta + \gamma) = f(\beta) + f(\gamma)$. If $\beta, \gamma < 0^*$, apply the positive case to
+$-\beta, -\gamma$. So $f$ is additive. For $\alpha < 0^*$ use
+$\alpha(\beta + \gamma) = -((-\alpha)(\beta + \gamma))$ and the previous case; for $\alpha = 0^*$
+both sides are $0^*$. Thus $\mathcal K$ is a field.
+
+(OF1) is \cref{lem:numbers-cut-add-order}, and (OF2) holds because the product of two positive cuts
+lies in $\mathcal K^+$ by \cref{prop:numbers-cut-mult-positive}.
+\end{proof}
+
+Finally, the rationals sit inside $\mathcal K$.
+
+\begin{proposition}[Rational cuts]\label{prop:numbers-rational-cuts}
+For $r \in \Q$ let $r^* = \set{p \in \Q : p < r}$. Then each $r^*$ is a cut, and for all
+$r, s \in \Q$:
+\begin{enumerate}[label=(\alph*)]
+\item $r^* + s^* = (r + s)^*$;
+\item $r^* s^* = (rs)^*$;
+\item $r < s$ if and only if $r^* < s^*$.
+\end{enumerate}
+Thus $r \mapsto r^*$ is injective and preserves sums, products and order; $0^*$ and $1^*$ are the
+images of $0$ and $1$.
+\end{proposition}
+
+\begin{proof}
+$r^*$ is a cut: it contains $r - 1$, omits $r$, is downward closed, and $p < r$ implies
+$p < (p + r)/2 < r$.
+
+(c) If $r < s$ then $r \in s^* \setminus r^*$, so $r^* < s^*$. If $r^* < s^*$ then $r \ne s$, and
+$s < r$ would give $s^* < r^*$; so $r < s$ by \cref{prop:numbers-cut-order}.
+
+(a) A sum $p + q$ with $p < r$, $q < s$ is $< r + s$. Conversely if $p < r + s$, put
+$h = r + s - p > 0$; then $p = (r - h/2) + (s - h/2)$ with $r - h/2 \in r^*$, $s - h/2 \in s^*$.
+
+(b) First let $r, s > 0$, so $r^*, s^* \in \mathcal K^+$ by (c). If $p \le ab$ with
+$0 < a < r$, $0 < b < s$ then $p < rs$. Conversely let $p < rs$; if $p \le 0$ it lies in both
+sets, and if $p > 0$ choose a rational $a$ with $p/s < a < r$ (for instance their average) and
+put $b = p/a$; then $0 < a < r$, $0 < b < s$, $ab = p$. So $r^*s^* = (rs)^*$ by
+\cref{def:numbers-cut-mult-positive}. By (a) and \cref{prop:field-add}(c) (valid for cuts by
+\cref{prop:numbers-cut-addition}), $(-r)^* = -(r^*)$, and so $\abs{r^*} = \abs{r}^*$. If $r = 0$ or
+$s = 0$, both sides of (b) are $0^*$. In the remaining cases \cref{def:numbers-cut-mult} gives
+$r^*s^* = \pm(\abs r^* \abs s^*) = \pm(\abs r \abs s)^*$, with the plus sign exactly when $r$ and
+$s$ have the same sign, which is $(rs)^*$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:reals-exist}]
+By \cref{prop:numbers-cut-field}, the set $\mathcal K$ of cuts is an ordered field with the
+least-upper-bound property. By \cref{prop:numbers-rational-cuts}, the map $r \mapsto r^*$ is an
+injection of $\Q$ into $\mathcal K$ that preserves addition, multiplication and order. Replacing
+each $r^*$ by $r$ itself, that is, identifying $\Q$ with its image, we obtain an ordered field $R$
+with the least-upper-bound property containing $\Q$ as a subfield, with the order of $\Q$ being the
+restriction of the order of $R$. This is \cref{thm:reals-exist}.
+\end{proof}
+
+\begin{remark}
+The construction never mentioned limits: completeness was obtained purely from order, by allowing
+\emph{every} downward-closed set of rationals without a largest element to count as a number. A
+different construction, through Cauchy sequences of rationals, appears naturally in
+\cref{ch:sequences}; by the uniqueness remark after \cref{def:numbers-real-field} it leads to the
+same field.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+\item Show that there is no rational number whose cube is $3$, and that there is no rational
+number $p$ with $p^2 = 12$. (Adapt \cref{ex:sqrt2-irrational}.)
+\item Let $r \ne 0$ be rational and $x$ irrational. Prove that $r + x$ and $rx$ are irrational.
+\item Show that $\set{p \in \Q : p > 0,\ p^3 < 5}$ is a nonempty subset of $\Q$ which is bounded
+above but has no supremum in $\Q$.
+\item In the dictionary order of \cref{ex:numbers-ordered-sets}(b), find the supremum (if any) of
+$\set{(0, n) : n \in \N}$ and decide whether $\Q \times \Q$ with this order has the
+least-upper-bound property.
+\item Let $E$ be a nonempty subset of an ordered set, $\alpha$ a lower bound of $E$ and $\beta$ an
+upper bound. Prove that $\alpha \le \beta$. When does equality hold?
+\item In an ordered field, prove that $x^2 + y^2 \ge 2xy$, and that $x < y$ implies
+$x < (x + y)/2 < y$. Conclude that no ordered field has a smallest positive element.
+\item Prove that for real $x, y > 0$ and $n \in \N$, $x < y$ if and only if $x^n < y^n$, and
+that $\sqrt[n]{\sqrt[m]{x}} = \sqrt[nm]{x}$ for $m, n \in \N$.
+\item Let $b > 1$ be real and $m, n, p, q$ integers with $n, q > 0$ and $m/n = p/q$. Show that
+$(b^m)^{1/n} = (b^p)^{1/q}$, so that $b^r$ is well defined for rational $r$, and prove
+$b^{r + s} = b^r b^s$ for rational $r, s$.
+\item Let $A, B \subseteq \R$ be nonempty sets of positive numbers that are bounded above. Show
+that $\sup\set{ab : a \in A,\ b \in B} = \sup A \cdot \sup B$. Give an example showing that the
+positivity assumption cannot be dropped.
+\item Show that every real number $x$ is the infimum of $\set{p \in \Q : p > x}$ and the supremum
+of $\set{p \in \Q : p < x}$ (use \cref{thm:q-dense}).
+\item Prove that a nonempty set $E \subseteq \Z$ which is bounded above in $\R$ has a largest
+element, using \cref{def:lub-property} and \cref{prop:numbers-sup-approx} rather than the
+well-ordering principle.
+\item Find all complex $z$ with $z^2 = i$, and show that every complex number has a square root in
+$\C$. (Write $z = a + bi$ and solve for $a, b$ using \cref{thm:nth-root}.)
+\item Prove that $\abs{z + w} = \abs z + \abs w$ holds if and only if $z \cl w$ is real and
+$\ge 0$. Interpret the condition geometrically.
+\item Determine when equality holds in \cref{thm:cauchy-schwarz}, and use the answer to describe
+when $\abs{\mathbf{x} + \mathbf{y}} = \abs{\mathbf{x}} + \abs{\mathbf{y}}$ in $\R^k$.
+\item Show that for $k \ge 2$ and every $\mathbf{x} \in \R^k$ there are infinitely many
+$\mathbf{y} \ne \mathbf{0}$ with $\mathbf{x} \cdot \mathbf{y} = 0$, while for $k = 1$ this can fail.
+\item Let $\mathbf{a}, \mathbf{b} \in \R^k$ be distinct and $r > 0$. Show that the set of
+$\mathbf{x}$ with $\abs{\mathbf{x} - \mathbf{a}} = 2\abs{\mathbf{x} - \mathbf{b}}$ is a sphere,
+and find its centre and radius.
+\item Let $\alpha$ be a cut. Show that $\alpha = r^*$ for some rational $r$ if and only if
+$\Q \setminus \alpha$ has a smallest element. Describe the cut corresponding to $\sqrt[3]{2}$.
+\item Show that the field $\mathcal K$ of cuts satisfies the Archimedean property directly from
+the definitions, without appealing to \cref{thm:archimedean}.
+\end{enumerate}

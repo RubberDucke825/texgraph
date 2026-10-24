@@ -1,1 +1,1250 @@
 \chapter{Continuity}\label{ch:continuity}
+
+The previous chapters built two things: a supply of spaces in which distance makes sense, and a
+theory of limits for sequences in those spaces. This chapter joins them. We study maps between
+metric spaces and ask when such a map respects nearness. The answer, continuity, can be phrased in
+three equivalent ways: with $\eps$ and $\delta$, with sequences, and with open sets. Each phrasing
+is convenient somewhere, and the main results of the chapter come from playing them against the
+topological notions of \cref{ch:topology}: continuous maps carry compact sets to compact sets and
+connected sets to connected sets. From these two facts we extract the extreme value theorem,
+uniform continuity on compact sets, and the intermediate value theorem. The chapter closes with a
+closer look at real functions of a real variable: one-sided limits, the ways a function can fail
+to be continuous, monotone functions, and limits involving $\pm\infty$.
+
+Throughout, $X$, $Y$ and $Z$ denote metric spaces (\cref{def:metric-space}) with metrics $d_X$,
+$d_Y$ and $d_Z$; we drop the subscript when no confusion can arise. For $p \in X$ and $r > 0$ we
+write
+\[
+B_X(p, r) = \set{x \in X : d_X(x, p) < r}
+\]
+for the open ball of \cref{def:ball}. Functions, images and inverse images are as in
+\cref{def:function}. The spaces $\R^k$ and $\C$ always carry their Euclidean metrics
+(\cref{def:euclidean-space,def:complex-abs}).
+
+\section{Limits of functions}\label{sec:continuity-limits}
+
+Before asking whether $f(p)$ is the ``right'' value of $f$ at $p$, we ask which value $f$
+approaches near $p$. Only points near $p$ but different from $p$ matter, and for the question to
+have content there must be such points in the domain; this is why $p$ is required to be a limit
+point.
+
+\begin{definition}[Limit of a function]\label{def:function-limit}
+Let $E \subseteq X$, let $f \colon E \to Y$, and let $p$ be a limit point of $E$
+(\cref{def:limit-point}); $p$ may or may not belong to $E$. For $q \in Y$ we say that
+\emph{$f(x)$ tends to $q$ as $x$ tends to $p$}, and write
+\[
+f(x) \to q \quad (x \to p) \qquad\text{or}\qquad \lim_{x \to p} f(x) = q,
+\]
+if for every $\eps > 0$ there is $\delta > 0$ such that
+\[
+d_Y\bigl(f(x), q\bigr) < \eps \quad\text{for all } x \in E \text{ with } 0 < d_X(x, p) < \delta.
+\]
+\end{definition}
+
+\begin{remark}
+The condition $0 < d_X(x, p)$ means that the value $f(p)$, if it is defined at all, plays no role.
+If $p$ were not a limit point of $E$, then for small $\delta$ no $x$ would satisfy the
+requirement, and every $q \in Y$ would qualify as a limit; the hypothesis on $p$ rules out this
+degenerate situation.
+\end{remark}
+
+\begin{example}[Filling a hole]\label{ex:continuity-limit-hole}
+Let $E = \R \setminus \set{1}$ and $f(x) = (x^2 - 1)/(x - 1)$ on $E$. The point $1$ is a limit
+point of $E$ (\cref{def:limit-point}). For $x \in E$ we have $f(x) = x + 1$, so
+$\abs{f(x) - 2} = \abs{x - 1}$, and $\delta = \eps$ works in \cref{def:function-limit}: thus
+$\lim_{x \to 1} f(x) = 2$. If we now extend $f$ to all of $\R$ by declaring $f(1) = 7$, the limit
+at $1$ is still $2$, since the value at $1$ is never consulted.
+\end{example}
+
+\begin{example}[No limit]\label{ex:continuity-sign-no-limit}
+On $E = \R \setminus \set{0}$ the function $\sgn$, equal to $1$ on $(0, \infty)$ and to $-1$ on
+$(-\infty, 0)$, has no limit at $0$. Suppose it had limit $q$, and take $\eps = 1$ in
+\cref{def:function-limit}, with corresponding $\delta$. The points $\pm \delta/2$ lie in $E$ at
+distance less than $\delta$ from $0$, so $\abs{1 - q} < 1$ and $\abs{-1 - q} < 1$. By the
+triangle inequality (\cref{thm:abs-props}), $2 = \abs{(1 - q) + (q + 1)} < 2$, which is absurd.
+\end{example}
+
+The link between limits of functions and limits of sequences rests on the following construction,
+which we use repeatedly.
+
+\begin{lemma}[Approach sequences]\label{lem:continuity-approach-sequence}
+If $p$ is a limit point of $E \subseteq X$, there is a sequence $\seq{p}$ of points of $E$ with
+$p_n \ne p$ and $d(p_n, p) < 1/n$ for every $n$. In particular $p_n \to p$.
+\end{lemma}
+
+\begin{proof}
+By \cref{def:limit-point}, for each $n$ the ball $B_X(p, 1/n)$ of \cref{def:ball} contains a
+point $p_n \in E$ with $p_n \ne p$. Given $\eps > 0$, the Archimedean property
+(\cref{thm:archimedean}) yields $N$ with $N \eps > 1$; for $n \ge N$ we get
+$d(p_n, p) < 1/n \le 1/N < \eps$. Hence $p_n \to p$ by \cref{def:convergence}.
+\end{proof}
+
+\begin{theorem}[Sequential criterion for limits]\label{thm:limit-sequential}
+Let $E \subseteq X$, $f \colon E \to Y$, $p$ a limit point of $E$ and $q \in Y$. Then
+$\lim_{x \to p} f(x) = q$ if and only if
+\begin{equation}\label{eq:continuity-seq-limit}
+\lim_{n \to \infty} f(p_n) = q
+\end{equation}
+for every sequence $\seq{p}$ in $E$ with $p_n \ne p$ for all $n$ and $p_n \to p$.
+\end{theorem}
+
+\begin{proof}
+Suppose first that $f(x) \to q$ as $x \to p$, and let $\seq{p}$ be as described. Given
+$\eps > 0$, choose $\delta$ as in \cref{def:function-limit}. By \cref{def:convergence} there is
+$N$ with $d(p_n, p) < \delta$ for $n \ge N$; as $p_n \ne p$, also $0 < d(p_n, p)$, so
+$d(f(p_n), q) < \eps$ for $n \ge N$. This is \eqref{eq:continuity-seq-limit}.
+
+Conversely, suppose $f(x) \not\to q$. Negating \cref{def:function-limit}, there is $\eps > 0$ such
+that every $\delta > 0$ admits some $x \in E$ with $0 < d(x, p) < \delta$ and
+$d(f(x), q) \ge \eps$. Taking $\delta = 1/n$ produces points $p_n \in E$ with
+$0 < d(p_n, p) < 1/n$ and $d(f(p_n), q) \ge \eps$. Exactly as in the proof of
+\cref{lem:continuity-approach-sequence}, the Archimedean property (\cref{thm:archimedean}) gives
+$p_n \to p$; but $\seq{f(p)}$ stays at distance at least $\eps$ from $q$, so
+\eqref{eq:continuity-seq-limit} fails for this sequence.
+\end{proof}
+
+\begin{corollary}[Uniqueness of limits]\label{cor:limit-unique}
+If $f(x) \to q$ and $f(x) \to q'$ as $x \to p$, then $q = q'$.
+\end{corollary}
+
+\begin{proof}
+\Cref{lem:continuity-approach-sequence} supplies a sequence $\seq{p}$ in $E$ with $p_n \ne p$
+and $p_n \to p$. By \cref{thm:limit-sequential}, the sequence $\seq{f(p)}$ in $Y$ converges both to
+$q$ and to $q'$. Limits of sequences in a metric space are unique (\cref{thm:limit-props}), so
+$q = q'$.
+\end{proof}
+
+With the sequential criterion in hand, the arithmetic of limits of functions is inherited from the
+arithmetic of limits of sequences.
+
+\begin{theorem}[Algebra of limits]\label{thm:limit-algebra-functions}
+Let $E \subseteq X$ and let $p$ be a limit point of $E$.
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:continuity-alg-complex} Let $f, g \colon E \to \C$ with $f(x) \to A$ and
+  $g(x) \to B$ as $x \to p$. Then $f + g \to A + B$ and $fg \to AB$. If moreover $B \ne 0$ and
+  $g(x) \ne 0$ for all $x \in E$, then $f / g \to A / B$.
+\item\label{item:continuity-alg-vector} Let $\mathbf{f}, \mathbf{g} \colon E \to \R^k$ and
+  $\lambda \colon E \to \R$ with $\mathbf{f}(x) \to \mathbf{a}$, $\mathbf{g}(x) \to \mathbf{b}$
+  and $\lambda(x) \to c$ as $x \to p$. Then $\mathbf{f} + \mathbf{g} \to \mathbf{a} + \mathbf{b}$,
+  $\lambda \mathbf{f} \to c \mathbf{a}$ and $\mathbf{f} \cdot \mathbf{g} \to \mathbf{a} \cdot
+  \mathbf{b}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\seq{p}$ be any sequence in $E$ with $p_n \ne p$ and $p_n \to p$. For
+\ref{item:continuity-alg-complex}, \cref{thm:limit-sequential} gives $f(p_n) \to A$ and
+$g(p_n) \to B$. By \cref{thm:limit-algebra}, $f(p_n) + g(p_n) \to A + B$ and
+$f(p_n) g(p_n) \to AB$, and, since $g(p_n) \ne 0$ and $B \ne 0$, also
+$f(p_n) / g(p_n) \to A / B$. As the sequence was arbitrary, the converse half of
+\cref{thm:limit-sequential} yields the three claims.
+
+For \ref{item:continuity-alg-vector}, write $\mathbf{f} = (f_1, \dots, f_k)$ and similarly for
+$\mathbf{g}$, $\mathbf{a}$, $\mathbf{b}$. By \cref{thm:limit-sequential} and
+\cref{thm:rk-convergence}, $f_j(p_n) \to a_j$ and $g_j(p_n) \to b_j$ for each $j$, and
+$\lambda(p_n) \to c$. By \cref{thm:limit-algebra}, $f_j(p_n) + g_j(p_n) \to a_j + b_j$ and
+$\lambda(p_n) f_j(p_n) \to c a_j$ for each $j$, so \cref{thm:rk-convergence} gives
+$\mathbf{f}(p_n) + \mathbf{g}(p_n) \to \mathbf{a} + \mathbf{b}$ and
+$\lambda(p_n)\mathbf{f}(p_n) \to c\mathbf{a}$. Finally
+$\mathbf{f}(p_n) \cdot \mathbf{g}(p_n) = \sum_{j=1}^k f_j(p_n) g_j(p_n)$ is a finite sum of
+products of convergent real sequences, which converges to $\sum_j a_j b_j = \mathbf{a} \cdot
+\mathbf{b}$ by \cref{thm:limit-algebra}. Another application of \cref{thm:limit-sequential}
+finishes the proof.
+\end{proof}
+
+For real-valued functions, limits also respect order. Both statements below are proved directly
+from the definition.
+
+\begin{proposition}[Limits preserve inequalities]\label{prop:continuity-limit-order}
+Let $f, g \colon E \to \R$ with $f(x) \to A$ and $g(x) \to B$ as $x \to p$. If
+$f(x) \le g(x)$ for all $x \in E$, then $A \le B$.
+\end{proposition}
+
+\begin{proof}
+Suppose instead that $A > B$ and put $\eps = (A - B)/2$. By \cref{def:function-limit} there are
+$\delta_1, \delta_2 > 0$ such that, for $x \in E$, $\abs{f(x) - A} < \eps$ when
+$0 < d(x, p) < \delta_1$ and $\abs{g(x) - B} < \eps$ when $0 < d(x, p) < \delta_2$. Since $p$ is a limit point of $E$
+(\cref{def:limit-point}), some $x \in E$ satisfies $0 < d(x, p) < \min(\delta_1, \delta_2)$. For
+this $x$,
+\[
+g(x) < B + \eps = A - \eps < f(x),
+\]
+contradicting $f(x) \le g(x)$.
+\end{proof}
+
+\begin{proposition}[Squeeze principle]\label{prop:continuity-squeeze}
+Let $f, g, h \colon E \to \R$ with $f(x) \le h(x) \le g(x)$ for all $x \in E$. If
+$f(x) \to L$ and $g(x) \to L$ as $x \to p$, then $h(x) \to L$.
+\end{proposition}
+
+\begin{proof}
+Given $\eps > 0$, \cref{def:function-limit} provides $\delta_1$ and $\delta_2$ for $f$ and $g$.
+If $x \in E$ and $0 < d(x, p) < \min(\delta_1, \delta_2)$, then
+$L - \eps < f(x) \le h(x) \le g(x) < L + \eps$, that is, $\abs{h(x) - L} < \eps$.
+\end{proof}
+
+\begin{remark}
+The hypotheses of \cref{thm:limit-algebra-functions,prop:continuity-limit-order,prop:continuity-squeeze}
+only matter near $p$: it suffices that they hold on $E \cap B_X(p, r)$ for some $r > 0$, because
+the limit of $f$ at $p$ is the same as the limit of its restriction to $E \cap B_X(p, r)$.
+\end{remark}
+
+\begin{example}[A limit forced by squeezing]\label{ex:continuity-squeeze-example}
+Let $f \colon \R \to \R$ be defined by $f(x) = x$ for rational $x$ and $f(x) = 0$ for irrational
+$x$. Then $-\abs{x} \le f(x) \le \abs{x}$ for all $x$, and $\abs{x} \to 0$ as $x \to 0$
+(take $\delta = \eps$). By \cref{prop:continuity-squeeze}, $\lim_{x \to 0} f(x) = 0$, even though
+$f$ behaves wildly elsewhere; see \cref{ex:continuity-dirichlet}.
+\end{example}
+
+\section{Continuous functions}\label{sec:continuity-continuous}
+
+\begin{definition}[Continuity]\label{def:continuous}
+Let $E \subseteq X$, $f \colon E \to Y$ and $p \in E$. The function $f$ is \emph{continuous at}
+$p$ if for every $\eps > 0$ there is $\delta > 0$ such that
+\[
+d_Y\bigl(f(x), f(p)\bigr) < \eps \quad\text{for all } x \in E \text{ with } d_X(x, p) < \delta.
+\]
+It is \emph{continuous on $E$}, or simply \emph{continuous}, if it is continuous at every point
+of $E$.
+\end{definition}
+
+\begin{remark}
+Continuity is only defined at points of the domain, while limits (\cref{def:function-limit}) are
+taken at limit points of the domain, which may lie outside it. The two notions overlap at points
+that are both, and there they agree; at points of the domain that are not limit points nothing
+can go wrong.
+\end{remark}
+
+\begin{proposition}[Isolated points]\label{prop:continuity-isolated}
+If $p \in E$ is not a limit point of $E$, then every function $f \colon E \to Y$ is continuous
+at $p$.
+\end{proposition}
+
+\begin{proof}
+Since $p$ is not a limit point of $E$ (\cref{def:limit-point}), some ball $B_X(p, r)$
+(\cref{def:ball}) contains no point of $E$ other than $p$. With $\delta = r$, the only $x \in E$
+with $d(x, p) < \delta$ is $x = p$, and $d(f(p), f(p)) = 0 < \eps$. So the condition of
+\cref{def:continuous} holds for every $\eps$.
+\end{proof}
+
+\begin{proposition}[Continuity via limits]\label{prop:continuity-at-limit-point}
+If $p \in E$ is a limit point of $E$, then $f \colon E \to Y$ is continuous at $p$ if and only if
+$\lim_{x \to p} f(x) = f(p)$.
+\end{proposition}
+
+\begin{proof}
+With $q = f(p)$, the conditions in \cref{def:continuous} and \cref{def:function-limit} differ
+only in whether $x = p$ is admitted. For $x = p$ the inequality $d(f(x), f(p)) < \eps$ holds
+trivially, so the two conditions are equivalent.
+\end{proof}
+
+\begin{theorem}[Sequential criterion for continuity]\label{thm:continuous-sequential}
+Let $f \colon E \to Y$ and $p \in E$. Then $f$ is continuous at $p$ if and only if
+$f(p_n) \to f(p)$ for every sequence $\seq{p}$ in $E$ with $p_n \to p$.
+\end{theorem}
+
+\begin{proof}
+Let $f$ be continuous at $p$ and $p_n \to p$. Given $\eps > 0$, take $\delta$ from
+\cref{def:continuous}; by \cref{def:convergence}, $d(p_n, p) < \delta$ for all large $n$, and then
+$d(f(p_n), f(p)) < \eps$. Thus $f(p_n) \to f(p)$.
+
+If $f$ is not continuous at $p$, there is $\eps > 0$ such that for each $n$ some $p_n \in E$
+satisfies $d(p_n, p) < 1/n$ but $d(f(p_n), f(p)) \ge \eps$. By the Archimedean property
+(\cref{thm:archimedean}) $p_n \to p$, while $f(p_n) \not\to f(p)$.
+\end{proof}
+
+\begin{theorem}[Composition]\label{thm:composition-continuous}
+Let $E \subseteq X$, $f \colon E \to Y$, and $g \colon f(E) \to Z$, and let
+$h = g \circ f \colon E \to Z$, $h(x) = g(f(x))$. If $f$ is continuous at $p \in E$ and $g$ is
+continuous at $f(p)$, then $h$ is continuous at $p$. In particular a composition of continuous
+functions is continuous.
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. Continuity of $g$ at $f(p)$ (\cref{def:continuous}) gives $\eta > 0$ with
+$d_Z(g(y), g(f(p))) < \eps$ for all $y \in f(E)$ with $d_Y(y, f(p)) < \eta$. Continuity of $f$ at
+$p$, applied with $\eta$ in place of $\eps$, gives $\delta > 0$ with $d_Y(f(x), f(p)) < \eta$ for
+$x \in E$, $d_X(x, p) < \delta$. For such $x$, $y = f(x)$ qualifies, so
+$d_Z(h(x), h(p)) < \eps$.
+\end{proof}
+
+The next characterisation makes no reference to $\eps$, $\delta$ or sequences at all; it says
+that continuity is a purely topological property.
+
+\begin{theorem}[Open-set criterion]\label{thm:continuous-preimage-open}
+A map $f \colon X \to Y$ is continuous on $X$ if and only if $f^{-1}(V)$ is open in $X$ for every
+open set $V \subseteq Y$.
+\end{theorem}
+
+\begin{proof}
+Assume $f$ is continuous, let $V \subseteq Y$ be open, and let $p \in f^{-1}(V)$. Then
+$f(p) \in V$, so $f(p)$ is an interior point of $V$ (\cref{def:open,def:interior-point}): some
+ball $B_Y(f(p), \eps)$ lies in $V$. Choose $\delta$ for this $\eps$ as in \cref{def:continuous}.
+Every $x \in B_X(p, \delta)$ has $f(x) \in B_Y(f(p), \eps) \subseteq V$, so
+$B_X(p, \delta) \subseteq f^{-1}(V)$. Thus each point of $f^{-1}(V)$ is an interior point, and
+$f^{-1}(V)$ is open.
+
+Conversely, assume the preimage condition, and let $p \in X$, $\eps > 0$. The ball
+$V = B_Y(f(p), \eps)$ is open (\cref{thm:ball-open}), so $f^{-1}(V)$ is open and contains $p$.
+Hence some $B_X(p, \delta)$ lies in $f^{-1}(V)$: if $d_X(x, p) < \delta$, then
+$d_Y(f(x), f(p)) < \eps$. So $f$ is continuous at $p$.
+\end{proof}
+
+\begin{corollary}[Closed-set criterion]\label{cor:continuous-preimage-closed}
+A map $f \colon X \to Y$ is continuous on $X$ if and only if $f^{-1}(C)$ is closed in $X$ for
+every closed set $C \subseteq Y$.
+\end{corollary}
+
+\begin{proof}
+For every $C \subseteq Y$ we have $f^{-1}(Y \setminus C) = X \setminus f^{-1}(C)$, directly from
+the definition of inverse images (\cref{def:function}). A set is closed exactly when its
+complement is open (\cref{thm:open-iff-complement-closed}), so the preimage condition for closed
+sets is equivalent to the one for open sets, and \cref{thm:continuous-preimage-open} applies.
+\end{proof}
+
+\begin{remark}
+For a function $f \colon E \to Y$ defined only on a subset $E \subseteq X$, we apply
+\cref{thm:continuous-preimage-open} with $E$ itself as the metric space. ``Open'' then means open
+relative to $E$, that is, of the form $E \cap G$ with $G$ open in $X$ (\cref{thm:relative-open}).
+\end{remark}
+
+We next record that the usual operations on real, complex and vector-valued functions preserve
+continuity.
+
+\begin{theorem}[Algebra of continuous functions]\label{thm:continuous-algebra}
+Let $p \in X$.
+\begin{enumerate}[label=(\alph*)]
+\item If $f, g \colon X \to \C$ are continuous at $p$, so are $f + g$ and $fg$; if moreover
+  $g(x) \ne 0$ for all $x \in X$, so is $f / g$.
+\item If $\mathbf{f}, \mathbf{g} \colon X \to \R^k$ and $\lambda \colon X \to \R$ are continuous
+  at $p$, so are $\mathbf{f} + \mathbf{g}$, $\lambda\mathbf{f}$ and $\mathbf{f} \cdot \mathbf{g}$.
+\end{enumerate}
+Consequently, sums, products and (where defined) quotients of continuous functions are
+continuous.
+\end{theorem}
+
+\begin{proof}
+Let $p_n \to p$ in $X$. By \cref{thm:continuous-sequential}, $f(p_n) \to f(p)$ and
+$g(p_n) \to g(p)$, and \cref{thm:limit-algebra} gives $f(p_n) + g(p_n) \to f(p) + g(p)$,
+$f(p_n) g(p_n) \to f(p) g(p)$ and, when $g$ never vanishes, $f(p_n)/g(p_n) \to f(p)/g(p)$.
+Another application of \cref{thm:continuous-sequential} proves (a). Part (b) is the same argument
+carried out coordinatewise, using \cref{thm:rk-convergence} to pass between convergence in
+$\R^k$ and convergence of the coordinates, exactly as in the proof of
+\cref{thm:limit-algebra-functions}.
+\end{proof}
+
+\begin{theorem}[Continuity is checked on components]\label{thm:continuous-components}
+Let $\mathbf{f} = (f_1, \dots, f_k) \colon X \to \R^k$. Then $\mathbf{f}$ is continuous at $p$ if
+and only if each $f_j \colon X \to \R$ is continuous at $p$.
+\end{theorem}
+
+\begin{proof}
+For $\mathbf{x} = (x_1, \dots, x_k) \in \R^k$ we claim
+\begin{equation}\label{eq:continuity-component-bounds}
+\abs{x_j} \le \abs{\mathbf{x}} \le \sum_{i=1}^k \abs{x_i} \qquad (1 \le j \le k).
+\end{equation}
+The first inequality holds because $\abs{\mathbf{x}}^2 = \sum_i x_i^2 \ge x_j^2$
+(\cref{def:euclidean-space}). For the second, write $\mathbf{x} = \sum_i x_i \mathbf{e}_i$ with
+$\mathbf{e}_i$ the standard basis vectors, each of norm $1$; the triangle inequality and
+homogeneity of the norm (\cref{thm:euclidean-norm}) give
+$\abs{\mathbf{x}} \le \sum_i \abs{x_i}\abs{\mathbf{e}_i} = \sum_i \abs{x_i}$.
+
+If $\mathbf{f}$ is continuous at $p$ and $\delta$ works for $\eps$ in \cref{def:continuous}, then
+by \eqref{eq:continuity-component-bounds} the same $\delta$ works for each $f_j$. Conversely, if
+each $f_j$ is continuous at $p$, choose $\delta_j$ so that $\abs{f_j(x) - f_j(p)} < \eps/k$
+whenever $d(x, p) < \delta_j$, and put $\delta = \min_j \delta_j$. Then for $d(x, p) < \delta$,
+\eqref{eq:continuity-component-bounds} gives
+$\abs{\mathbf{f}(x) - \mathbf{f}(p)} \le \sum_j \abs{f_j(x) - f_j(p)} < \eps$.
+\end{proof}
+
+\begin{corollary}[Complex-valued functions]\label{cor:continuity-complex-parts}
+A function $f \colon X \to \C$ is continuous at $p$ if and only if $\Re f$ and $\Im f$ are. In
+that case $\cl{f}$ (the complex conjugate of $f$) and $\abs{f}$ are continuous at $p$ as well.
+\end{corollary}
+
+\begin{proof}
+For $z = a + bi$ we have $\abs{z} = \sqrt{a^2 + b^2}$ (\cref{def:complex-abs}), so $\C$ with its
+metric is $\R^2$ with the Euclidean metric (\cref{def:complex,def:euclidean-space}), and the first
+statement is \cref{thm:continuous-components} with $k = 2$. Next,
+$\abs{\cl{z} - \cl{w}} = \abs{\cl{z - w}} = \abs{z - w}$ by \cref{thm:conj-props} and
+\cref{thm:abs-props}, and $\bigl\lvert \abs{z} - \abs{w} \bigr\rvert \le \abs{z - w}$ by the
+triangle inequality in \cref{thm:abs-props}. Hence any $\delta$ that works for $f$ at $p$ also
+works for $\cl{f}$ and for $\abs{f}$.
+\end{proof}
+
+\begin{example}[Polynomials and rational functions]\label{ex:continuity-polynomials}
+Constant maps are continuous, and so is each coordinate map $\mathbf{x} \mapsto x_j$ on $\R^k$,
+since $\abs{x_j - y_j} \le \abs{\mathbf{x} - \mathbf{y}}$ by
+\eqref{eq:continuity-component-bounds}: take $\delta = \eps$. A polynomial in $k$ real variables
+is a finite sum of terms $c\, x_1^{n_1} \cdots x_k^{n_k}$, built from these by finitely many sums
+and products, so by \cref{thm:continuous-algebra} and induction on the number of operations every
+polynomial is continuous on $\R^k$. A rational function $P/Q$ is continuous on the set where
+$Q \ne 0$. The same reasoning applies to complex polynomials in $z$ on $\C$. Finally the norm
+$\mathbf{x} \mapsto \abs{\mathbf{x}}$ is continuous on $\R^k$, because
+$\bigl\lvert\abs{\mathbf{x}} - \abs{\mathbf{y}}\bigr\rvert \le \abs{\mathbf{x} - \mathbf{y}}$ by
+the triangle inequality (\cref{thm:euclidean-norm}).
+\end{example}
+
+Continuous maps pull open sets back to open sets; they need not push them forward.
+
+\begin{example}[Images are not preserved]\label{ex:continuity-images-not-open}
+The polynomial $f(x) = x^2$ is continuous on $\R$ (\cref{ex:continuity-polynomials}), yet it maps
+the open interval $(-1, 1)$ onto $[0, 1)$, which is not open in $\R$. Closed sets fare no
+better. The map $g(x) = 1/x$ from $(0, \infty)$ to $\R$ is continuous by
+\cref{thm:continuous-algebra}. The set $\set{1, 2, 3, \dots}$ has no limit points, so it is closed
+(\cref{def:closed}), but its image $\set{1, 1/2, 1/3, \dots}$ has the limit point $0$, which it
+does not contain, so the image is not closed in $\R$.
+\end{example}
+
+Distances to sets give a large supply of continuous functions, and with them we can separate
+closed sets.
+
+\begin{lemma}[Distance to a set]\label{lem:continuity-distance-set}
+Let $A \subseteq X$ be nonempty and define
+\[
+\rho_A(x) = \inf\set{d(x, a) : a \in A} \qquad (x \in X).
+\]
+Then
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:continuity-dist-lip} $\abs{\rho_A(x) - \rho_A(y)} \le d(x, y)$ for all
+  $x, y \in X$; in particular $\rho_A$ is continuous;
+\item\label{item:continuity-dist-zero} $\rho_A(x) = 0$ if and only if $x \in \cl{A}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The set $\set{d(x, a) : a \in A}$ is a nonempty set of reals bounded below by $0$, so its
+infimum exists by \cref{thm:lub-glb}, because $\R$ has the least-upper-bound property
+(\cref{thm:reals-exist,def:lub-property}).
+
+\ref{item:continuity-dist-lip} For every $a \in A$, $\rho_A(x) \le d(x, a) \le d(x, y) + d(y, a)$
+by the triangle inequality (\cref{def:metric-space}). So $\rho_A(x) - d(x, y)$ is a lower bound
+of $\set{d(y, a) : a \in A}$, hence at most its greatest lower bound $\rho_A(y)$ (\cref{def:sup}).
+Thus $\rho_A(x) - \rho_A(y) \le d(x, y)$, and by symmetry the claim follows. Given $\eps$, the
+choice $\delta = \eps$ shows continuity (\cref{def:continuous}).
+
+\ref{item:continuity-dist-zero} If $x \in A$, then $\rho_A(x) \le d(x, x) = 0$. If $x$ is a limit
+point of $A$, every ball $B_X(x, r)$ contains a point $a \in A$ (\cref{def:limit-point}), so
+$0 \le \rho_A(x) < r$ for every $r > 0$, and $\rho_A(x) = 0$. Hence $\rho_A = 0$ on $\cl{A}$
+(\cref{def:closure}). Conversely, let $\rho_A(x) = 0$ and $x \notin A$. For each $r > 0$, $r$ is
+not a lower bound of $\set{d(x, a)}$ (\cref{def:sup}), so some $a \in A$ has $d(x, a) < r$, and
+$a \ne x$ because $x \notin A$. So $x$ is a limit point of $A$, and $x \in \cl{A}$.
+\end{proof}
+
+\begin{proposition}[Separating closed sets by a function]\label{prop:continuity-urysohn}
+Let $A$ and $B$ be disjoint nonempty closed subsets of $X$. There is a continuous
+$g \colon X \to [0, 1]$ with $g^{-1}(\set{0}) = A$ and $g^{-1}(\set{1}) = B$.
+\end{proposition}
+
+\begin{proof}
+A closed set contains all its limit points (\cref{def:closed}), so $\cl{A} = A$ and
+$\cl{B} = B$ (\cref{def:closure}). By \cref{lem:continuity-distance-set},
+$\rho_A(x) + \rho_B(x) = 0$ would force $x \in A \cap B = \emptyset$; so the denominator in
+\[
+g(x) = \frac{\rho_A(x)}{\rho_A(x) + \rho_B(x)}
+\]
+never vanishes, and $g$ is continuous by \cref{lem:continuity-distance-set} and
+\cref{thm:continuous-algebra}. Clearly $0 \le g \le 1$; $g(x) = 0$ exactly when $\rho_A(x) = 0$,
+that is, when $x \in A$, and $g(x) = 1$ exactly when $\rho_B(x) = 0$, that is, when $x \in B$.
+\end{proof}
+
+\begin{corollary}[Separating closed sets by open sets]\label{cor:continuity-separation}
+Disjoint closed subsets $A$ and $B$ of $X$ lie in disjoint open sets $U \supseteq A$ and
+$V \supseteq B$.
+\end{corollary}
+
+\begin{proof}
+If $A$ or $B$ is empty, take $U = \emptyset$ or $V = \emptyset$ and the other set equal to $X$.
+Otherwise let $g$ be as in \cref{prop:continuity-urysohn} and put
+$U = g^{-1}\bigl((-\infty, \tfrac12)\bigr)$ and $V = g^{-1}\bigl((\tfrac12, \infty)\bigr)$. These
+are disjoint and contain $A$ and $B$. The half-lines are open in $\R$ (each of their points is
+the centre of a ball inside them, \cref{def:open}), so $U$ and $V$ are open by
+\cref{thm:continuous-preimage-open}.
+\end{proof}
+
+\section{Continuity and compactness}\label{sec:continuity-compact}
+
+Compactness is where local information becomes global. The prototype is that a continuous image
+of a compact set is compact; everything else in this section is a consequence or a refinement.
+
+\begin{definition}[Bounded function]\label{def:continuity-bounded-function}
+A function $\mathbf{f} \colon E \to \R^k$ (or $f \colon E \to \C$) is \emph{bounded} if there is
+$M$ with $\abs{\mathbf{f}(x)} \le M$ for all $x \in E$, that is, if $\mathbf{f}(E)$ is a bounded
+set (\cref{def:bounded-set}).
+\end{definition}
+
+\begin{theorem}[Continuous images of compact sets]\label{thm:continuous-image-compact}
+If $X$ is compact and $f \colon X \to Y$ is continuous, then $f(X)$ is compact.
+\end{theorem}
+
+\begin{proof}
+Let $\set{V_\alpha}$ be an open cover of $f(X)$ by open subsets of $Y$ (\cref{def:open-cover}).
+By \cref{thm:continuous-preimage-open} each $f^{-1}(V_\alpha)$ is open in $X$, and every
+$x \in X$ lies in the preimage of a set $V_\alpha$ containing $f(x)$; so these preimages form an
+open cover of $X$. As $X$ is compact (\cref{def:compact}), finitely many of them,
+$f^{-1}(V_{\alpha_1}), \dots, f^{-1}(V_{\alpha_n})$, already cover $X$. Since
+$f(f^{-1}(V)) \subseteq V$ for every $V$, the sets $V_{\alpha_1}, \dots, V_{\alpha_n}$ cover
+$f(X)$.
+\end{proof}
+
+\begin{remark}
+If $K$ is a compact subset of some larger space and $f \colon K \to Y$ is continuous, the theorem
+applies with $X = K$, since compactness of $K$ does not depend on the ambient space
+(\cref{thm:compact-relative}). We use this freely.
+\end{remark}
+
+\begin{corollary}[Boundedness]\label{cor:continuity-compact-bounded}
+If $X$ is compact and $\mathbf{f} \colon X \to \R^k$ is continuous, then $\mathbf{f}(X)$ is
+closed and bounded. In particular $\mathbf{f}$ is bounded.
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:continuous-image-compact}, $\mathbf{f}(X)$ is a compact subset of $\R^k$, hence
+closed and bounded by \cref{thm:heine-borel}. See \cref{def:continuity-bounded-function}.
+\end{proof}
+
+\begin{theorem}[Extreme value theorem]\label{thm:extreme-value}
+Let $X$ be a nonempty compact metric space and $f \colon X \to \R$ continuous. Put
+$M = \sup_{x \in X} f(x)$ and $m = \inf_{x \in X} f(x)$. Then there are points $p, q \in X$ with
+$f(p) = M$ and $f(q) = m$.
+\end{theorem}
+
+\begin{proof}
+By \cref{cor:continuity-compact-bounded}, $S = f(X)$ is a nonempty, closed and bounded subset of
+$\R$. So $M = \sup S$ exists (\cref{def:sup,def:lub-property}), and $M \in \cl{S}$ by
+\cref{thm:sup-in-closure}. As $S$ is closed, $\cl{S} = S$ (\cref{def:closure,def:closed}), so
+$M = f(p)$ for some $p$. Applying this to the continuous function $-f$
+(\cref{thm:continuous-algebra}) and using $\inf S = -\sup(-S)$ (\cref{thm:lub-glb}) gives $q$.
+\end{proof}
+
+\begin{example}[Compactness cannot be dropped]\label{ex:continuity-evt-sharp}
+On the bounded open interval $(0, 1)$ the continuous function $x \mapsto x$ is bounded, but it
+attains neither its supremum $1$ nor its infimum $0$. On $(0, 1]$ the continuous function
+$x \mapsto 1/x$ is not even bounded. On the closed but unbounded set $\R$, $x \mapsto x$ is
+unbounded. In each case the domain fails to be compact, and \cref{prop:continuity-noncompact}
+below shows that this is no accident.
+\end{example}
+
+\begin{proposition}[A converse on the line]\label{prop:continuity-noncompact}
+Let $E \subseteq \R$ be nonempty and not compact. Then
+\begin{enumerate}[label=(\alph*)]
+\item there is a continuous unbounded function on $E$;
+\item there is a continuous bounded function on $E$ that does not attain its supremum.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By \cref{thm:heine-borel}, $E$ is unbounded or not closed.
+
+If $E$ is unbounded, $f(x) = x$ is unbounded on $E$. Let $g(x) = x^2/(1 + x^2) = 1 - 1/(1 + x^2)$,
+which is continuous (\cref{ex:continuity-polynomials,thm:continuous-algebra}) with $0 \le g < 1$.
+Given $\eps > 0$, pick $x \in E$ with $x^2 > 1/\eps$ (possible since $E$ is unbounded); then
+$g(x) > 1 - \eps$. Hence $\sup g(E) = 1$ (\cref{def:sup}), and it is not attained.
+
+If $E$ is not closed, it has a limit point $x_0 \notin E$ (\cref{def:closed}). On $E$ the
+functions $f(x) = 1/(x - x_0)$ and $g(x) = 1/(1 + (x - x_0)^2)$ are continuous by
+\cref{thm:continuous-algebra}. Every interval around $x_0$ contains points of $E$
+(\cref{def:limit-point}), so $\abs{f}$ takes arbitrarily large values and $f$ is unbounded, while
+$g < 1$ on $E$ and $g$ takes values arbitrarily close to $1$; again $\sup g(E) = 1$ is not
+attained.
+\end{proof}
+
+A continuous bijection need not have a continuous inverse; on a compact domain it always does.
+
+\begin{theorem}[Continuity of inverses]\label{thm:inverse-continuous}
+Let $X$ be compact and $f \colon X \to Y$ a continuous bijection. Then the inverse map
+$f^{-1} \colon Y \to X$ is continuous.
+\end{theorem}
+
+\begin{proof}
+Write $g = f^{-1}$. By \cref{cor:continuous-preimage-closed} it suffices to show that
+$g^{-1}(C) = f(C)$ is closed in $Y$ for every closed $C \subseteq X$. Such a $C$ is compact, being
+a closed subset of a compact space (\cref{thm:closed-subset-compact}); so $f(C)$ is compact by
+\cref{thm:continuous-image-compact}, and compact subsets of a metric space are closed
+(\cref{thm:compact-closed}).
+\end{proof}
+
+\begin{example}[A continuous bijection with discontinuous inverse]\label{ex:continuity-inverse-fails}
+Let $E = [0, 1) \cup [2, 3] \subseteq \R$ and define $f \colon E \to [0, 2]$ by $f(x) = x$ for
+$x \in [0, 1)$ and $f(x) = x - 1$ for $x \in [2, 3]$. The two pieces are mapped onto $[0, 1)$ and
+$[1, 2]$, so $f$ is a bijection. It is continuous: given $p \in E$, take $\delta = \min(\eps, 1)$;
+points of $E$ within $\delta$ of $p$ lie in the same piece as $p$, where
+$\abs{f(x) - f(p)} = \abs{x - p}$. The inverse $g$ equals $y$ on $[0, 1)$ and $y + 1$ on
+$[1, 2]$; the points $y_n = 1 - 1/n$ converge to $1$ while $g(y_n) = y_n \to 1 \ne 2 = g(1)$, so
+$g$ is discontinuous at $1$ by \cref{thm:continuous-sequential}. There is no conflict with
+\cref{thm:inverse-continuous}: $E$ is not closed, since $1$ is a limit point of $E$ outside it,
+so $E$ is not compact (\cref{thm:heine-borel}).
+\end{example}
+
+In \cref{def:continuous} the number $\delta$ may depend on the point $p$ as well as on $\eps$.
+When one $\delta$ serves all points at once, we speak of uniform continuity.
+
+\begin{definition}[Uniform continuity]\label{def:uniformly-continuous}
+A function $f \colon X \to Y$ is \emph{uniformly continuous} on $X$ if for every $\eps > 0$ there
+is $\delta > 0$ such that
+\[
+d_Y\bigl(f(x), f(y)\bigr) < \eps \quad\text{for all } x, y \in X \text{ with } d_X(x, y) < \delta.
+\]
+\end{definition}
+
+\begin{remark}
+Taking $y = p$ fixed shows that a uniformly continuous function is continuous
+(\cref{def:continuous}). Uniform continuity is a property of $f$ on a whole set; it makes no sense
+to ask whether $f$ is uniformly continuous ``at a point''.
+\end{remark}
+
+\begin{definition}[Lipschitz map]\label{def:continuity-lipschitz}
+A function $f \colon X \to Y$ is \emph{Lipschitz} if there is a constant $L \ge 0$ with
+$d_Y(f(x), f(y)) \le L\, d_X(x, y)$ for all $x, y \in X$.
+\end{definition}
+
+\begin{proposition}[Lipschitz maps are uniformly continuous]\label{prop:continuity-lipschitz-uc}
+Every Lipschitz map is uniformly continuous. In particular the distance functions $\rho_A$ of
+\cref{lem:continuity-distance-set}, the coordinate maps and the norm on $\R^k$ are uniformly
+continuous.
+\end{proposition}
+
+\begin{proof}
+If $L$ is as in \cref{def:continuity-lipschitz}, then $\delta = \eps/(L + 1)$ satisfies
+\cref{def:uniformly-continuous}. The examples are Lipschitz with $L = 1$ by
+\cref{lem:continuity-distance-set} and the inequalities in \cref{ex:continuity-polynomials}.
+\end{proof}
+
+\begin{example}[Continuous but not uniformly continuous]\label{ex:continuity-not-uniform}
+\begin{enumerate}[label=(\alph*)]
+\item $f(x) = x^2$ on $\R$. Take $\eps = 1$ and any $\delta > 0$. With $x = 1/\delta$ and
+  $y = x + \delta/2$ we have $\abs{x - y} < \delta$ but
+  $f(y) - f(x) = x\delta + \delta^2/4 > 1$. So no $\delta$ works in
+  \cref{def:uniformly-continuous}. Here the failure comes from the domain being unbounded.
+\item $f(x) = 1/x$ on $(0, 1)$. Take $\eps = 1$ and any $\delta \in (0, 1)$. With $x = \delta$
+  and $y = \delta/2$, $\abs{x - y} < \delta$ but $\abs{f(y) - f(x)} = 1/\delta > 1$. Here the
+  domain is bounded but not closed.
+\end{enumerate}
+Both functions are continuous by \cref{ex:continuity-polynomials,thm:continuous-algebra}.
+\end{example}
+
+The proof that continuity on a compact space is automatically uniform rests on a covering lemma of
+independent interest.
+
+\begin{lemma}[Lebesgue number]\label{lem:continuity-lebesgue-number}
+Let $X$ be compact and let $\set{G_\alpha}$ be an open cover of $X$. There is $\delta > 0$ such
+that every ball $B_X(x, \delta)$, $x \in X$, is contained in a single set $G_\alpha$.
+\end{lemma}
+
+\begin{proof}
+Suppose not. Then for each $n$ there is $x_n \in X$ such that $B_X(x_n, 1/n)$ lies in no
+$G_\alpha$. Since $X$ is compact, \cref{thm:subseq-compact} gives a subsequence
+$\set{x_{n_i}}$ converging to some $p \in X$ (\cref{def:subsequence}). As $\set{G_\alpha}$ covers
+$X$ (\cref{def:open-cover}), $p \in G_\alpha$ for some $\alpha$, and since $G_\alpha$ is open
+there is $r > 0$ with $B_X(p, r) \subseteq G_\alpha$ (\cref{def:open,def:interior-point}). Choose
+$i$ so large that $d(x_{n_i}, p) < r/2$ and $1/n_i \le 1/i < r/2$ (recall $n_i \ge i$, and use
+\cref{thm:archimedean}). If $y \in B_X(x_{n_i}, 1/n_i)$, then
+$d(y, p) \le d(y, x_{n_i}) + d(x_{n_i}, p) < r$, so $B_X(x_{n_i}, 1/n_i) \subseteq B_X(p, r)
+\subseteq G_\alpha$, contrary to the choice of $x_{n_i}$.
+\end{proof}
+
+\begin{theorem}[Uniform continuity on compact spaces]\label{thm:uniform-continuity-compact}
+If $X$ is compact and $f \colon X \to Y$ is continuous, then $f$ is uniformly continuous.
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. For each $p \in X$ the set $G_p = f^{-1}\bigl(B_Y(f(p), \eps/2)\bigr)$ is open by
+\cref{thm:ball-open,thm:continuous-preimage-open}, and $p \in G_p$; so $\set{G_p : p \in X}$ is an
+open cover of $X$. Let $\delta$ be a Lebesgue number for it (\cref{lem:continuity-lebesgue-number}).
+If $d(x, y) < \delta$, then $x, y \in B_X(x, \delta) \subseteq G_p$ for some $p$, so both $f(x)$
+and $f(y)$ lie within $\eps/2$ of $f(p)$, and $d(f(x), f(y)) < \eps$. This is
+\cref{def:uniformly-continuous}.
+\end{proof}
+
+Uniformly continuous functions behave well with respect to Cauchy sequences, which makes it
+possible to extend them from dense subsets.
+
+\begin{proposition}[Cauchy sequences are preserved]\label{prop:continuity-uc-cauchy}
+If $f \colon X \to Y$ is uniformly continuous and $\seq{x}$ is a Cauchy sequence in $X$, then
+$\set{f(x_n)}$ is a Cauchy sequence in $Y$.
+\end{proposition}
+
+\begin{proof}
+Given $\eps > 0$, choose $\delta$ by \cref{def:uniformly-continuous} and then $N$ with
+$d(x_m, x_n) < \delta$ for $m, n \ge N$ (\cref{def:cauchy}). For such $m, n$,
+$d(f(x_m), f(x_n)) < \eps$.
+\end{proof}
+
+\begin{remark}
+Mere continuity is not enough: $x_n = 1/n$ is a Cauchy sequence in $(0, 1]$, but its image under
+the continuous map $x \mapsto 1/x$ is the sequence $n$, which is not Cauchy.
+\end{remark}
+
+\begin{theorem}[Extension from a dense set]\label{thm:continuity-extension}
+Let $E$ be dense in $X$ (\cref{def:dense}), let $Y$ be complete (\cref{def:complete}), and let
+$f \colon E \to Y$ be uniformly continuous. Then there is exactly one continuous
+$F \colon X \to Y$ with $F = f$ on $E$, and this $F$ is uniformly continuous.
+\end{theorem}
+
+\begin{proof}
+\emph{Approximating sequences.} Let $x \in X$. Since $E$ is dense, $x \in E$ or $x$ is a limit
+point of $E$. In the first case the constant sequence $x_n = x$ lies in $E$ and converges to $x$;
+in the second, \cref{lem:continuity-approach-sequence} gives a sequence in $E$ converging to $x$.
+
+\emph{Definition of $F$.} If $\seq{x}$ is a sequence in $E$ with $x_n \to x$, it is Cauchy by
+\cref{thm:cauchy-convergent}, so $\set{f(x_n)}$ is Cauchy by \cref{prop:continuity-uc-cauchy} and
+converges in $Y$ because $Y$ is complete. If $\seq{x'}$ is another such sequence, the interleaved
+sequence $x_1, x'_1, x_2, x'_2, \dots$ also converges to $x$ (\cref{def:convergence}), so its image
+under $f$ converges; the images of $\seq{x}$ and $\seq{x'}$ are subsequences of that image
+(\cref{def:subsequence}) and therefore have the same limit. We may thus define
+$F(x) = \lim f(x_n)$ independently of the sequence. Using constant sequences, $F = f$ on $E$.
+
+\emph{Uniform continuity.} Let $\eps > 0$ and let $\delta$ correspond to $\eps/2$ for $f$ in
+\cref{def:uniformly-continuous}. Let $x, y \in X$ with $d(x, y) < \delta$, and take sequences
+$x_n \to x$, $y_n \to y$ in $E$. Since
+$d(x_n, y_n) \le d(x_n, x) + d(x, y) + d(y, y_n)$ and the outer terms tend to $0$, we have
+$d(x_n, y_n) < \delta$ for large $n$, hence $d(f(x_n), f(y_n)) < \eps/2$. Choosing $n$ also so
+large that $d(f(x_n), F(x)) < \eps/4$ and $d(f(y_n), F(y)) < \eps/4$, the triangle inequality
+(\cref{def:metric-space}) gives $d(F(x), F(y)) < \eps$.
+
+\emph{Uniqueness.} If $G \colon X \to Y$ is continuous with $G = f$ on $E$, and $x_n \to x$ with
+$x_n \in E$, then $G(x) = \lim G(x_n) = \lim f(x_n) = F(x)$ by \cref{thm:continuous-sequential}
+and uniqueness of limits of sequences (\cref{thm:limit-props}).
+\end{proof}
+
+\begin{example}[Extension can fail without uniformity]\label{ex:continuity-no-extension}
+The set $(0, 1]$ is dense in $[0, 1]$ and $f(x) = 1/x$ is continuous on $(0, 1]$, but no
+continuous $F$ on $[0, 1]$ agrees with $f$ on $(0, 1]$: such an $F$ would be bounded on the
+compact set $[0, 1]$ (\cref{cor:continuity-compact-bounded,thm:heine-borel}), while $f$ is not.
+Of course, $f$ is not uniformly continuous (\cref{ex:continuity-not-uniform}), so
+\cref{thm:continuity-extension} does not apply.
+\end{example}
+
+\section{Continuity and connectedness}\label{sec:continuity-connected}
+
+The second fundamental preservation property concerns connected sets
+(\cref{def:separated-connected}). Combined with the description of the connected subsets of $\R$
+as intervals (\cref{thm:connected-interval}), it yields the intermediate value theorem.
+
+\begin{theorem}[Continuous images of connected sets]\label{thm:continuous-image-connected}
+If $f \colon X \to Y$ is continuous and $E \subseteq X$ is connected, then $f(E)$ is connected.
+\end{theorem}
+
+\begin{proof}
+Suppose $f(E) = A \cup B$ with $A$, $B$ nonempty and separated, so that
+$\cl{A} \cap B = \emptyset = A \cap \cl{B}$ (\cref{def:separated-connected}). Put
+$G = E \cap f^{-1}(A)$ and $H = E \cap f^{-1}(B)$. Then $G$ and $H$ are nonempty and
+$E = G \cup H$.
+
+We show $\cl{G} \cap H = \emptyset$. The set $\cl{A}$ is closed (\cref{thm:closure-closed}), so
+$F = f^{-1}(\cl{A})$ is closed in $X$ by \cref{cor:continuous-preimage-closed}, and $G \subseteq F$.
+Every limit point of $G$ is a limit point of $F$ (\cref{def:limit-point}), hence lies in $F$
+(\cref{def:closed}); thus $\cl{G} \subseteq F$ (\cref{def:closure}). If $x \in \cl{G} \cap H$,
+then $f(x) \in \cl{A} \cap B = \emptyset$, which is impossible. In the same way
+$G \cap \cl{H} = \emptyset$. So $E$ is the union of two nonempty separated sets, contradicting its
+connectedness.
+\end{proof}
+
+\begin{theorem}[Intermediate value theorem]\label{thm:ivt}
+Let $f \colon [a, b] \to \R$ be continuous, and let $c$ be a real number strictly between $f(a)$
+and $f(b)$. Then $f(x) = c$ for some $x \in (a, b)$.
+\end{theorem}
+
+\begin{proof}
+The interval $[a, b]$ is connected (\cref{thm:connected-interval}), so $f([a, b])$ is a connected
+subset of $\R$ by \cref{thm:continuous-image-connected}, and therefore an interval in the sense
+that it contains every number lying between two of its elements (\cref{thm:connected-interval}).
+It contains $f(a)$ and $f(b)$, hence $c$. If $f(x) = c$, then $x \ne a, b$ because $c$ differs
+from $f(a)$ and $f(b)$.
+\end{proof}
+
+\begin{corollary}[Images of intervals]\label{cor:continuity-image-interval}
+If $I \subseteq \R$ is an interval and $f \colon I \to \R$ is continuous, then $f(I)$ is an
+interval. If $I = [a, b]$, then $f(I) = [m, M]$, where $m$ and $M$ are the minimum and the
+maximum of $f$.
+\end{corollary}
+
+\begin{proof}
+The first claim follows from \cref{thm:connected-interval} and
+\cref{thm:continuous-image-connected}. For $I = [a, b]$, which is compact by
+\cref{thm:heine-borel}, the extreme values $m$ and $M$ are attained (\cref{thm:extreme-value}).
+So $f(I)$ is an interval containing $m$ and $M$ and contained in $[m, M]$, which forces
+$f(I) = [m, M]$.
+\end{proof}
+
+\begin{corollary}[Fixed points on an interval]\label{cor:continuity-fixed-point}
+Every continuous $f \colon [a, b] \to [a, b]$ has a fixed point: $f(x) = x$ for some
+$x \in [a, b]$.
+\end{corollary}
+
+\begin{proof}
+The function $g(x) = f(x) - x$ is continuous (\cref{thm:continuous-algebra}), with
+$g(a) = f(a) - a \ge 0$ and $g(b) = f(b) - b \le 0$. If either value is $0$ we are done;
+otherwise $g(a) > 0 > g(b)$ and \cref{thm:ivt} gives $x$ with $g(x) = 0$.
+\end{proof}
+
+\begin{corollary}[Real roots of odd degree polynomials]\label{cor:continuity-odd-degree-root}
+Every real polynomial $P(x) = x^n + a_{n-1}x^{n-1} + \dots + a_0$ of odd degree $n$ has a real
+root.
+\end{corollary}
+
+\begin{proof}
+Let $R = \max\bigl(1, 2\sum_{k<n} \abs{a_k}\bigr)$. For $\abs{x} \ge R$ we have
+$\abs{x}^k \le \abs{x}^{n-1}$ for $k < n$, so
+\[
+\Bigl\lvert \sum_{k<n} a_k x^k \Bigr\rvert \le \abs{x}^{n-1} \sum_{k<n} \abs{a_k}
+\le \abs{x}^{n-1}\,\frac{R}{2} \le \frac{\abs{x}^n}{2}.
+\]
+Hence $P(R) \ge R^n/2 > 0$ and, $n$ being odd, $P(-R) \le -R^n/2 < 0$. Polynomials are continuous
+(\cref{ex:continuity-polynomials}), so \cref{thm:ivt} applied on $[-R, R]$ produces a root.
+\end{proof}
+
+\begin{remark}
+Connectedness of the domain is essential. On $E = [0, 1] \cup [2, 3]$ the function equal to $0$ on
+$[0, 1]$ and to $1$ on $[2, 3]$ is continuous (each point has a neighbourhood in $E$ on which the
+function is constant), yet it omits every value strictly between $0$ and $1$.
+\end{remark}
+
+The intermediate value property does not characterise continuity, as the following example shows.
+
+\begin{example}[Intermediate values without continuity]\label{ex:continuity-ivp-not-continuous}
+Let $h(t) = \rho_{2\Z}(t)$ be the distance from $t \in \R$ to the set of even integers. By
+\cref{lem:continuity-distance-set} $h$ is continuous; moreover $h(2m) = 0$, $h(2m + 1) = 1$ and
+$0 \le h \le 1$, since every real number lies within distance $1$ of an even integer. Define
+$f \colon [0, 1] \to \R$ by $f(0) = 0$ and $f(x) = h(1/x)$ for $x > 0$. On $(0, 1]$, $f$ is
+continuous by \cref{thm:composition-continuous,thm:continuous-algebra}.
+
+\emph{$f$ is not continuous at $0$.} The points $x_n = 1/(2n + 1)$ tend to $0$, but
+$f(x_n) = h(2n + 1) = 1 \not\to 0 = f(0)$; apply \cref{thm:continuous-sequential}.
+
+\emph{$f$ has the intermediate value property}: if $0 \le a < b \le 1$ and $c$ lies between $f(a)$
+and $f(b)$, then $f(x) = c$ for some $x \in [a, b]$. When $a > 0$, $f$ is continuous on $[a, b]$
+and \cref{thm:ivt} applies. When $a = 0$, $c$ lies in $[0, 1]$. By the Archimedean property
+(\cref{thm:archimedean}) there is an integer $m \ge 1$ with $2m \ge 1/b$; the points
+$u = 1/(2m + 1) < v = 1/(2m)$ lie in $(0, b]$, with $f(u) = 1$ and $f(v) = 0$. Applying
+\cref{thm:ivt} to $f$ on $[u, v]$ (or taking $x = u$ or $v$ if $c \in \set{0, 1}$) yields the
+required $x$.
+\end{example}
+
+\section{Kinds of discontinuity}\label{sec:continuity-discontinuities}
+
+For real functions of a real variable we can approach a point from the left or from the right,
+and recording both one-sided limits gives a useful classification of discontinuities.
+Throughout this section $a < b$ and $f \colon (a, b) \to \R$.
+
+\begin{definition}[One-sided limits]\label{def:continuity-one-sided-limits}
+For $a \le x < b$ we write $f(x+) = q$ if the restriction of $f$ to $(x, b)$ tends to $q$ at $x$
+in the sense of \cref{def:function-limit}; that is, for every $\eps > 0$ there is $\delta > 0$ with
+$\abs{f(t) - q} < \eps$ whenever $x < t < \min(x + \delta, b)$. Similarly, for $a < x \le b$,
+$f(x-) = q$ means that the restriction of $f$ to $(a, x)$ tends to $q$ at $x$. These are the
+\emph{right-hand} and \emph{left-hand limits} of $f$ at $x$.
+\end{definition}
+
+\begin{proposition}[Two-sided from one-sided]\label{prop:continuity-one-sided-criterion}
+Let $a < x < b$. Then $\lim_{t \to x} f(t)$ exists if and only if $f(x+)$ and $f(x-)$ both exist
+and are equal, and in that case all three coincide. Consequently $f$ is continuous at $x$ if and
+only if $f(x+) = f(x-) = f(x)$.
+\end{proposition}
+
+\begin{proof}
+If $f(t) \to q$ as $t \to x$, a $\delta$ that works for $\eps$ in \cref{def:function-limit} also
+works on each side, so $f(x+) = f(x-) = q$ (\cref{def:continuity-one-sided-limits}). Conversely,
+if $f(x+) = f(x-) = q$ with numbers $\delta_+$ and $\delta_-$ for a given $\eps$, then
+$\delta = \min(\delta_+, \delta_-, x - a, b - x)$ satisfies \cref{def:function-limit}. The
+statement about continuity follows from \cref{prop:continuity-at-limit-point}.
+\end{proof}
+
+\begin{definition}[Kinds of discontinuity]\label{def:discontinuity-kinds}
+Let $a < x < b$ and suppose $f$ is not continuous at $x$. The discontinuity is \emph{of the first
+kind}, or \emph{simple}, if $f(x+)$ and $f(x-)$ both exist; otherwise it is \emph{of the second
+kind}. A simple discontinuity is \emph{removable} if $f(x+) = f(x-)$ (so that only the value
+$f(x)$ is wrong), and a \emph{jump} if $f(x+) \ne f(x-)$.
+\end{definition}
+
+\begin{example}[A jump]\label{ex:continuity-jump}
+Let $H(x) = 0$ for $x < 0$ and $H(x) = 1$ for $x \ge 0$, on $(-1, 1)$. Then $H(0-) = 0$ and
+$H(0+) = 1$, so $H$ has a jump at $0$ (\cref{def:discontinuity-kinds}); at every other point $H$
+is locally constant, hence continuous. Changing the value at $0$ to $5$ in the function $x \mapsto
+0$ produces instead a removable discontinuity.
+\end{example}
+
+\begin{lemma}[Rationals and irrationals are dense]\label{lem:continuity-both-dense}
+Every open interval $(\alpha, \beta)$ with $\alpha < \beta$ contains a rational and an irrational
+number.
+\end{lemma}
+
+\begin{proof}
+A rational exists by \cref{thm:q-dense}. Let $s > 0$ be the square root of $2$
+(\cref{thm:nth-root}); it is irrational by \cref{ex:sqrt2-irrational}. By \cref{thm:q-dense} pick
+a rational $r$ with $\alpha - s < r < \beta - s$. Then $r + s \in (\alpha, \beta)$, and $r + s$
+is irrational, for otherwise $s = (r + s) - r$ would be rational.
+\end{proof}
+
+\begin{example}[Discontinuous everywhere]\label{ex:continuity-dirichlet}
+Let $D(x) = 1$ for rational $x$ and $D(x) = 0$ for irrational $x$. For every $x$ and every
+$\delta > 0$, the interval $(x, x + \delta)$ contains points where $D = 1$ and points where
+$D = 0$ (\cref{lem:continuity-both-dense}). No $q$ is within $\tfrac12$ of both $0$ and $1$, so
+$D(x+)$ does not exist, and every point is a discontinuity of the second kind
+(\cref{def:discontinuity-kinds}).
+
+The function $f(x) = x D(x)$ of \cref{ex:continuity-squeeze-example} is continuous at $0$, by
+that example and \cref{prop:continuity-at-limit-point}. At $x \ne 0$, however, every interval
+$(x, x + \delta)$ with $\delta < \abs{x}$ contains points where $f = 0$ and points where $f$ is
+within $\delta$ of $x$, so $f(x+)$ does not exist: $f$ is continuous exactly at $0$, and all its
+discontinuities are of the second kind.
+\end{example}
+
+\begin{example}[Continuous exactly at the irrationals]\label{ex:continuity-thomae}
+Define $T \colon \R \to \R$ by $T(x) = 0$ for irrational $x$, and $T(p/q) = 1/q$ when $p/q$ is in
+lowest terms with $q \ge 1$. We claim $\lim_{t \to x} T(t) = 0$ for every $x$. Given $\eps > 0$,
+choose an integer $N$ with $1/N < \eps$ (\cref{thm:archimedean}). The rationals in $(x - 1, x + 1)$
+with denominator at most $N$ are finitely many, since for each $q \le N$ at most $2q + 1$ fractions
+$p/q$ lie in an interval of length $2$. Let $\delta \in (0, 1)$ be smaller than the distance from
+$x$ to each of these that differs from $x$. If $0 < \abs{t - x} < \delta$, then either $t$ is
+irrational or its denominator exceeds $N$, so $0 \le T(t) < 1/N < \eps$.
+
+By \cref{prop:continuity-at-limit-point}, $T$ is continuous at every irrational $x$ (where
+$T(x) = 0$) and discontinuous at every rational $x$ (where $T(x) > 0$). By
+\cref{prop:continuity-one-sided-criterion} $T(x+) = T(x-) = 0$, so each discontinuity is
+removable (\cref{def:discontinuity-kinds}).
+\end{example}
+
+\begin{remark}
+The function of \cref{ex:continuity-ivp-not-continuous}, extended to $(-1, 1)$ by $f(-x) = f(x)$,
+has a discontinuity of the second kind at $0$: along $1/(2n)$ it equals $0$ and along $1/(2n+1)$
+it equals $1$, so $f(0+)$ does not exist (\cref{thm:limit-sequential}).
+\end{remark}
+
+\section{Monotone functions}\label{sec:continuity-monotone}
+
+Monotone functions are as far from the pathologies of the previous section as one could hope:
+they have one-sided limits everywhere, only jump discontinuities, and only countably many of them.
+
+\begin{definition}[Monotone function]\label{def:continuity-monotone}
+Let $E \subseteq \R$ and $f \colon E \to \R$. Then $f$ is \emph{monotonically increasing} if
+$f(x) \le f(y)$ whenever $x, y \in E$ and $x < y$, and \emph{monotonically decreasing} if
+$f(x) \ge f(y)$ in that situation. It is \emph{monotonic} if it is one of the two, and
+\emph{strictly} increasing or decreasing if the inequalities are strict.
+\end{definition}
+
+\begin{theorem}[One-sided limits of monotone functions]\label{thm:monotone-one-sided-limits}
+Let $f \colon (a, b) \to \R$ be monotonically increasing. For every $x \in (a, b)$ the one-sided
+limits $f(x-)$ and $f(x+)$ exist, and
+\begin{equation}\label{eq:continuity-monotone-sandwich}
+\sup_{a < t < x} f(t) = f(x-) \le f(x) \le f(x+) = \inf_{x < t < b} f(t).
+\end{equation}
+Moreover, if $a < x < y < b$, then $f(x+) \le f(y-)$. The analogous statements, with inequalities
+reversed, hold for decreasing functions.
+\end{theorem}
+
+\begin{proof}
+The set $\set{f(t) : a < t < x}$ is nonempty and bounded above by $f(x)$ (\cref{def:continuity-monotone}),
+so it has a supremum $A \le f(x)$ (\cref{def:lub-property,def:sup}). Let $\eps > 0$. As
+$A - \eps$ is not an upper bound, there is $t_0 \in (a, x)$ with $f(t_0) > A - \eps$. For
+$t_0 < t < x$, monotonicity gives $A - \eps < f(t_0) \le f(t) \le A$. With $\delta = x - t_0$ this
+is the condition $f(x-) = A$ of \cref{def:continuity-one-sided-limits}. Symmetrically
+$\set{f(t) : x < t < b}$ is bounded below by $f(x)$, has an infimum $B \ge f(x)$
+(\cref{thm:lub-glb}), and the same argument gives $f(x+) = B$.
+
+If $x < y$, choose $s \in (x, y)$; by \eqref{eq:continuity-monotone-sandwich},
+$f(x+) \le f(s) \le f(y-)$. For decreasing $f$ apply the result to $-f$.
+\end{proof}
+
+\begin{corollary}[Monotone functions have only jumps]\label{cor:continuity-monotone-simple}
+A monotonic $f \colon (a, b) \to \R$ has no discontinuities of the second kind, and every
+discontinuity is a jump. If $f$ is increasing and discontinuous at $x$, then $f(x-) < f(x+)$.
+\end{corollary}
+
+\begin{proof}
+Say $f$ is increasing (otherwise use $-f$). One-sided limits exist everywhere by
+\cref{thm:monotone-one-sided-limits}, so all discontinuities are simple
+(\cref{def:discontinuity-kinds}). If $f(x-) = f(x+)$, then \eqref{eq:continuity-monotone-sandwich}
+forces $f(x) = f(x-) = f(x+)$, and $f$ is continuous at $x$ by
+\cref{prop:continuity-one-sided-criterion}. Hence at a discontinuity $f(x-) < f(x+)$.
+\end{proof}
+
+\begin{corollary}[Countably many discontinuities]\label{cor:monotone-discontinuities-countable}
+A monotonic function $f \colon (a, b) \to \R$ has at most countably many points of
+discontinuity.
+\end{corollary}
+
+\begin{proof}
+Assume $f$ is increasing and let $S$ be its set of discontinuities. For $x \in S$,
+$f(x-) < f(x+)$ by \cref{cor:continuity-monotone-simple}, so we may choose a rational $r(x)$
+with $f(x-) < r(x) < f(x+)$ (\cref{thm:q-dense}). If $x < y$ are in $S$, then
+\cref{thm:monotone-one-sided-limits} gives $r(x) < f(x+) \le f(y-) < r(y)$. So $r \colon S \to \Q$
+is one-to-one, and $S$ is equivalent to a subset of the countable set $\Q$ (\cref{cor:q-countable}).
+By \cref{thm:subset-countable} and \cref{def:countable}, $S$ is at most countable.
+\end{proof}
+
+The bound in \cref{cor:monotone-discontinuities-countable} cannot be improved: any countable set
+can occur.
+
+\begin{example}[Jumps at prescribed points]\label{ex:continuity-prescribed-jumps}
+Let $\set{x_n}$ be a sequence of distinct points of $(a, b)$ (for instance an enumeration of
+$\Q \cap (a, b)$, \cref{cor:q-countable}), and let $c_n > 0$ with $\sum c_n$ convergent. For
+$x \in (a, b)$ put
+\[
+f(x) = \sum_{n \,:\, x_n < x} c_n,
+\]
+the sum of the $c_n$ over those $n$ (in increasing order) with $x_n < x$. Its terms are dominated
+by the $c_n$, so it converges (\cref{thm:comparison}). We claim: $f$ is increasing; $f$ is
+continuous at every $x$ that is not one of the $x_n$; and at $x = x_k$ we have $f(x_k-) = f(x_k)$
+and $f(x_k+) = f(x_k) + c_k$.
+
+For $x < y$, the termwise difference of the two convergent series (\cref{thm:series-algebra})
+gives
+\begin{equation}\label{eq:continuity-jump-difference}
+f(y) - f(x) = \sum_{n \,:\, x \le x_n < y} c_n \ \ge 0,
+\end{equation}
+so $f$ is increasing. Fix $x$ and $\eps > 0$, and choose $N$ with $\sum_{n > N} c_n < \eps$
+(\cref{thm:cauchy-criterion-series}). Pick $\delta > 0$ so small that $(x - \delta, x)$ and
+$(x, x + \delta)$ contain none of $x_1, \dots, x_N$. If $x - \delta < y < x$, then by
+\eqref{eq:continuity-jump-difference} (with the roles of $x$ and $y$ exchanged) $0 \le f(x) - f(y)$
+is a sum of $c_n$ with $n > N$, so it is less than $\eps$; thus $f(x-) = f(x)$. If
+$x < y < x + \delta$, then $f(y) - f(x)$ consists of the term $c_k$ if $x = x_k$, plus terms with
+$n > N$; so $0 \le f(y) - f(x) - c_k < \eps$ when $x = x_k$, and $0 \le f(y) - f(x) < \eps$
+otherwise. This gives the right-hand limits, and continuity off $\set{x_n}$ follows from
+\cref{prop:continuity-one-sided-criterion}. Taking $\set{x_n}$ to enumerate the rationals, we get
+an increasing function discontinuous exactly at the rational points of $(a, b)$.
+\end{example}
+
+A monotone function can only fail to be continuous by skipping values. Conversely, a monotone
+function that skips no values is continuous.
+
+\begin{proposition}[Monotone with interval image]\label{prop:continuity-monotone-interval-image}
+Let $I \subseteq \R$ be an interval and $f \colon I \to \R$ monotonic. If $f(I)$ is an interval,
+then $f$ is continuous.
+\end{proposition}
+
+\begin{proof}
+We may assume $f$ is increasing (otherwise use $-f$, whose image is also an interval). Fix
+$x \in I$ and $\eps > 0$; we find a right-hand $\delta$, the left side being symmetric.
+
+If no point of $I$ exceeds $x$, there is nothing to do on the right. Otherwise
+$S = \set{f(t) : t \in I,\ t > x}$ is nonempty and bounded below by $f(x)$; let $\beta = \inf S$
+(\cref{thm:lub-glb}), so $\beta \ge f(x)$. Suppose $\beta > f(x)$. Take any $y \in I$ with $y > x$;
+then $f(y) \ge \beta$, and both $f(x)$ and $f(y)$ belong to the interval $f(I)$, hence so does
+every $v$ with $f(x) < v < \beta$. But $f(t) \le f(x)$ for $t \le x$ and $f(t) \ge \beta$ for
+$t > x$, so such $v$ is not a value of $f$, a contradiction. Hence $\beta = f(x)$, and by
+\cref{def:sup} there is $y > x$ in $I$ with $f(y) < f(x) + \eps$. For $t \in I$ with
+$x \le t < y$ we get $f(x) \le f(t) \le f(y) < f(x) + \eps$.
+
+Combining with a point $y' < x$ obtained on the left (when $I$ has points left of $x$), the number
+$\delta = \min(y - x, x - y')$ (omitting a term that does not occur) satisfies
+\cref{def:continuous} at $x$.
+\end{proof}
+
+\begin{proposition}[Injective continuous functions are monotone]\label{prop:continuity-injective-monotone}
+Let $I \subseteq \R$ be an interval and $f \colon I \to \R$ continuous and one-to-one. Then $f$ is
+strictly monotonic (\cref{def:continuity-monotone}).
+\end{proposition}
+
+\begin{proof}
+If $I$ has fewer than two points there is nothing to prove. Fix $a < b$ in $I$; replacing $f$ by
+$-f$ if necessary, assume $f(a) < f(b)$. Let $x < y$ be arbitrary points of $I$. For
+$t \in [0, 1]$ put
+\[
+u(t) = (1 - t)a + tx, \qquad v(t) = (1 - t)b + ty, \qquad g(t) = f(v(t)) - f(u(t)).
+\]
+Both $u(t)$ and $v(t)$ lie in $I$ because $I$ is an interval, and $u(t) < v(t)$ since $a < b$ and
+$x < y$. Hence $g(t) \ne 0$ for all $t$, by injectivity. The function $g$ is continuous on
+$[0, 1]$ by \cref{ex:continuity-polynomials,thm:composition-continuous,thm:continuous-algebra}.
+Since $g(0) = f(b) - f(a) > 0$, if $g(1) < 0$ then \cref{thm:ivt} would give a zero of $g$; so
+$g(1) = f(y) - f(x) > 0$. Thus $f$ is strictly increasing.
+\end{proof}
+
+\begin{corollary}[Inverse of a continuous injection]\label{cor:continuity-inverse-interval}
+Let $I$ be an interval and $f \colon I \to \R$ continuous and one-to-one. Then $J = f(I)$ is an
+interval, and the inverse function $f^{-1} \colon J \to I$ is continuous and strictly monotonic.
+\end{corollary}
+
+\begin{proof}
+$J$ is an interval by \cref{cor:continuity-image-interval}, and $f$ is strictly monotonic by
+\cref{prop:continuity-injective-monotone}; then so is $f^{-1}$, in the same direction. The
+function $f^{-1}$ is monotonic on the interval $J$ and its image is the interval $I$, so it is
+continuous by \cref{prop:continuity-monotone-interval-image}.
+\end{proof}
+
+\begin{example}[Roots]\label{ex:continuity-roots}
+For an integer $n \ge 1$, $x \mapsto x^n$ is continuous and strictly increasing on $[0, \infty)$
+(\cref{ex:continuity-polynomials}), and it maps $[0, \infty)$ onto $[0, \infty)$ because every
+nonnegative real has an $n$-th root (\cref{thm:nth-root}). By
+\cref{cor:continuity-inverse-interval}, the root function $y \mapsto y^{1/n}$ is continuous on
+$[0, \infty)$. Note that \cref{thm:inverse-continuous} would not suffice here, as the domain is
+not compact.
+\end{example}
+
+\section{Infinite limits and limits at infinity}\label{sec:continuity-infinity}
+
+We now allow the point approached, and the limit itself, to be $\pm\infty$. The extended real
+number system $\eR$ (\cref{def:extended-reals}) provides the language; the only new ingredient is
+a notion of neighbourhood for $\pm\infty$.
+
+\begin{definition}[Limits involving infinity]\label{def:limits-at-infinity}
+For $c \in \R$, the half-line $(c, +\infty)$ is called a \emph{neighbourhood of $+\infty$} and
+$(-\infty, c)$ a \emph{neighbourhood of $-\infty$}; a neighbourhood of a real number $x$ is an
+interval $(x - r, x + r)$ with $r > 0$. Let $E \subseteq \R$, $f \colon E \to \R$, and let
+$x \in \eR$ be such that every neighbourhood of $x$ contains a point of $E$ other than $x$ (for
+$x = +\infty$ this says that $E$ is unbounded above). For $A \in \eR$ we write
+\[
+f(t) \to A \quad (t \to x) \qquad\text{or}\qquad \lim_{t \to x} f(t) = A
+\]
+if for every neighbourhood $U$ of $A$ there is a neighbourhood $V$ of $x$ such that $f(t) \in U$
+for all $t \in V \cap E$ with $t \ne x$. One-sided versions such as $f(x+) = +\infty$ are defined
+in the same way with $E$ replaced by $E \cap (x, \infty)$.
+\end{definition}
+
+\begin{remark}
+When $x$ and $A$ are both real, \cref{def:limits-at-infinity} is exactly \cref{def:function-limit}
+for real functions: the neighbourhoods are the balls of radius $\eps$ and $\delta$. Note also that
+the intersection of two neighbourhoods of the same $x \in \eR$ contains a neighbourhood of $x$
+(take the larger $c$, the smaller $c$, or the smaller $r$); we use this tacitly below.
+\end{remark}
+
+\begin{lemma}[Uniqueness in the extended sense]\label{lem:continuity-extended-unique}
+In the situation of \cref{def:limits-at-infinity}, if $f(t) \to A$ and $f(t) \to A'$ as
+$t \to x$, then $A = A'$.
+\end{lemma}
+
+\begin{proof}
+Suppose $A < A'$ in $\eR$. There are real numbers $c_1 < c_2$ strictly between $A$ and $A'$ (if
+both are real use $\frac{2A + A'}{3}$ and $\frac{A + 2A'}{3}$; if one is infinite, move from the
+finite one by $1$ and $2$; if $A = -\infty$ and $A' = +\infty$, take $0$ and $1$). Choose a
+neighbourhood $U$ of $A$ lying in $[-\infty, c_1)$ and a neighbourhood $U'$ of $A'$ lying in
+$(c_2, +\infty]$; they are disjoint. By \cref{def:limits-at-infinity} there are neighbourhoods
+$V$, $V'$ of $x$ with $f(t) \in U$ on $V \cap E$ and $f(t) \in U'$ on $V' \cap E$, apart from
+$t = x$. Since $V \cap V'$ contains a neighbourhood of $x$, it contains some $t \in E$ with
+$t \ne x$, and then $f(t) \in U \cap U' = \emptyset$, which is absurd.
+\end{proof}
+
+\begin{proposition}[Rules for infinite limits]\label{prop:continuity-infinite-rules}
+Let $E$ and $x$ be as in \cref{def:limits-at-infinity}, and let $f, g \colon E \to \R$.
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:continuity-inf-sum} If $f(t) \to +\infty$ and $g$ is bounded below, then
+  $f(t) + g(t) \to +\infty$.
+\item\label{item:continuity-inf-prod} If $f(t) \to +\infty$ and $g(t) \to B$ with
+  $0 < B \le +\infty$, then $f(t)g(t) \to +\infty$.
+\item\label{item:continuity-inf-recip} If $f(t) \to +\infty$ or $f(t) \to -\infty$, and $f$ does
+  not vanish on $E$, then $1/f(t) \to 0$.
+\item\label{item:continuity-zero-recip} If $f(t) \to 0$ and $f > 0$ on $E$, then
+  $1/f(t) \to +\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All four follow from \cref{def:limits-at-infinity}.
+\ref{item:continuity-inf-sum} Let $g \ge -K$ on $E$ and let $c \in \R$. There is a neighbourhood
+$V$ of $x$ on which (for $t \in E$, $t \ne x$) $f(t) > c + K$, hence $f(t) + g(t) > c$.
+
+\ref{item:continuity-inf-prod} There are $b > 0$ and a neighbourhood $V_1$ of $x$ with $g > b$ on
+$V_1 \cap E$ (use the neighbourhood $(B/2, B + 1)$ of $B$ if $B$ is real, and $(1, +\infty)$ if
+$B = +\infty$). Given $c > 0$, choose $V_2$ with $f > c/b$ on $V_2 \cap E$. On the intersection,
+$f g > (c/b) b = c$.
+
+\ref{item:continuity-inf-recip} Given $\eps > 0$, there is a neighbourhood of $x$ on which
+$f > 1/\eps$ (respectively $f < -1/\eps$), and there $\abs{1/f} < \eps$.
+
+\ref{item:continuity-zero-recip} Given $c > 0$, there is a neighbourhood of $x$ on which
+$0 < f < 1/c$, and there $1/f > c$.
+\end{proof}
+
+\begin{proposition}[Limits at infinity by inversion]\label{prop:continuity-inversion}
+Let $E \subseteq (0, \infty)$ be unbounded above, $F = \set{1/t : t \in E}$, $f \colon E \to \R$
+and $A \in \eR$. Then $\lim_{t \to +\infty} f(t) = A$ if and only if
+$\lim_{s \to 0} f(1/s) = A$, the second limit being taken over $s \in F$.
+\end{proposition}
+
+\begin{proof}
+As $E$ is unbounded above, $0$ is a limit point of $F$, so both limits make sense
+(\cref{def:limits-at-infinity}). For $c > 0$ and $t > 0$, $t > c$ holds if and only if
+$1/t < 1/c$, so $t \in E \cap (c, +\infty)$ if and only if $s = 1/t \in F \cap (0, 1/c)$; and since
+$F \subseteq (0, \infty)$, $F \cap (-1/c, 1/c) = F \cap (0, 1/c)$. Thus the neighbourhoods
+$(c, +\infty)$ of $+\infty$ (with $c > 0$, which suffices) correspond exactly to the
+neighbourhoods $(-r, r)$ of $0$, and the conditions in \cref{def:limits-at-infinity} for the two
+limits coincide.
+\end{proof}
+
+\begin{proposition}[Monotone functions at infinity]\label{prop:continuity-monotone-at-infinity}
+If $f \colon (a, +\infty) \to \R$ is monotonically increasing, then $\lim_{t \to +\infty} f(t)$
+exists in $\eR$ and equals $\sup_{t > a} f(t)$, which is $+\infty$ when $f$ is unbounded above.
+\end{proposition}
+
+\begin{proof}
+If $f$ is bounded above, let $A = \sup_{t > a} f(t)$ (\cref{def:lub-property}). Given $\eps > 0$
+there is $t_0$ with $f(t_0) > A - \eps$ (\cref{def:sup}), and for $t > t_0$,
+$A - \eps < f(t) \le A$ by \cref{def:continuity-monotone}; the neighbourhood $V = (t_0, +\infty)$
+works in \cref{def:limits-at-infinity}. If $f$ is unbounded above, then for each $c$ there is $t_0$
+with $f(t_0) > c$, and $f(t) > c$ for all $t > t_0$.
+\end{proof}
+
+\begin{example}[Polynomials and rational functions at infinity]\label{ex:continuity-polynomial-infinity}
+Let $P(x) = a_n x^n + \dots + a_0$ with $n \ge 1$ and $a_n > 0$. For $x > 0$ write
+$P(x) = x^n Q(1/x)$ with $Q(s) = a_n + a_{n-1}s + \dots + a_0 s^n$. Since $Q$ is a polynomial,
+it is continuous (\cref{ex:continuity-polynomials}), so $Q(s) \to Q(0) = a_n$ as $s \to 0$
+(\cref{prop:continuity-at-limit-point}), and therefore $Q(1/x) \to a_n$ as $x \to +\infty$ by
+\cref{prop:continuity-inversion}. Also $x^n \ge x$ for $x \ge 1$, so $x^n \to +\infty$.
+\Cref{prop:continuity-infinite-rules} \ref{item:continuity-inf-prod} gives
+$P(x) \to +\infty$ as $x \to +\infty$.
+
+Similarly, if $R(x) = P(x)/S(x)$ where $S(x) = b_n x^n + \dots + b_0$ has the same degree and
+$b_n \ne 0$, then $R(x) = Q(1/x)/Q_S(1/x)$ for large $x$, with $Q_S$ formed from $S$ as $Q$ from
+$P$; by \cref{thm:limit-algebra-functions} and \cref{prop:continuity-inversion},
+$R(x) \to a_n/b_n$ as $x \to +\infty$.
+\end{example}
+
+\begin{example}[An infinite discontinuity]\label{ex:continuity-reciprocal}
+Let $f(x) = 1/x$ on $\R \setminus \set{0}$. By \cref{prop:continuity-infinite-rules}
+\ref{item:continuity-zero-recip}, applied on $(0, \infty)$ and (to $-f$) on $(-\infty, 0)$, we
+get $f(0+) = +\infty$ and $f(0-) = -\infty$ in the sense of \cref{def:limits-at-infinity}. By
+\ref{item:continuity-inf-recip} of the same proposition, $f(x) \to 0$ as $x \to \pm\infty$.
+Since one-sided limits in $\R$ do not exist at $0$, any extension of $f$ to $\R$ has a
+discontinuity of the second kind there (\cref{def:discontinuity-kinds}).
+\end{example}
+
+\section*{Exercises}
+
+\begin{enumerate}
+\item Let $f \colon X \to Y$ be any function. Prove that $f$ is continuous if and only if
+  $f(\cl{E}) \subseteq \cl{f(E)}$ for every $E \subseteq X$. Show by example that the inclusion
+  can be strict.
+\item Let $f, g \colon X \to Y$ be continuous and let $E$ be dense in $X$. Show that if $f = g$
+  on $E$ then $f = g$ on $X$. Show also that the set $\set{x \in X : f(x) = g(x)}$ is always
+  closed.
+\item Let $f \colon X \to \R$ be continuous. Prove that the zero set $\set{x : f(x) = 0}$ is
+  closed, and use \cref{lem:continuity-distance-set} to show that every closed subset of $X$ is
+  the zero set of some continuous real function on $X$.
+\item Suppose $f \colon \R \to \R$ satisfies $f(x + y) = f(x) + f(y)$ for all $x, y$ and is
+  continuous at a single point. Show that $f(x) = cx$ for some constant $c$ and all $x$.
+\item Let $f \colon [0, 1] \to \R$ be continuous with $f(0) = f(1)$. Prove that for every integer
+  $n \ge 1$ there is $x \in [0, 1 - 1/n]$ with $f(x + 1/n) = f(x)$.
+\item Show that there is no continuous function $f \colon \R \to \R$ which takes every value
+  exactly twice. (Hint: consider a point where $f$ attains an extreme value on a suitable closed
+  interval.)
+\item Prove that the graph $\set{(x, f(x)) : x \in X}$ of a continuous $f \colon X \to \R$ is
+  closed in $X \times \R$, where $X \times \R$ carries the metric
+  $d((x, s), (y, t)) = d_X(x, y) + \abs{s - t}$. If $X$ is compact and the graph of some
+  $f \colon X \to \R$ is closed, show that $f$ is continuous.
+\item Let $E \subseteq \R$ be bounded and $f \colon E \to \R$ uniformly continuous. Prove that $f$
+  is bounded. Is the same true if $E$ is unbounded?
+\item Show that $x \mapsto \sqrt{x}$ is uniformly continuous on $[0, \infty)$ but is not Lipschitz
+  there.
+\item Let $K$ be compact and $F$ closed in $X$ with $K \cap F = \emptyset$. Prove that
+  $\inf\set{d(k, y) : k \in K,\ y \in F} > 0$, using \cref{lem:continuity-distance-set} and
+  \cref{thm:extreme-value}. Show by an example in $\R^2$ that this fails for two disjoint closed
+  sets.
+\item Let $X$ be compact and $f \colon X \to X$ satisfy $d(f(x), f(y)) < d(x, y)$ whenever
+  $x \ne y$. Show that $f$ has exactly one fixed point. (Consider the minimum of
+  $x \mapsto d(x, f(x))$.)
+\item A function $f \colon (a, b) \to \R$ is \emph{convex} if
+  $f((1 - t)x + ty) \le (1 - t)f(x) + tf(y)$ for $x, y \in (a, b)$ and $t \in [0, 1]$. Prove that
+  every convex function on $(a, b)$ is continuous.
+\item Give an example of a function $f \colon \R \to \R$ that is discontinuous at every point but
+  such that $\abs{f}$ is continuous everywhere.
+\item Let $f \colon (a, b) \to \R$ be any function. Prove that the set of points at which $f$ has
+  a removable discontinuity, or a jump, is at most countable. (Compare
+  \cref{cor:monotone-discontinuities-countable}.)
+\item Let $E \subseteq \R$ be countable. Construct an increasing function on $\R$ which is
+  discontinuous exactly at the points of $E$, adapting \cref{ex:continuity-prescribed-jumps}.
+\item Let $f \colon [0, \infty) \to \R$ be continuous and suppose $\lim_{x \to +\infty} f(x)$
+  exists and is finite. Prove that $f$ is uniformly continuous on $[0, \infty)$.
+\item Let $I$ be an open interval and $f \colon I \to \R$ continuous. Prove that $f$ is an open
+  map (it sends open subsets of $I$ to open sets) if and only if $f$ is strictly monotonic.
+\item Let $X$ be connected and $f \colon X \to \R$ continuous with $f(x) \in \Q$ for every $x$.
+  Prove that $f$ is constant.
+\end{enumerate}

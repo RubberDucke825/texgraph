@@ -90,8 +90,8 @@ continuous at $x$. The functions $t \mapsto f(x)$ and $t \mapsto t - x$ are cont
 
 \begin{remark}
 \Cref{ex:differentiation-abs} shows that the converse of \cref{thm:differentiable-continuous} is
-false. Much worse is possible: \cref{thm:nowhere-differentiable} in \cref{ch:functions} exhibits a
-continuous function on $\R$ that is differentiable at no point at all.
+false. Much worse is possible: \cref{ch:functions} exhibits a continuous function on $\R$ that is
+differentiable at no point at all.
 \end{remark}
 
 \begin{theorem}[Sum, product and quotient rules]\label{thm:derivative-algebra}
@@ -418,8 +418,7 @@ $[a, b]$ with $g'(a) = f'(a) - \lambda < 0$ and $g'(b) = f'(b) - \lambda > 0$. B
 \cref{prop:differentiation-pointwise-sign}, there are points $t$ slightly to the right of $a$ with
 $g(t) < g(a)$, and points $s$ slightly to the left of $b$ with $g(s) < g(b)$.
 
-Now $g$ is continuous on the compact set $[a, b]$ (\cref{thm:differentiable-continuous,
-thm:k-cell-compact}), so by \cref{thm:extreme-value} it attains its minimum at some $x \in [a, b]$.
+Now $g$ is continuous on the compact set $[a, b]$ (\cref{thm:differentiable-continuous,thm:k-cell-compact}), so by \cref{thm:extreme-value} it attains its minimum at some $x \in [a, b]$.
 The previous paragraph shows $x \ne a$ and $x \ne b$. Thus $x \in (a, b)$ is a local minimum of $g$
 (\cref{def:local-max}), and \cref{thm:local-extremum} gives $g'(x) = 0$, that is,
 $f'(x) = \lambda$.
@@ -601,8 +600,8 @@ once $0 < t < M^{-n/(n-1)}$. This matches the remark after
 
 L'H\^opital's rule computes limits of quotients $f/g$ in which numerator and denominator both tend
 to $0$, or the denominator becomes unbounded, by passing to $f'/g'$. We prove it for limits from the
-right; limits from the left and two-sided limits follow by reflection $t \mapsto -t$ and by
-\cref{prop:differentiation-one-sided}-style gluing of the two sides. Limits may be finite or
+right; limits from the left follow by the reflection $t \mapsto -t$, and two-sided limits by
+combining the two sides. Limits may be finite or
 $\pm\infty$, in the sense of \cref{def:limits-at-infinity}; we write $t \to a^+$ for the limit
 through $(a, b)$.
 
@@ -1084,7 +1083,7 @@ $\mathbf{f}'(t) = (1, t^{1/2})$ for $t > 0$, so $\abs{\mathbf{f}'(t)} = (1 + t)^
 \Cref{cor:differentiation-vector-lipschitz} gives
 $\abs{\mathbf{f}(1) - \mathbf{f}(0)} \le \sqrt2$, and indeed
 $\abs{(1, \tfrac23)} = \tfrac{\sqrt{13}}{3} \approx 1.20$. The length of the curve itself, which lies
-between these two numbers, is computed by \cref{thm:arc-length} in \cref{ch:integration}.
+between these two numbers, is computed by integration in \cref{ch:integration}.
 \end{example}
 
 \begin{remark}
@@ -1119,7 +1118,7 @@ of \cref{cor:differentiation-taylor-bound}, by the same argument as in
   \item Modify \cref{ex:differentiation-discontinuous-derivative} to obtain a function that is
     differentiable on $\R$ but whose derivative is unbounded on every neighbourhood of $0$. (Try
     $x^2 h(1/x^2)$.)
-  \item Let $g(x) = x + 2x^2 h(1/x)$ for $x \ne 0$ and $g(0) = 0$, with $h$ as in
+  \item Let $g(x) = x + 8x^2 h(1/x)$ for $x \ne 0$ and $g(0) = 0$, with $h$ as in
     \cref{ex:differentiation-discontinuous-derivative}. Show that $g'(0) = 1$ but that $g$ is not
     monotone on any interval containing $0$. Compare with
     \cref{prop:differentiation-pointwise-sign}.
