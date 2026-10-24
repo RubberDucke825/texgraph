@@ -1,0 +1,80 @@
+% Foundations of Mathematical Analysis -- the texgraph demo book.
+% Original text. Its chapter plan follows the classical route of W. Rudin's
+% "Principles of Mathematical Analysis" (3rd ed., 1976); the definitions, proofs, examples and
+% exercises are written for this book. Released under the MIT License (see LICENSE in the
+% repository root).
+\documentclass[11pt]{book}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% One counter per chapter for every numbered item, so results read 2.14, 2.15, ...
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\numberwithin{equation}{chapter}
+
+% Number systems
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eR}{\overline{\mathbb{R}}}
+% Delimiters
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+% Sequences, closures, differentials
+\newcommand{\seq}[1]{\{#1_n\}}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Lin}{\mathcal{L}}
+\newcommand{\Rint}{\mathcal{R}}
+\newcommand{\Mset}{\mathfrak{M}}
+% Operators
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+
+\title{Foundations of Mathematical Analysis}
+\author{}
+\date{}
+
+\begin{document}
+\frontmatter
+\maketitle
+\input{preface}
+\tableofcontents
+
+\mainmatter
+\input{chapters/01-numbers}
+\input{chapters/02-topology}
+\input{chapters/03-sequences}
+\input{chapters/04-continuity}
+\input{chapters/05-differentiation}
+\input{chapters/06-integration}
+\input{chapters/07-functions}
+\input{chapters/08-special}
+\input{chapters/09-several}
+\input{chapters/10-forms}
+\input{chapters/11-lebesgue}
+\end{document}
