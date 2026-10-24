@@ -1,1 +1,1453 @@
 \chapter{Sequences and Series of Functions}\label{ch:functions}
+
+So far a sequence has been a list of points: numbers, vectors, points of a metric space. In this
+chapter each term of the sequence is itself a function, all defined on a common set, and we ask
+what can be said about the function obtained in the limit. The naive notion of convergence, in
+which one simply lets $n \to \infty$ separately at each point, turns out to be too weak to carry
+continuity, integrals or derivatives over to the limit. The remedy is \emph{uniform}
+convergence, and most of the chapter is about what it does and does not buy.
+
+The second half of the chapter turns the question around. Instead of starting from a sequence
+and asking about its limit, we start from a function and ask whether it can be written as a
+uniform limit of simpler functions. Two quite different tools appear: compactness arguments for
+families of functions (equicontinuity and the theorem of Arzel\`a and Ascoli), and approximation
+of arbitrary continuous functions by polynomials, culminating in the Stone--Weierstrass theorem.
+
+Unless something else is said, functions in this chapter take complex values; real-valued
+functions are the special case of zero imaginary part, and nearly everything carries over
+verbatim to functions with values in $\R^k$.
+
+\section{Pointwise convergence and its shortcomings}\label{sec:functions-pointwise}
+
+\begin{definition}[Pointwise convergence]\label{def:pointwise}
+Let $E$ be a set and let $\seq{f}$ be a sequence of complex functions on $E$. We say that
+$\seq{f}$ \emph{converges pointwise} on $E$ if for every $x \in E$ the sequence of numbers
+$\set{f_n(x)}$ converges. In that case the formula
+\[
+  f(x) = \lim_{n \to \infty} f_n(x) \qquad (x \in E)
+\]
+defines a function $f$ on $E$, the \emph{pointwise limit} of $\seq{f}$, and we write
+$f_n \to f$ on $E$. Similarly, the series $\sum f_n$ \emph{converges pointwise} on $E$ if its
+partial sums $s_n = f_1 + \dots + f_n$ converge pointwise, and its \emph{sum} is the pointwise limit
+of $\seq{s}$.
+\end{definition}
+
+By \cref{def:convergence}, $f_n \to f$ pointwise on $E$ means: for every $x \in E$ and every
+$\eps > 0$ there is an integer $N$, which may depend on both $\eps$ and $x$, such that
+$\abs{f_n(x) - f(x)} < \eps$ for all $n \ge N$. The dependence of $N$ on $x$ is the whole issue
+of this chapter.
+
+\begin{proposition}[Algebra of pointwise limits]\label{prop:functions-pointwise-algebra}
+If $f_n \to f$ and $g_n \to g$ pointwise on $E$ and $c \in \C$, then $f_n + g_n \to f + g$,
+$c f_n \to c f$ and $f_n g_n \to f g$ pointwise on $E$. In particular a pointwise limit is unique.
+\end{proposition}
+
+\begin{proof}
+Fix $x \in E$ and apply \cref{thm:limit-algebra} to the convergent complex sequences
+$\set{f_n(x)}$ and $\set{g_n(x)}$. Uniqueness of the pointwise limit is uniqueness of limits of
+sequences, \cref{thm:limit-props}, applied at each point.
+\end{proof}
+
+It is convenient to have one family of simple continuous functions at hand for building
+examples.
+
+\begin{example}[Tent functions]\label{ex:functions-tents}
+For $c \in \R$ and $r > 0$ let
+\[
+  \tau_{c,r}(x) = \max\Bigl(0,\; 1 - \frac{\abs{x - c}}{r}\Bigr) \qquad (x \in \R).
+\]
+Since $\max(0, u) = \tfrac12(u + \abs{u})$, the function $\tau_{c,r}$ is built from $x$, constants
+and the absolute value by sums, products and composition, so it is continuous on $\R$ by
+\cref{thm:continuous-algebra,thm:composition-continuous}. It satisfies $0 \le \tau_{c,r} \le 1$,
+$\tau_{c,r}(c) = 1$, and $\tau_{c,r}(x) = 0$ whenever $\abs{x - c} \ge r$. Its graph is a
+triangle of height $1$ over the interval $[c - r, c + r]$.
+
+If $[c - r, c + r] \subseteq [a, b]$, then
+\begin{equation}\label{eq:functions-tent-integral}
+  \int_a^b \tau_{c,r}(x)\,\dd x = r.
+\end{equation}
+Indeed, on $[c - r, c]$ we have $\tau_{c,r}(x) = (x - c + r)/r$, which is the derivative of
+$(x - c + r)^2/(2r)$, so the integral over $[c - r, c]$ equals $r/2$ by \cref{thm:ftc-2}; the
+same computation gives $r/2$ on $[c, c + r]$, and $\tau_{c,r}$ vanishes on the rest of $[a, b]$.
+Adding the pieces is allowed by \cref{thm:integral-props}.
+\end{example}
+
+\begin{example}[Three things pointwise convergence fails to preserve]\label{ex:pointwise-pitfalls}
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:functions-pitfall-continuity} \emph{Continuity.} Let $f_n(x) = x^n$ on $[0, 1]$.
+  For $0 \le x < 1$ we have $x^n \to 0$ by \cref{thm:special-limits}, while $f_n(1) = 1$ for
+  every $n$. So $\seq{f}$ converges pointwise, by \cref{def:pointwise}, to the function that is
+  $0$ on $[0, 1)$ and $1$ at $1$. Each $f_n$ is continuous (\cref{thm:continuous-algebra}); the
+  limit is not. Equivalently, two limits cannot be interchanged here:
+  \[
+    \lim_{n \to \infty} \lim_{x \to 1^-} x^n = 1, \qquad
+    \lim_{x \to 1^-} \lim_{n \to \infty} x^n = 0.
+  \]
+\item\label{item:functions-pitfall-integral} \emph{Integrals.} For $n \ge 2$ let
+  $g_n = n\,\tau_{1/n,1/n}$ on $[0, 1]$, with the tent functions of \cref{ex:functions-tents}:
+  a spike of height $n$ over $[0, 2/n]$. Then $g_n(0) = 0$, and for $x > 0$ we have $g_n(x) = 0$
+  as soon as $n \ge 2/x$, which happens for all large $n$ by \cref{thm:archimedean}. Hence
+  $g_n \to 0$ pointwise on $[0, 1]$. But by \eqref{eq:functions-tent-integral},
+  \[
+    \int_0^1 g_n(x)\,\dd x = n \cdot \frac1n = 1 \quad\text{for every } n,
+    \qquad\text{while}\qquad \int_0^1 0\,\dd x = 0.
+  \]
+\item\label{item:functions-pitfall-derivative} \emph{Derivatives.} Let
+  $h_n(x) = x/(1 + n x^2)$ on $\R$. For $x \ne 0$ we have $\abs{h_n(x)} \le 1/(n\abs{x})$, so
+  $h_n \to 0$ pointwise on $\R$, and the limit has derivative $0$ everywhere. By
+  \cref{thm:derivative-algebra},
+  \[
+    h_n'(x) = \frac{1 - n x^2}{(1 + n x^2)^2},
+  \]
+  so $h_n'(x) \to 0$ for $x \ne 0$ but $h_n'(0) = 1$ for every $n$. The limit of the
+  derivatives exists everywhere, yet at $x = 0$ it is not the derivative of the limit.
+\end{enumerate}
+\end{example}
+
+A pointwise limit of integrable functions need not even be integrable.
+
+\begin{example}[Integrability is not preserved]\label{ex:functions-dirichlet-limit}
+The set $\Q \cap [0, 1]$ is countable and infinite (\cref{cor:q-countable,thm:subset-countable}),
+so we may list it as $r_1, r_2, r_3, \dots$. Let $u_n(x) = 1$ if $x \in \set{r_1, \dots, r_n}$
+and $u_n(x) = 0$ otherwise. Each $u_n$ has finitely many discontinuities, so $u_n$ is Riemann
+integrable on $[0, 1]$ by \cref{thm:finite-discontinuities-integrable}; every subinterval of
+positive length contains a point where $u_n = 0$, so all lower sums vanish, and therefore
+$\int_0^1 u_n = 0$ by \cref{def:riemann-stieltjes}.
+
+The pointwise limit $u$ equals $1$ on the rationals of $[0, 1]$ and $0$ on the irrationals. Every
+interval $[s, t]$ with $s < t$ contains a rational number by \cref{thm:q-dense}, and an
+irrational one: choose a nonzero rational $q$ with $s/\sqrt2 < q < t/\sqrt2$ (again by
+\cref{thm:q-dense}, shrinking the interval first if it contains $0$); then $q\sqrt2 \in (s, t)$
+is irrational by \cref{ex:sqrt2-irrational}. Consequently every upper sum of $u$ equals $1$ and
+every lower sum equals $0$, so $u$ is not integrable (\cref{def:riemann-stieltjes}).
+\end{example}
+
+\section{Uniform convergence}\label{sec:functions-uniform}
+
+The cure for the pathologies above is to demand a single $N$ that works at every point at once.
+
+\begin{definition}[Uniform convergence]\label{def:uniform}
+A sequence $\seq{f}$ of complex functions on a set $E$ \emph{converges uniformly} on $E$ to a
+function $f$ if for every $\eps > 0$ there is an integer $N$ such that
+\begin{equation}\label{eq:functions-uniform}
+  \abs{f_n(x) - f(x)} \le \eps \qquad\text{for all } n \ge N \text{ and all } x \in E.
+\end{equation}
+The series $\sum f_n$ \emph{converges uniformly} on $E$ if its sequence of partial sums does.
+\end{definition}
+
+\begin{proposition}\label{prop:functions-uniform-implies-pointwise}
+If $f_n \to f$ uniformly on $E$, then $f_n \to f$ pointwise on $E$, and $f_n \to f$ uniformly on
+every subset of $E$.
+\end{proposition}
+
+\begin{proof}
+Fixing $x$ in \eqref{eq:functions-uniform} gives exactly the condition of
+\cref{def:convergence} for the sequence $\set{f_n(x)}$, so \cref{def:pointwise} is satisfied.
+Restricting $x$ to a subset of $E$ preserves \eqref{eq:functions-uniform}.
+\end{proof}
+
+In particular, if a sequence converges uniformly at all, its uniform limit is its pointwise limit,
+so the only candidate is the pointwise limit.
+
+\begin{example}[Uniform on smaller sets only]\label{ex:functions-powers-not-uniform}
+Let $f_n(x) = x^n$, whose pointwise limit on $[0, 1)$ is $0$ by \cref{ex:pointwise-pitfalls}.
+On $[0, a]$ with $0 < a < 1$ the convergence is uniform: $\abs{x^n} \le a^n$ for $x \in [0, a]$,
+and $a^n \to 0$ by \cref{thm:special-limits}, so \cref{def:uniform} holds with an $N$ chosen for
+the single sequence $\set{a^n}$. On $[0, 1)$ the convergence is not uniform: for any $n$, the
+number $x = 2^{-1/n}$ (\cref{thm:nth-root}) lies in $[0, 1)$ and has $x^n = 1/2$, so
+\eqref{eq:functions-uniform} fails for $\eps = 1/4$.
+\end{example}
+
+The Cauchy criterion for sequences of numbers has a uniform analogue, which is useful because it
+does not require knowing the limit in advance.
+
+\begin{theorem}[Uniform Cauchy criterion]\label{thm:uniform-cauchy}
+A sequence $\seq{f}$ of complex functions on $E$ converges uniformly on $E$ if and only if for
+every $\eps > 0$ there is an integer $N$ such that
+\begin{equation}\label{eq:functions-uniform-cauchy}
+  \abs{f_n(x) - f_m(x)} \le \eps \qquad\text{for all } m, n \ge N \text{ and all } x \in E.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose $f_n \to f$ uniformly, and let $\eps > 0$. By \cref{def:uniform} there is $N$ with
+$\abs{f_n(x) - f(x)} \le \eps/2$ for $n \ge N$ and $x \in E$. For $m, n \ge N$ the triangle
+inequality (\cref{thm:abs-props}) gives
+$\abs{f_n(x) - f_m(x)} \le \abs{f_n(x) - f(x)} + \abs{f(x) - f_m(x)} \le \eps$.
+
+Conversely, assume the condition. For each fixed $x$, \eqref{eq:functions-uniform-cauchy} says
+that $\set{f_n(x)}$ is a Cauchy sequence of complex numbers (\cref{def:cauchy}). Identifying
+$\C$ with $\R^2$ (\cref{def:complex}), it converges by \cref{thm:cauchy-convergent}; call its
+limit $f(x)$. Now fix $\eps > 0$, take $N$ as in \eqref{eq:functions-uniform-cauchy}, fix
+$n \ge N$ and $x \in E$, and let $m \to \infty$ in $\abs{f_n(x) - f_m(x)} \le \eps$. Since
+$f_m(x) \to f(x)$ and the absolute value is continuous, \cref{thm:limit-props} yields
+$\abs{f_n(x) - f(x)} \le \eps$. This holds for all $n \ge N$ and all $x \in E$, which is
+\cref{def:uniform}.
+\end{proof}
+
+\begin{corollary}[Cauchy criterion for series]\label{cor:functions-series-uniform-cauchy}
+The series $\sum f_n$ converges uniformly on $E$ if and only if for every $\eps > 0$ there is
+$N$ such that
+\[
+  \Bigl\lvert \sum_{k=n}^{m} f_k(x) \Bigr\rvert \le \eps
+  \qquad\text{for all } m \ge n \ge N \text{ and all } x \in E.
+\]
+\end{corollary}
+
+\begin{proof}
+With $s_n = f_1 + \dots + f_n$ we have $s_m - s_{n-1} = \sum_{k=n}^m f_k$; apply
+\cref{thm:uniform-cauchy} to $\seq{s}$, as in \cref{def:uniform} for series.
+\end{proof}
+
+Uniform convergence is most easily checked by computing one number per index.
+
+\begin{theorem}[Supremum test]\label{thm:sup-norm-uniform}
+Let $f_n$ and $f$ be complex functions on $E$, and put
+\[
+  M_n = \sup_{x \in E} \abs{f_n(x) - f(x)} \in [0, +\infty].
+\]
+Then $f_n \to f$ uniformly on $E$ if and only if $M_n \to 0$.
+\end{theorem}
+
+\begin{proof}
+The supremum exists in the extended real line by \cref{def:sup,def:extended-reals}. The statement
+$\abs{f_n(x) - f(x)} \le \eps$ for all $x \in E$ is equivalent to $M_n \le \eps$, because $M_n$ is
+the least upper bound of these numbers. Hence \eqref{eq:functions-uniform} says precisely that
+$0 \le M_n \le \eps$ for $n \ge N$; and the requirement that such an $N$ exist for every
+$\eps > 0$ is \cref{def:convergence} for $M_n \to 0$.
+\end{proof}
+
+\begin{example}[A uniformly convergent sequence]\label{ex:functions-uniform-derivative}
+Return to $h_n(x) = x/(1 + n x^2)$ from part \ref{item:functions-pitfall-derivative} of
+\cref{ex:pointwise-pitfalls}. Since $(1 - \sqrt n\,\abs{x})^2 \ge 0$ we have
+$1 + n x^2 \ge 2\sqrt n\,\abs{x}$, so $\abs{h_n(x)} \le 1/(2\sqrt n)$ for all real $x$, with
+equality at $x = 1/\sqrt n$. Thus the numbers $M_n$ of \cref{thm:sup-norm-uniform} equal
+$1/(2\sqrt n) \to 0$, and $h_n \to 0$ \emph{uniformly} on $\R$. So even uniform convergence of a
+sequence of differentiable functions does not ensure convergence of the derivatives to the
+derivative of the limit; \cref{thm:uniform-differentiation} below gives the correct hypothesis.
+\end{example}
+
+The most frequently used sufficient condition for series is a comparison with a convergent series
+of constants.
+
+\begin{theorem}[Weierstrass M-test]\label{thm:weierstrass-m-test}
+Let $\seq{f}$ be complex functions on $E$, and suppose there are constants $M_n$ with
+$\abs{f_n(x)} \le M_n$ for all $x \in E$ and all $n$, and $\sum M_n < \infty$. Then
+$\sum f_n$ converges uniformly on $E$, and it converges absolutely at every point of $E$.
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. By the Cauchy criterion for series of numbers, \cref{thm:cauchy-criterion-series},
+there is $N$ with $\sum_{k=n}^m M_k \le \eps$ for $m \ge n \ge N$. For such $m, n$ and every
+$x \in E$, the triangle inequality (\cref{thm:abs-props}) gives
+\[
+  \Bigl\lvert \sum_{k=n}^m f_k(x) \Bigr\rvert \le \sum_{k=n}^m \abs{f_k(x)}
+  \le \sum_{k=n}^m M_k \le \eps,
+\]
+so the series converges uniformly by \cref{cor:functions-series-uniform-cauchy}. Absolute
+convergence at each point follows from the comparison test, \cref{thm:comparison}.
+\end{proof}
+
+\begin{example}[Using the M-test]\label{ex:functions-m-test-applications}
+\begin{enumerate}[label=(\alph*)]
+\item The series $\sum_{n \ge 1} z^n / n^2$ converges uniformly on the closed unit disc
+  $\set{z \in \C : \abs{z} \le 1}$, since $\abs{z^n/n^2} \le 1/n^2$ there and $\sum 1/n^2$
+  converges by \cref{thm:p-series}. Apply \cref{thm:weierstrass-m-test}.
+\item The series $\sum_{n \ge 1} 1/(n^2 + x^2)$ converges uniformly on all of $\R$, with the same
+  dominating series.
+\item The series $\sum_{n \ge 1} x^n$ does \emph{not} converge uniformly on $(-1, 1)$, although it
+  converges pointwise there by \cref{thm:geometric-series}: its terms do not tend to zero
+  uniformly, since $\sup_{(-1,1)} \abs{x^n} = 1$ for every $n$, while uniform convergence would
+  force $\sup_x \abs{x^n} \le \eps$ for large $n$ by \cref{cor:functions-series-uniform-cauchy}
+  with $m = n$.
+\end{enumerate}
+\end{example}
+
+Power series are the main source of uniformly convergent series.
+
+\begin{proposition}[Power series converge uniformly inside the disc]\label{prop:functions-power-series-uniform}
+Let $\sum c_n z^n$ be a power series with radius of convergence $R > 0$, and let $0 < r < R$.
+Then the series converges uniformly on the closed disc $\set{z \in \C : \abs{z} \le r}$.
+\end{proposition}
+
+\begin{proof}
+The power series $\sum \abs{c_n} z^n$ has the same radius of convergence $R$, because by
+\cref{thm:radius-convergence} the radius depends only on the numbers $\abs{c_n}^{1/n}$
+(\cref{def:power-series}). Since $0 < r < R$, it converges at the point $z = r$, that is,
+$\sum \abs{c_n} r^n < \infty$. For $\abs{z} \le r$ we have $\abs{c_n z^n} \le \abs{c_n} r^n$, so
+\cref{thm:weierstrass-m-test} applies with $M_n = \abs{c_n} r^n$.
+\end{proof}
+
+The M-test is sufficient but not necessary: a series can converge uniformly even though its terms
+admit no summable bounds.
+
+\begin{example}[Uniform convergence without an M-test]\label{ex:functions-uniform-without-m-test}
+For $n \ge 1$ let $v_n(x) = 1/n$ if $n \le x < n + 1$ and $v_n(x) = 0$ otherwise, for
+$x \in [0, \infty)$. At each point at most one $v_n$ is nonzero, so for $m \ge n$ we get
+\[
+  0 \le \sum_{k=n}^m v_k(x) \le \frac1n \qquad (x \ge 0),
+\]
+and $\sum v_n$ converges uniformly by \cref{cor:functions-series-uniform-cauchy}. Yet the best
+possible bounds are $M_n = \sup_x \abs{v_n(x)} = 1/n$, and $\sum 1/n$ diverges by
+\cref{thm:p-series}, so \cref{thm:weierstrass-m-test} cannot be applied.
+\end{example}
+
+\section{Uniform convergence and continuity}\label{sec:functions-continuity}
+
+We now show that uniform convergence repairs the defect seen in part
+\ref{item:functions-pitfall-continuity} of \cref{ex:pointwise-pitfalls}. The cleanest form of the
+result is a statement about interchanging two limits. Throughout this section $X$ is a metric
+space and $E \subseteq X$.
+
+\begin{theorem}[Interchanging limits]\label{thm:functions-uniform-double-limit}
+Suppose $f_n \to f$ uniformly on $E$, let $x$ be a limit point of $E$, and suppose that for each
+$n$ the limit
+\[
+  A_n = \lim_{t \to x} f_n(t)
+\]
+exists. Then $\seq{A}$ converges, and $\lim_{t \to x} f(t)$ exists and equals
+$\lim_{n \to \infty} A_n$. In other words,
+\[
+  \lim_{t \to x} \lim_{n \to \infty} f_n(t) = \lim_{n \to \infty} \lim_{t \to x} f_n(t).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. By \cref{thm:uniform-cauchy} there is $N$ with $\abs{f_n(t) - f_m(t)} \le \eps$
+for $m, n \ge N$ and all $t \in E$. Fix such $m, n$ and let $t \to x$ in $E$; by
+\cref{thm:limit-algebra-functions} the left side tends to $\abs{A_n - A_m}$, and an inequality
+$\le \eps$ survives the limit (\cref{thm:limit-sequential,thm:limit-props}). So
+$\abs{A_n - A_m} \le \eps$ for $m, n \ge N$, that is, $\seq{A}$ is a Cauchy sequence in $\C$
+(\cref{def:cauchy}), and it converges to some $A$ by \cref{thm:cauchy-convergent}.
+
+To see that $f(t) \to A$, write
+\[
+  \abs{f(t) - A} \le \abs{f(t) - f_n(t)} + \abs{f_n(t) - A_n} + \abs{A_n - A}.
+\]
+Using \cref{thm:sup-norm-uniform} and $A_n \to A$, choose one index $n$ with
+$\abs{f(t) - f_n(t)} < \eps/3$ for all $t \in E$ and $\abs{A_n - A} < \eps/3$. For this $n$,
+\cref{def:function-limit} gives $\delta > 0$ such that $\abs{f_n(t) - A_n} < \eps/3$ for all
+$t \in E$ with $0 < d(t, x) < \delta$. For those $t$ we get $\abs{f(t) - A} < \eps$, which proves
+$\lim_{t \to x} f(t) = A$ by \cref{def:function-limit}.
+\end{proof}
+
+\begin{theorem}[Uniform limits of continuous functions]\label{thm:uniform-limit-continuous}
+If each $f_n$ is continuous on $E$ and $f_n \to f$ uniformly on $E$, then $f$ is continuous on
+$E$.
+\end{theorem}
+
+\begin{proof}
+Let $p \in E$ and $\eps > 0$. By \cref{def:uniform} choose $n$ with
+$\abs{f_n(x) - f(x)} \le \eps/3$ for all $x \in E$. Since $f_n$ is continuous at $p$
+(\cref{def:continuous}), there is $\delta > 0$ with $\abs{f_n(x) - f_n(p)} < \eps/3$ for
+$x \in E$, $d(x, p) < \delta$. For such $x$, by the triangle inequality \cref{thm:abs-props},
+\[
+  \abs{f(x) - f(p)} \le \abs{f(x) - f_n(x)} + \abs{f_n(x) - f_n(p)} + \abs{f_n(p) - f(p)} < \eps.
+\]
+So $f$ is continuous at $p$. (At a limit point $p$ of $E$ this is also the special case $x = p$,
+$A_n = f_n(p)$ of \cref{thm:functions-uniform-double-limit}.)
+\end{proof}
+
+\begin{corollary}\label{cor:functions-series-continuous}
+If each $f_n$ is continuous on $E$ and $\sum f_n$ converges uniformly on $E$, then its sum is
+continuous on $E$.
+\end{corollary}
+
+\begin{proof}
+The partial sums are continuous by \cref{thm:continuous-algebra}; apply
+\cref{thm:uniform-limit-continuous} to them, as \cref{def:uniform} prescribes for series.
+\end{proof}
+
+\begin{example}[The powers again]\label{ex:functions-powers-revisited}
+The functions $x^n$ do not converge uniformly on $[0, 1]$: they are continuous, and their pointwise
+limit is not (\cref{ex:pointwise-pitfalls}), which would contradict
+\cref{thm:uniform-limit-continuous}. This gives a second proof of the negative half of
+\cref{ex:functions-powers-not-uniform}.
+\end{example}
+
+The converse of \cref{thm:uniform-limit-continuous} is false: a continuous limit can be reached
+non-uniformly.
+
+\begin{example}[Continuous limit, non-uniform convergence]\label{ex:functions-continuous-limit-not-uniform}
+Let $w_n = \tau_{1/n,1/n}$ on $[0, 1]$ (\cref{ex:functions-tents}). As in part
+\ref{item:functions-pitfall-integral} of \cref{ex:pointwise-pitfalls}, $w_n \to 0$ pointwise, and
+the limit $0$ is continuous. But $w_n(1/n) = 1$, so the quantities $M_n$ of
+\cref{thm:sup-norm-uniform} are all equal to $1$ and the convergence is not uniform.
+\end{example}
+
+There is, however, an important situation in which pointwise convergence to a continuous limit is
+automatically uniform. It rests on a property of compact sets.
+
+\begin{lemma}[Nested compact sets]\label{lem:functions-nested-compact}
+If $K_1 \supseteq K_2 \supseteq \cdots$ are nonempty compact subsets of a metric space, then
+$\bigcap_n K_n \ne \emptyset$.
+\end{lemma}
+
+\begin{proof}
+Any finite subfamily $K_{n_1}, \dots, K_{n_j}$ has intersection $K_{\max n_i}$, which is
+nonempty. So the family has the finite intersection property, and
+\cref{thm:finite-intersection-compact} shows that its intersection is nonempty.
+\end{proof}
+
+\begin{theorem}[Dini's theorem]\label{thm:dini}
+Let $K$ be a compact metric space and let $f_n$, $f$ be real continuous functions on $K$ such that
+$f_n \to f$ pointwise on $K$ and $f_n(x) \ge f_{n+1}(x)$ for all $x \in K$ and all $n$. Then
+$f_n \to f$ uniformly on $K$.
+\end{theorem}
+
+\begin{proof}
+Put $g_n = f_n - f$. Each $g_n$ is continuous (\cref{thm:continuous-algebra}), $g_n \ge g_{n+1}$,
+and $g_n(x) \to 0$ for each $x$; since the sequence $\set{g_n(x)}$ decreases to $0$, we have
+$g_n \ge 0$. Fix $\eps > 0$ and let
+\[
+  K_n = \set{x \in K : g_n(x) \ge \eps}.
+\]
+Each $K_n$ is closed by \cref{cor:continuous-preimage-closed}, hence compact by
+\cref{thm:closed-subset-compact}. Since $g_{n+1} \le g_n$, we have $K_{n+1} \subseteq K_n$. No
+point $x$ lies in every $K_n$, because $g_n(x) \to 0$. By \cref{lem:functions-nested-compact}, the
+sets $K_n$ cannot all be nonempty; so $K_N = \emptyset$ for some $N$, and then $K_n = \emptyset$
+for all $n \ge N$. This means $0 \le g_n(x) < \eps$ for all $x \in K$ and all $n \ge N$, which is
+\cref{def:uniform}.
+\end{proof}
+
+\begin{example}[The hypotheses of Dini's theorem]\label{ex:functions-dini-hypotheses}
+Each hypothesis is needed.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Compactness.} On $(0, 1]$, the functions $1/(1 + n x)$ are continuous, decrease in $n$,
+  and tend pointwise to the continuous function $0$. Their supremum over $(0, 1]$ is $1$ for
+  every $n$ (let $x \to 0$), so the convergence is not uniform by \cref{thm:sup-norm-uniform}.
+\item \emph{Monotonicity.} The tents $w_n$ of \cref{ex:functions-continuous-limit-not-uniform}
+  live on a compact interval and converge pointwise to a continuous limit, but not uniformly; they
+  are not monotone in $n$.
+\item \emph{Continuity of the limit.} The powers $x^n$ on $[0, 1]$ decrease in $n$, but the
+  convergence is not uniform (\cref{ex:functions-powers-revisited}).
+\end{enumerate}
+\end{example}
+
+\section{The space of continuous functions}\label{sec:functions-cx}
+
+Uniform convergence is convergence in a metric, and the resulting metric space of continuous
+functions is complete. This point of view lets us use the language of \cref{def:metric-space}
+for sets of functions.
+
+\begin{definition}[Supremum norm and the space $\mathcal{C}(X)$]\label{def:sup-metric}
+For a complex function $f$ on a set $E$ put
+\[
+  \norm{f}_E = \sup_{x \in E} \abs{f(x)} \in [0, +\infty];
+\]
+$f$ is \emph{bounded} on $E$ when $\norm{f}_E < \infty$. For a metric space $X$, let
+$\mathcal{C}(X)$ denote the set of all bounded continuous complex functions on $X$, and for
+$f, g \in \mathcal{C}(X)$ write $\norm{f} = \norm{f}_X$ (the \emph{supremum norm}) and
+\[
+  d(f, g) = \norm{f - g}.
+\]
+\end{definition}
+
+\begin{proposition}[Properties of the supremum norm]\label{prop:functions-sup-norm-props}
+For bounded complex functions $f, g$ on a set $E$ and $c \in \C$:
+\begin{enumerate}[label=(\alph*)]
+\item $\norm{f}_E = 0$ if and only if $f = 0$ on $E$;
+\item $\norm{f + g}_E \le \norm{f}_E + \norm{g}_E$;
+\item $\norm{c f}_E = \abs{c}\,\norm{f}_E$;
+\item $\norm{f g}_E \le \norm{f}_E \norm{g}_E$.
+\end{enumerate}
+In particular $f + g$, $cf$ and $fg$ are bounded.
+\end{proposition}
+
+\begin{proof}
+Part (a) is clear, since $\norm{f}_E$ is the least upper bound of the nonnegative numbers
+$\abs{f(x)}$ (\cref{def:sup}). For (b), (c) and (d), \cref{thm:abs-props} gives, for each
+$x \in E$,
+\[
+  \abs{f(x) + g(x)} \le \norm{f}_E + \norm{g}_E, \quad
+  \abs{c f(x)} = \abs{c}\abs{f(x)}, \quad
+  \abs{f(x) g(x)} = \abs{f(x)}\abs{g(x)} \le \norm{f}_E \norm{g}_E,
+\]
+and taking the supremum over $x$ yields (b), (d), and the inequality $\le$ in (c). For $c \ne 0$
+the reverse inequality in (c) follows by applying this to $c^{-1}(c f)$, and for $c = 0$ both sides
+vanish.
+\end{proof}
+
+\begin{proposition}[$\mathcal{C}(X)$ is a metric space]\label{prop:functions-cx-metric}
+Let $X$ be a metric space.
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:functions-cx-metric} The function $d$ of \cref{def:sup-metric} is a metric on
+  $\mathcal{C}(X)$.
+\item\label{item:functions-cx-uniform} A sequence $\seq{f}$ in $\mathcal{C}(X)$ converges to $f$
+  in this metric if and only if $f_n \to f$ uniformly on $X$.
+\item\label{item:functions-cx-compact} If $X$ is compact, $\mathcal{C}(X)$ consists of all
+  continuous complex functions on $X$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Differences of members of $\mathcal{C}(X)$ are bounded by \cref{prop:functions-sup-norm-props},
+so $d$ is finite and nonnegative. It vanishes only for $f = g$ by part (a) of that proposition,
+is symmetric by part (c) with $c = -1$, and satisfies the triangle inequality by part (b) applied
+to $f - h = (f - g) + (g - h)$. These are the conditions of \cref{def:metric-space}.
+
+(b) Convergence in the metric means $\norm{f_n - f} \to 0$ (\cref{def:convergence}), which is
+uniform convergence by \cref{thm:sup-norm-uniform}.
+
+(c) If $f$ is continuous on a compact $X$, then so is the real function $\abs{f}$
+(\cref{thm:continuous-algebra,thm:composition-continuous}), which attains a maximum by
+\cref{thm:extreme-value}; hence $f$ is bounded.
+\end{proof}
+
+\begin{lemma}[Uniform limits of bounded functions]\label{lem:functions-uniform-bounded}
+If $f_n \to f$ uniformly on $E$ and each $f_n$ is bounded on $E$, then $f$ is bounded on $E$ and
+the sequence is uniformly bounded: there is $M$ with $\abs{f_n(x)} \le M$ for all $n$ and all
+$x \in E$.
+\end{lemma}
+
+\begin{proof}
+By \cref{def:uniform} there is $N$ with $\abs{f_n(x) - f(x)} \le 1$ for $n \ge N$ and $x \in E$.
+Then $\abs{f(x)} \le \norm{f_N}_E + 1$ for all $x$, and for $n \ge N$ also
+$\abs{f_n(x)} \le \abs{f(x)} + 1 \le \norm{f_N}_E + 2$, by \cref{thm:abs-props}. Take $M$ to be
+the largest of $\norm{f_N}_E + 2$ and $\norm{f_1}_E, \dots, \norm{f_{N-1}}_E$
+(\cref{def:sup-metric}).
+\end{proof}
+
+\begin{theorem}[Completeness of $\mathcal{C}(X)$]\label{thm:cx-complete}
+For every metric space $X$, the metric space $\mathcal{C}(X)$ is complete.
+\end{theorem}
+
+\begin{proof}
+Let $\seq{f}$ be a Cauchy sequence in $\mathcal{C}(X)$ (\cref{def:cauchy}): for each $\eps > 0$
+there is $N$ with $\norm{f_n - f_m} \le \eps$ for $m, n \ge N$. This is the uniform Cauchy
+condition \eqref{eq:functions-uniform-cauchy}, so by \cref{thm:uniform-cauchy} the sequence
+converges uniformly on $X$ to some function $f$. The limit is continuous by
+\cref{thm:uniform-limit-continuous} and bounded by \cref{lem:functions-uniform-bounded}, so
+$f \in \mathcal{C}(X)$; and $f_n \to f$ in the metric of $\mathcal{C}(X)$ by part
+\ref{item:functions-cx-uniform} of \cref{prop:functions-cx-metric}. Hence every Cauchy sequence
+converges, which is \cref{def:complete}.
+\end{proof}
+
+Sums of uniformly convergent sequences clearly converge uniformly. Products need a boundedness
+hypothesis, as the next lemma and example show.
+
+\begin{lemma}[Products of uniformly convergent sequences]\label{lem:functions-product-uniform}
+If $f_n \to f$ and $g_n \to g$ uniformly on $E$, and $f$ and $g$ are bounded on $E$, then
+$f_n + g_n \to f + g$ and $f_n g_n \to f g$ uniformly on $E$.
+\end{lemma}
+
+\begin{proof}
+By \cref{prop:functions-sup-norm-props},
+$\norm{(f_n + g_n) - (f + g)}_E \le \norm{f_n - f}_E + \norm{g_n - g}_E$, and
+\[
+  \norm{f_n g_n - f g}_E = \norm{(f_n - f) g_n + f (g_n - g)}_E
+  \le \norm{f_n - f}_E \bigl(\norm{g}_E + \norm{g_n - g}_E\bigr) + \norm{f}_E \norm{g_n - g}_E.
+\]
+By \cref{thm:sup-norm-uniform} the quantities $\norm{f_n - f}_E$ and $\norm{g_n - g}_E$ tend to
+$0$ (they are finite for large $n$), so both right sides tend to $0$ by \cref{thm:limit-algebra},
+and \cref{thm:sup-norm-uniform} gives the claim.
+\end{proof}
+
+\begin{example}[Boundedness is needed for products]\label{ex:functions-product-not-uniform}
+On $\R$ let $f_n(x) = x + 1/n$. Then $\abs{f_n(x) - x} = 1/n$, so $f_n \to x$ uniformly. But
+$f_n(x)^2 - x^2 = 2x/n + 1/n^2$ is unbounded in $x$ for every $n$, so $f_n^2 \to x^2$ only
+pointwise, not uniformly (\cref{thm:sup-norm-uniform}). The limit $x$ is not bounded on $\R$, so
+\cref{lem:functions-product-uniform} does not apply.
+\end{example}
+
+The closed unit ball of $\R^k$ is compact by \cref{thm:heine-borel}. Its analogue in
+$\mathcal{C}(X)$ is closed and bounded but in general not compact.
+
+\begin{example}[A closed bounded set that is not compact]\label{ex:functions-unit-ball}
+In $\mathcal{C}([0, 1])$ consider the tents $u_n = \tau_{c_n, r_n}$ of
+\cref{ex:functions-tents}, with $c_n$ the midpoint and $r_n$ the half-length of the interval
+$[1/(n+1), 1/n]$. Each $u_n$ vanishes outside its own interval, these intervals have disjoint
+interiors, and $u_n(c_n) = 1$. Hence for $n \ne m$ we have $\norm{u_n - u_m} = 1$, since
+$\abs{u_n - u_m} \le 1$ everywhere and the value $1$ is attained at $c_n$. All $u_n$ lie in the
+closed ball $\set{f : \norm{f} \le 1}$. If this ball were compact, $\seq{u}$ would have a
+convergent subsequence by \cref{thm:subseq-compact}, which would be a Cauchy sequence by
+\cref{thm:cauchy-convergent}; but no two terms are closer than $1$. Note that $u_n \to 0$
+pointwise on $[0, 1]$.
+\end{example}
+
+\section{Integration and differentiation}\label{sec:functions-calculus}
+
+We next show that uniform convergence repairs the failure in part
+\ref{item:functions-pitfall-integral} of \cref{ex:pointwise-pitfalls}. Throughout, $\alpha$ is a
+monotonically increasing function on $[a, b]$ and $\Rint(\alpha)$ is the class of functions that
+are Riemann--Stieltjes integrable with respect to $\alpha$ on $[a, b]$ (\cref{def:riemann-stieltjes}).
+
+\begin{theorem}[Integrating uniform limits]\label{thm:uniform-integration}
+Let $f_n \in \Rint(\alpha)$ be real functions on $[a, b]$ with $f_n \to f$ uniformly on $[a, b]$.
+Then $f \in \Rint(\alpha)$ and
+\begin{equation}\label{eq:functions-integral-limit}
+  \int_a^b f\,\dd\alpha = \lim_{n \to \infty} \int_a^b f_n\,\dd\alpha.
+\end{equation}
+More precisely, $\bigl\lvert \int_a^b f_n\,\dd\alpha - \int_a^b f\,\dd\alpha \bigr\rvert \le
+\norm{f_n - f}_{[a,b]}\,(\alpha(b) - \alpha(a))$ whenever the right side is finite.
+\end{theorem}
+
+\begin{proof}
+Let $\eps_n = \norm{f_n - f}_{[a,b]}$; by \cref{thm:sup-norm-uniform}, $\eps_n \to 0$, so
+$\eps_n < \infty$ for $n$ large, and we only consider such $n$. Then
+\[
+  f_n - \eps_n \le f \le f_n + \eps_n \quad\text{on } [a, b].
+\]
+In particular $f$ is bounded, so its upper and lower integrals are defined. If $g \le h$ on
+$[a, b]$, every upper (lower) sum of $g$ is at most the corresponding sum of $h$, so the same holds
+for upper (lower) integrals (\cref{def:riemann-stieltjes}). Since $f_n \pm \eps_n \in \Rint(\alpha)$
+with $\int (f_n \pm \eps_n)\,\dd\alpha = \int f_n\,\dd\alpha \pm \eps_n(\alpha(b) - \alpha(a))$
+by \cref{thm:integral-props}, we obtain
+\[
+  \int_a^b f_n\,\dd\alpha - \eps_n \bigl(\alpha(b) - \alpha(a)\bigr)
+  \le \underline{\int_a^b} f\,\dd\alpha \le \overline{\int_a^b} f\,\dd\alpha
+  \le \int_a^b f_n\,\dd\alpha + \eps_n \bigl(\alpha(b) - \alpha(a)\bigr).
+\]
+The upper and lower integrals of $f$ therefore differ by at most $2\eps_n(\alpha(b) - \alpha(a))$
+for every large $n$, hence they are equal and $f \in \Rint(\alpha)$. The displayed inequalities then
+give the stated estimate, and \eqref{eq:functions-integral-limit} follows because the estimate
+tends to $0$.
+\end{proof}
+
+\begin{corollary}[Termwise integration]\label{cor:functions-series-integration}
+If $f_n \in \Rint(\alpha)$ are real functions on $[a, b]$ and $\sum f_n$ converges uniformly on
+$[a, b]$, then its sum lies in $\Rint(\alpha)$ and
+\[
+  \int_a^b \sum_{n=1}^\infty f_n\,\dd\alpha = \sum_{n=1}^\infty \int_a^b f_n\,\dd\alpha.
+\]
+\end{corollary}
+
+\begin{proof}
+The partial sums lie in $\Rint(\alpha)$ and their integrals are the partial sums of the series on
+the right, by \cref{thm:integral-props}. Apply \cref{thm:uniform-integration} to the partial sums,
+and use \cref{def:series}.
+\end{proof}
+
+\begin{remark}
+Complex-valued integrands are handled by applying these results to real and imaginary parts
+separately. Note also that \cref{ex:pointwise-pitfalls} part
+\ref{item:functions-pitfall-integral} now shows, by \cref{thm:uniform-integration}, that the
+spikes $g_n$ there cannot converge uniformly, since their integrals do not tend to $0$.
+\end{remark}
+
+\begin{example}[Integrating a geometric series]\label{ex:functions-geometric-integration}
+Fix $0 < t < 1$. On $[0, t]$ the series $\sum_{n \ge 0} x^n$ converges uniformly, by
+\cref{thm:weierstrass-m-test} with $M_n = t^n$ (summable by \cref{thm:geometric-series}), and
+its sum is $1/(1 - x)$ by \cref{thm:geometric-series}. The function $x^{n+1}/(n+1)$ has derivative
+$x^n$ (\cref{thm:derivative-algebra}), so $\int_0^t x^n\,\dd x = t^{n+1}/(n+1)$ by
+\cref{thm:ftc-2}. \Cref{cor:functions-series-integration} with $\alpha(x) = x$ yields
+\[
+  \int_0^t \frac{\dd x}{1 - x} = \sum_{n=0}^\infty \frac{t^{n+1}}{n+1} \qquad (0 < t < 1).
+\]
+\end{example}
+
+For derivatives the situation is more delicate: \cref{ex:functions-uniform-derivative} shows that
+uniform convergence of $\seq{f}$ is not enough. What is needed is uniform convergence of the
+derivatives. We first record a consequence of the mean value theorem.
+
+\begin{lemma}[Derivative bounds give Lipschitz bounds]\label{lem:functions-mvt-bound}
+Let $g$ be a real function, continuous on $[a, b]$ and differentiable on $(a, b)$, with
+$\abs{g'(t)} \le M$ for all $t \in (a, b)$. Then $\abs{g(x) - g(y)} \le M \abs{x - y}$ for all
+$x, y \in [a, b]$.
+\end{lemma}
+
+\begin{proof}
+For $x < y$, \cref{thm:mvt} applied on $[x, y]$ gives $t \in (x, y)$ with
+$g(y) - g(x) = (y - x) g'(t)$, and $\abs{g'(t)} \le M$.
+\end{proof}
+
+\begin{theorem}[Differentiating uniform limits]\label{thm:uniform-differentiation}
+Let $\seq{f}$ be real functions that are differentiable on $[a, b]$. Suppose that
+$\set{f_n(x_0)}$ converges for some $x_0 \in [a, b]$ and that $\set{f_n'}$ converges uniformly on
+$[a, b]$. Then $\seq{f}$ converges uniformly on $[a, b]$ to a function $f$, and
+\[
+  f'(x) = \lim_{n \to \infty} f_n'(x) \qquad (a \le x \le b).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. By \cref{thm:uniform-cauchy} and \cref{def:cauchy} there is $N$ such that for
+$m, n \ge N$,
+\begin{equation}\label{eq:functions-deriv-cauchy}
+  \abs{f_n(x_0) - f_m(x_0)} \le \frac{\eps}{2}
+  \qquad\text{and}\qquad
+  \abs{f_n'(t) - f_m'(t)} \le \frac{\eps}{2(b - a)} \quad (a \le t \le b).
+\end{equation}
+Fix $m, n \ge N$. The function $g = f_n - f_m$ is differentiable with $g' = f_n' - f_m'$
+(\cref{thm:derivative-algebra}), and continuous by \cref{thm:differentiable-continuous}, so
+\cref{lem:functions-mvt-bound} and \eqref{eq:functions-deriv-cauchy} give
+\begin{equation}\label{eq:functions-deriv-lipschitz}
+  \abs{g(x) - g(t)} \le \frac{\eps\,\abs{x - t}}{2(b - a)} \qquad (x, t \in [a, b]).
+\end{equation}
+With $t = x_0$ this yields $\abs{g(x)} \le \abs{g(x) - g(x_0)} + \abs{g(x_0)} \le \eps$ for all
+$x$. Thus $\seq{f}$ satisfies the uniform Cauchy criterion, and converges uniformly to some $f$ by
+\cref{thm:uniform-cauchy}.
+
+Now fix $x \in [a, b]$ and set, for $t \in E = [a, b] \setminus \set{x}$,
+\[
+  \phi_n(t) = \frac{f_n(t) - f_n(x)}{t - x}, \qquad \phi(t) = \frac{f(t) - f(x)}{t - x}.
+\]
+By \cref{def:derivative}, $\lim_{t \to x} \phi_n(t) = f_n'(x)$. Since $f_n \to f$ pointwise,
+$\phi_n \to \phi$ pointwise on $E$. Dividing \eqref{eq:functions-deriv-lipschitz} by
+$\abs{x - t}$ shows $\abs{\phi_n(t) - \phi_m(t)} \le \eps/(2(b - a))$ for $m, n \ge N$ and all
+$t \in E$, so $\phi_n \to \phi$ uniformly on $E$ by \cref{thm:uniform-cauchy} (the uniform limit
+must be the pointwise limit, \cref{prop:functions-uniform-implies-pointwise}). The point $x$ is
+a limit point of $E$, so \cref{thm:functions-uniform-double-limit} gives
+\[
+  \lim_{t \to x} \phi(t) = \lim_{n \to \infty} f_n'(x).
+\]
+The left side is $f'(x)$ by \cref{def:derivative}.
+\end{proof}
+
+When the derivatives are continuous, the fundamental theorem of calculus gives a shorter proof of a
+slightly weaker statement, and shows that the two halves of calculus fit together.
+
+\begin{proposition}[The continuously differentiable case]\label{prop:functions-differentiation-c1}
+Let $f_n$ be real functions on $[a, b]$ with continuous derivatives $f_n'$. If $\set{f_n(a)}$
+converges and $f_n' \to g$ uniformly on $[a, b]$, then $f_n$ converges uniformly on $[a, b]$ to a
+function $f$ with continuous derivative $f' = g$.
+\end{proposition}
+
+\begin{proof}
+The limit $g$ is continuous by \cref{thm:uniform-limit-continuous}, hence integrable by
+\cref{thm:continuous-integrable}. Let $c = \lim f_n(a)$ and define
+$f(x) = c + \int_a^x g(t)\,\dd t$. By \cref{thm:ftc-2} applied on $[a, x]$,
+$f_n(x) = f_n(a) + \int_a^x f_n'(t)\,\dd t$, and the estimate of \cref{thm:uniform-integration}
+on $[a, x]$ gives
+\[
+  \abs{f_n(x) - f(x)} \le \abs{f_n(a) - c} + (x - a) \norm{f_n' - g}_{[a,b]}
+  \le \abs{f_n(a) - c} + (b - a) \norm{f_n' - g}_{[a,b]}.
+\]
+The right side does not depend on $x$ and tends to $0$ (\cref{thm:sup-norm-uniform}), so
+$f_n \to f$ uniformly. Finally $f' = g$ on $[a, b]$ by \cref{thm:ftc-1}, because $g$ is
+continuous.
+\end{proof}
+
+\begin{corollary}[Termwise differentiation]\label{cor:functions-series-differentiation}
+Let $f_n$ be real functions differentiable on $[a, b]$. If $\sum f_n(x_0)$ converges for some
+$x_0 \in [a, b]$ and $\sum f_n'$ converges uniformly on $[a, b]$, then $\sum f_n$ converges
+uniformly on $[a, b]$ and its sum $s$ satisfies $s'(x) = \sum_{n=1}^\infty f_n'(x)$.
+\end{corollary}
+
+\begin{proof}
+The partial sums $s_n$ are differentiable with $s_n' = f_1' + \dots + f_n'$ by
+\cref{thm:derivative-algebra}. Apply \cref{thm:uniform-differentiation} to $\seq{s}$.
+\end{proof}
+
+\subsection*{A continuous function with no derivative anywhere}
+
+Uniform limits of smooth functions are continuous, but they can be extremely rough. We build a
+continuous function on $\R$ which has a derivative at no point, by superposing ever steeper and
+ever smaller sawtooth waves.
+
+\begin{lemma}[The sawtooth function]\label{lem:functions-sawtooth}
+For $u \in \R$ let $\psi(u) = \inf_{k \in \Z} \abs{u - k}$ be the distance from $u$ to the
+nearest integer. Then:
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:functions-saw-formula} if $k \in \Z$, then $\psi(u) = u - k$ for
+  $u \in [k, k + \tfrac12]$ and $\psi(u) = k + 1 - u$ for $u \in [k + \tfrac12, k + 1]$;
+\item\label{item:functions-saw-period} $0 \le \psi \le \tfrac12$ and $\psi(u + k) = \psi(u)$ for
+  all $u \in \R$ and $k \in \Z$;
+\item\label{item:functions-saw-lipschitz} $\abs{\psi(s) - \psi(t)} \le \abs{s - t}$ for all
+  $s, t$; in particular $\psi$ is continuous;
+\item\label{item:functions-saw-linear} if no number of the form $j/2$ with $j \in \Z$ lies
+  strictly between $s$ and $t$, then $\abs{\psi(s) - \psi(t)} = \abs{s - t}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $u \in [k, k + \tfrac12]$. For an integer $j \le k$ we have $\abs{u - j} = u - j \ge u - k$,
+and for an integer $j \ge k + 1$ we have $\abs{u - j} = j - u \ge k + 1 - u \ge u - k$. So the
+infimum (\cref{def:sup}) is attained at $j = k$ and equals $u - k$. The second interval is
+handled symmetrically.
+
+(b) Every real $u$ lies in some interval $[k, k + 1)$ with $k \in \Z$: by \cref{thm:archimedean}
+the set of integers $\le u$ is nonempty and bounded above, and its largest element is such a $k$.
+Then (a) shows $0 \le \psi(u) \le \tfrac12$. The set $\set{\abs{u + k - j} : j \in \Z}$ equals
+$\set{\abs{u - j} : j \in \Z}$, so $\psi(u + k) = \psi(u)$.
+
+(c) For every integer $k$, $\psi(s) \le \abs{s - k} \le \abs{s - t} + \abs{t - k}$ by
+\cref{thm:abs-props}; taking the infimum over $k$ gives $\psi(s) \le \abs{s - t} + \psi(t)$, and by
+symmetry the claim follows. Continuity follows from \cref{def:continuous} with $\delta = \eps$.
+
+(d) Suppose $s < t$, and let $j/2$ be the largest half-integer with $j/2 \le s$ (it exists, as in
+(b)). Then $s < (j + 1)/2$, and $t \le (j + 1)/2$, for otherwise $(j + 1)/2$ would lie strictly
+between $s$ and $t$. Both points therefore lie in one interval $[j/2, (j + 1)/2]$, on which $\psi$
+has the form $u \mapsto \pm u + \text{const}$ by (a). Hence $\abs{\psi(s) - \psi(t)} = t - s$.
+\end{proof}
+
+\begin{lemma}[Choosing good increments]\label{lem:functions-good-increment}
+Let $x \in \R$ and let $m \ge 0$ be an integer. There is $h$ with $\abs{h} = \tfrac14 \cdot 8^{-m}$
+such that
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:functions-inc-high} $\psi(8^n(x + h)) = \psi(8^n x)$ for every integer $n > m$;
+\item\label{item:functions-inc-equal} $\abs{\psi(8^m(x + h)) - \psi(8^m x)} = 8^m \abs{h}$;
+\item\label{item:functions-inc-low} $\abs{\psi(8^n(x + h)) - \psi(8^n x)} \le 8^n \abs{h}$ for
+  every integer $n \ge 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $y = 8^m x$. The open intervals $(y - \tfrac14, y)$ and $(y, y + \tfrac14)$ cannot both contain
+a half-integer, since two such half-integers would be less than $\tfrac12$ apart. Choose the sign
+$\sigma \in \set{-1, 1}$ so that the interval between $y$ and $y + \sigma/4$ contains no
+half-integer strictly inside it, and let $h = \sigma\,8^{-m}/4$. Then $8^m h = \sigma/4$, and
+\ref{item:functions-inc-equal} follows from part \ref{item:functions-saw-linear} of
+\cref{lem:functions-sawtooth}. Part \ref{item:functions-inc-low} is part
+\ref{item:functions-saw-lipschitz} of the same lemma. For $n > m$,
+$8^n h = \sigma \cdot 2 \cdot 8^{n - m - 1}$ is an integer, so \ref{item:functions-inc-high}
+follows from the periodicity in part \ref{item:functions-saw-period}.
+\end{proof}
+
+\begin{theorem}[A nowhere differentiable continuous function]\label{thm:nowhere-differentiable}
+The function
+\[
+  F(x) = \sum_{n=0}^\infty 2^{-n} \psi(8^n x) \qquad (x \in \R)
+\]
+is continuous on $\R$ and differentiable at no point of $\R$.
+\end{theorem}
+
+\begin{proof}
+Each term is continuous by \cref{lem:functions-sawtooth} and \cref{thm:composition-continuous}, and
+is bounded in absolute value by $2^{-n-1}$. Since $\sum 2^{-n-1}$ converges
+(\cref{thm:geometric-series}), the series converges uniformly on $\R$ by
+\cref{thm:weierstrass-m-test}, and $F$ is continuous by \cref{cor:functions-series-continuous}.
+
+Fix $x$. For each $m \ge 0$ let $h_m$ be the increment given by
+\cref{lem:functions-good-increment}, and put
+$\gamma_n = (\psi(8^n(x + h_m)) - \psi(8^n x))/h_m$. Subtracting the two convergent series termwise
+(\cref{thm:series-algebra}) and using part \ref{item:functions-inc-high} of that lemma,
+\[
+  Q_m := \frac{F(x + h_m) - F(x)}{h_m} = \sum_{n=0}^m 2^{-n} \gamma_n,
+\]
+where $\abs{\gamma_m} = 8^m$ and $\abs{\gamma_n} \le 8^n$ for $n < m$, by parts
+\ref{item:functions-inc-equal} and \ref{item:functions-inc-low}. Therefore, by
+\cref{thm:abs-props} and the finite geometric sum,
+\[
+  \abs{Q_m} \ge 4^m - \sum_{n=0}^{m-1} 4^n = 4^m - \frac{4^m - 1}{3} \ge \frac{2}{3}\,4^m \ge \frac{2m}{3}.
+\]
+Now $h_m \ne 0$ and $h_m \to 0$. If $F$ were differentiable at $x$, then by
+\cref{def:derivative,thm:limit-sequential} the sequence $Q_m$ would converge to $F'(x)$, and a
+convergent sequence is bounded (\cref{thm:limit-props}). But $\abs{Q_m} \ge 2m/3$ is unbounded by
+\cref{thm:archimedean}. Hence $F'(x)$ does not exist.
+\end{proof}
+
+\begin{remark}
+The choice of constants is flexible. The argument only used that the amplitudes $a^n$ and
+frequencies $b^n$ satisfy $ab > 2$ (so that the last term of $Q_m$ dominates the sum of the
+others) and that $b$ is a multiple of $4$ (so that the higher terms do not move); see the
+exercises.
+\end{remark}
+
+\section{Equicontinuity and compactness}\label{sec:functions-equicontinuous}
+
+By \cref{thm:bolzano-weierstrass} every bounded sequence of complex numbers has a convergent
+subsequence. \Cref{ex:functions-unit-ball} shows that the analogous statement for uniformly
+bounded sequences of continuous functions is false. In this section we find the extra hypothesis
+that restores it.
+
+\begin{definition}[Pointwise and uniform boundedness]\label{def:pointwise-bounded}
+A sequence $\seq{f}$ of complex functions on a set $E$ is \emph{pointwise bounded} on $E$ if for
+every $x \in E$ the sequence $\set{f_n(x)}$ is bounded, that is, there is a finite $\phi(x)$ with
+$\abs{f_n(x)} \le \phi(x)$ for all $n$. It is \emph{uniformly bounded} on $E$ if there is one
+number $M$ with $\abs{f_n(x)} \le M$ for all $n$ and all $x \in E$.
+\end{definition}
+
+The first step is a bookkeeping device that handles countably many points at once.
+
+\begin{theorem}[Diagonal subsequences]\label{thm:diagonal-subsequence}
+Let $E$ be an at most countable set and let $\seq{f}$ be a pointwise bounded sequence of complex
+functions on $E$. Then $\seq{f}$ has a subsequence $\set{f_{n_k}}$ such that
+$\set{f_{n_k}(x)}$ converges for every $x \in E$.
+\end{theorem}
+
+\begin{proof}
+If $E$ is empty there is nothing to prove. Otherwise, by \cref{def:countable} we can list the
+points of $E$ as $x_1, x_2, x_3, \dots$ (repeating points if $E$ is finite).
+
+We choose infinite sets of positive integers $\N \supseteq I_1 \supseteq I_2 \supseteq \cdots$ such
+that, for each $j$, the numbers $f_n(x_j)$ converge as $n \to \infty$ through $I_j$. The sequence
+$\set{f_n(x_1)}_{n \in \N}$ is bounded (\cref{def:pointwise-bounded}), and $\C$ is $\R^2$
+(\cref{def:complex}), so by \cref{thm:bolzano-weierstrass} it has a convergent subsequence
+(\cref{def:subsequence}); let $I_1$ be its set of indices. Having found $I_{j-1}$, the bounded
+sequence $\set{f_n(x_j)}_{n \in I_{j-1}}$ has, again by \cref{thm:bolzano-weierstrass}, a
+convergent subsequence, and we let $I_j \subseteq I_{j-1}$ be its index set.
+
+Let $n_k$ be the $k$-th smallest element of $I_k$. Since $I_{k+1} \subseteq I_k$, the $(k+1)$-th
+element of $I_{k+1}$ is at least the $(k+1)$-th element of $I_k$, which exceeds the $k$-th element
+of $I_k$; so $n_{k+1} > n_k$ and $\set{f_{n_k}}$ is a subsequence. Fix $j$. For $k \ge j$ we have
+$n_k \in I_k \subseteq I_j$, so apart from its first $j - 1$ terms the sequence
+$\set{f_{n_k}(x_j)}$ is a subsequence of the convergent sequence
+$\set{f_n(x_j)}_{n \in I_j}$, and therefore converges to the same limit
+(\cref{def:convergence}).
+\end{proof}
+
+Pointwise boundedness, even uniform boundedness, is not enough to get uniform convergence of a
+subsequence, as we saw in \cref{ex:functions-unit-ball}. The functions there become steeper and
+steeper. The following definition rules this out.
+
+\begin{definition}[Equicontinuity]\label{def:equicontinuous}
+Let $E$ be a subset of a metric space $X$. A family $\mathcal{F}$ of complex functions on $E$ is
+\emph{equicontinuous} on $E$ if for every $\eps > 0$ there is $\delta > 0$ such that
+\[
+  \abs{f(x) - f(y)} < \eps \quad\text{whenever } f \in \mathcal{F},\ x, y \in E,\ d(x, y) < \delta.
+\]
+\end{definition}
+
+Every member of an equicontinuous family is uniformly continuous (\cref{def:uniformly-continuous}),
+and the point of the definition is that one $\delta$ serves all members at once.
+
+\begin{example}[Equicontinuous and non-equicontinuous families]\label{ex:functions-equicontinuity-examples}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\mathcal{F}$ be a family of real functions, each differentiable on $[a, b]$ with
+  $\abs{f'} \le L$ there. By \cref{lem:functions-mvt-bound} and
+  \cref{thm:differentiable-continuous}, $\abs{f(x) - f(y)} \le L\abs{x - y}$ for all
+  $f \in \mathcal{F}$, so $\delta = \eps/(L + 1)$ works in \cref{def:equicontinuous}.
+\item The tents $u_n$ of \cref{ex:functions-unit-ball} are not equicontinuous on $[0, 1]$: for any
+  $\delta > 0$ there is $n$ with $r_n < \delta$, and then $u_n(c_n) - u_n(c_n + r_n) = 1$.
+\item The powers $x^n$ are not equicontinuous on $[0, 1]$: given $\delta \in (0, 1)$, choose
+  $n$ with $(1 - \delta/2)^n < 1/2$ (\cref{thm:special-limits}); then $1$ and $1 - \delta/2$ are
+  closer than $\delta$ while their $n$-th powers differ by more than $1/2$.
+\end{enumerate}
+\end{example}
+
+On compact spaces uniform convergence forces equicontinuity.
+
+\begin{theorem}[Uniformly convergent sequences are equicontinuous]\label{thm:compact-equicontinuous}
+Let $K$ be a compact metric space and let $f_n \in \mathcal{C}(K)$ converge uniformly on $K$. Then
+$\seq{f}$ is equicontinuous on $K$.
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. By \cref{thm:uniform-cauchy} there is $N$ with
+$\abs{f_n(x) - f_N(x)} < \eps/3$ for all $n \ge N$ and all $x \in K$. Each of the finitely many
+functions $f_1, \dots, f_N$ is uniformly continuous on $K$ by
+\cref{thm:uniform-continuity-compact}, so by \cref{def:uniformly-continuous} there is $\delta > 0$
+such that $\abs{f_i(x) - f_i(y)} < \eps/3$ for $i \le N$ and $d(x, y) < \delta$ (take the smallest
+of $N$ deltas). For $n \le N$ this already gives $\abs{f_n(x) - f_n(y)} < \eps$. For $n > N$ and
+$d(x, y) < \delta$,
+\[
+  \abs{f_n(x) - f_n(y)} \le \abs{f_n(x) - f_N(x)} + \abs{f_N(x) - f_N(y)} + \abs{f_N(y) - f_n(y)}
+  < \eps,
+\]
+by \cref{thm:abs-props}. This is \cref{def:equicontinuous}.
+\end{proof}
+
+The converse direction, the main theorem of this section, needs a countable set of test points.
+
+\begin{lemma}[Compact metric spaces are separable]\label{lem:functions-compact-separable}
+Every compact metric space $K$ contains an at most countable dense subset.
+\end{lemma}
+
+\begin{proof}
+For each positive integer $n$, the open balls $B(x, 1/n)$, $x \in K$, are open by
+\cref{thm:ball-open} and cover $K$, so by \cref{def:compact,def:open-cover} finitely many of them
+cover $K$; let $F_n$ be the finite set of their centres. The set $D = \bigcup_n F_n$ is at most
+countable by \cref{thm:countable-union}. Let $y \in K$ and $r > 0$, and choose $n > 1/r$ by
+\cref{thm:archimedean}. Then $y \in B(x, 1/n)$ for some $x \in F_n$, so $d(x, y) < r$
+(\cref{def:ball}). Thus every neighbourhood of $y$ meets $D$: either $y \in D$ or $y$ is a limit
+point of $D$ (\cref{def:limit-point}), and $D$ is dense in $K$ by \cref{def:dense}.
+\end{proof}
+
+\begin{lemma}[Equicontinuity upgrades pointwise boundedness]\label{lem:functions-equicontinuous-bounded}
+Let $K$ be a compact metric space. If a sequence $\seq{f}$ of complex functions on $K$ is
+pointwise bounded and equicontinuous on $K$, then it is uniformly bounded on $K$.
+\end{lemma}
+
+\begin{proof}
+Take $\delta$ for $\eps = 1$ in \cref{def:equicontinuous}. The balls $B(p, \delta)$, $p \in K$,
+are open (\cref{thm:ball-open}) and cover $K$, so finitely many of them, centred at
+$p_1, \dots, p_r$, cover $K$ (\cref{def:compact}). By \cref{def:pointwise-bounded} there are
+numbers $\phi(p_i)$ with $\abs{f_n(p_i)} \le \phi(p_i)$ for all $n$. Every $x \in K$ satisfies
+$d(x, p_i) < \delta$ for some $i$, and then
+$\abs{f_n(x)} \le \abs{f_n(p_i)} + 1 \le \max_i \phi(p_i) + 1$ for all $n$.
+\end{proof}
+
+\begin{theorem}[Arzel\`a--Ascoli]\label{thm:arzela-ascoli}
+Let $K$ be a compact metric space, and let $\seq{f}$ be a sequence in $\mathcal{C}(K)$ that is
+pointwise bounded and equicontinuous on $K$. Then
+\begin{enumerate}[label=(\alph*)]
+\item\label{item:functions-aa-bounded} $\seq{f}$ is uniformly bounded on $K$;
+\item\label{item:functions-aa-subsequence} $\seq{f}$ has a subsequence that converges uniformly on
+  $K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part \ref{item:functions-aa-bounded} is \cref{lem:functions-equicontinuous-bounded}.
+
+For \ref{item:functions-aa-subsequence}, let $D$ be an at most countable dense subset of $K$, which
+exists by \cref{lem:functions-compact-separable}. By \cref{thm:diagonal-subsequence} there is a
+subsequence $g_i = f_{n_i}$ such that $\set{g_i(x)}$ converges for every $x \in D$.
+
+Let $\eps > 0$ and take $\delta$ from \cref{def:equicontinuous} for $\seq{f}$ (it serves the
+subsequence too). Since $D$ is dense (\cref{def:dense}), every point of $K$ lies within $\delta$
+of a point of $D$, so the open balls $B(x, \delta)$, $x \in D$, cover $K$ (\cref{thm:ball-open}).
+By compactness, $K \subseteq B(x_1, \delta) \cup \dots \cup B(x_r, \delta)$ for finitely many points
+$x_s \in D$. Each of the $r$ sequences $\set{g_i(x_s)}$ converges, hence is Cauchy
+(\cref{thm:cauchy-convergent}), so there is $N$ with $\abs{g_i(x_s) - g_j(x_s)} < \eps$ for
+$i, j \ge N$ and $s = 1, \dots, r$.
+
+Now let $x \in K$ and choose $s$ with $d(x, x_s) < \delta$. For $i, j \ge N$,
+\[
+  \abs{g_i(x) - g_j(x)} \le \abs{g_i(x) - g_i(x_s)} + \abs{g_i(x_s) - g_j(x_s)}
+  + \abs{g_j(x_s) - g_j(x)} < 3\eps.
+\]
+Since $N$ does not depend on $x$, the subsequence $\set{g_i}$ converges uniformly on $K$ by
+\cref{thm:uniform-cauchy}.
+\end{proof}
+
+\begin{corollary}[Uniform bounds on derivatives]\label{cor:functions-ascoli-derivatives}
+Let $f_n$ be real functions differentiable on $[a, b]$, and suppose there is $L$ with
+$\abs{f_n(a)} \le L$ and $\abs{f_n'(t)} \le L$ for all $n$ and all $t \in [a, b]$. Then $\seq{f}$
+has a subsequence converging uniformly on $[a, b]$ to a continuous function.
+\end{corollary}
+
+\begin{proof}
+The family is equicontinuous by \cref{ex:functions-equicontinuity-examples}, and
+$\abs{f_n(x)} \le \abs{f_n(a)} + L(x - a) \le L(1 + b - a)$ by \cref{lem:functions-mvt-bound}, so it
+is pointwise bounded (\cref{def:pointwise-bounded}). The interval $[a, b]$ is compact
+(\cref{thm:heine-borel}) and each $f_n$ is continuous (\cref{thm:differentiable-continuous}),
+hence in $\mathcal{C}([a, b])$ by \cref{prop:functions-cx-metric}. Apply \cref{thm:arzela-ascoli},
+and \cref{thm:uniform-limit-continuous} for the continuity of the limit.
+\end{proof}
+
+\begin{remark}
+\Cref{thm:compact-equicontinuous,thm:arzela-ascoli} together say that, on a compact space, a
+uniformly bounded sequence of continuous functions all of whose subsequences have uniformly
+convergent subsequences is essentially the same thing as an equicontinuous one. In the language of
+\cref{prop:functions-cx-metric}: a closed subset of $\mathcal{C}(K)$ is compact precisely when it is
+bounded and equicontinuous. We do not need this reformulation and leave it to the exercises.
+\end{remark}
+
+\section{Approximation by polynomials}\label{sec:functions-weierstrass}
+
+We now prove that every continuous function on a compact interval is a uniform limit of
+polynomials. The polynomials we use are averages of the values of $f$ at the points $k/n$, with
+weights that concentrate near the point $x$ as $n$ grows.
+
+\begin{definition}[Bernstein polynomials]\label{def:functions-bernstein}
+For integers $n \ge 1$ and $0 \le k \le n$ put
+\[
+  b_{n,k}(x) = \binom{n}{k} x^k (1 - x)^{n - k}.
+\]
+For a complex function $f$ on $[0, 1]$, the \emph{$n$-th Bernstein polynomial} of $f$ is
+\[
+  (B_n f)(x) = \sum_{k=0}^n f\Bigl(\frac{k}{n}\Bigr) b_{n,k}(x).
+\]
+It is a polynomial of degree at most $n$, with real coefficients if $f$ is real. Note that
+$b_{n,k}(x) \ge 0$ for $0 \le x \le 1$.
+\end{definition}
+
+\begin{lemma}[Three identities]\label{lem:functions-bernstein-identities}
+For every $n \ge 1$ and every real $x$,
+\begin{equation}\label{eq:functions-bernstein-identities}
+  \sum_{k=0}^n b_{n,k}(x) = 1, \qquad
+  \sum_{k=0}^n k\, b_{n,k}(x) = n x, \qquad
+  \sum_{k=0}^n (k - n x)^2\, b_{n,k}(x) = n x (1 - x).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The first identity is the binomial theorem applied to $(x + (1 - x))^n$
+(\cref{def:functions-bernstein}). For the second, use $k\binom{n}{k} = n\binom{n-1}{k-1}$ for
+$k \ge 1$:
+\[
+  \sum_{k=0}^n k\, b_{n,k}(x) = n x \sum_{k=1}^{n} \binom{n-1}{k-1} x^{k-1} (1 - x)^{n-k}
+  = n x \sum_{j=0}^{n-1} b_{n-1,j}(x) = n x,
+\]
+by the first identity for $n - 1$ (when $n = 1$ the middle sum is just $1$). Similarly,
+$k(k-1)\binom{n}{k} = n(n-1)\binom{n-2}{k-2}$ for $k \ge 2$ gives
+$\sum_k k(k-1) b_{n,k}(x) = n(n-1)x^2$ (both sides vanish when $n = 1$). Hence
+$\sum_k k^2 b_{n,k}(x) = n(n-1)x^2 + n x$, and expanding the square,
+\[
+  \sum_{k=0}^n (k - n x)^2 b_{n,k}(x) = n(n-1)x^2 + n x - 2 n x \cdot n x + n^2 x^2 = n x - n x^2.
+  \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Weierstrass approximation theorem]\label{thm:weierstrass-approximation}
+Let $f$ be a continuous complex function on $[a, b]$. There is a sequence of polynomials $P_n$ such
+that $P_n \to f$ uniformly on $[a, b]$. If $f$ is real, the $P_n$ can be taken with real
+coefficients.
+\end{theorem}
+
+\begin{proof}
+First let $[a, b] = [0, 1]$; we show that $B_n f \to f$ uniformly (\cref{def:functions-bernstein}).
+The interval $[0, 1]$ is compact (\cref{thm:heine-borel}), so $f$ is bounded, say $\abs{f} \le M$
+(\cref{prop:functions-cx-metric}), and uniformly continuous (\cref{thm:uniform-continuity-compact}).
+Let $\eps > 0$ and choose $\delta > 0$ such that $\abs{f(s) - f(t)} < \eps/2$ for
+$s, t \in [0, 1]$ with $\abs{s - t} < \delta$ (\cref{def:uniformly-continuous}).
+
+Fix $x \in [0, 1]$. By the first identity in \eqref{eq:functions-bernstein-identities},
+\[
+  (B_n f)(x) - f(x) = \sum_{k=0}^n \Bigl( f\Bigl(\frac kn\Bigr) - f(x) \Bigr) b_{n,k}(x).
+\]
+Split the sum into the indices with $\abs{k/n - x} < \delta$ and the rest. Since the weights are
+nonnegative and add up to $1$, the first part has absolute value at most $\eps/2$. In the second
+part each term is at most $2M b_{n,k}(x)$, and $1 \le (k - nx)^2/(n^2\delta^2)$ there, so by the
+third identity in \eqref{eq:functions-bernstein-identities},
+\[
+  \sum_{\abs{k/n - x} \ge \delta} 2M\, b_{n,k}(x)
+  \le \frac{2M}{n^2 \delta^2} \sum_{k=0}^n (k - n x)^2 b_{n,k}(x)
+  = \frac{2M x (1 - x)}{n \delta^2} \le \frac{M}{2 n \delta^2}.
+\]
+This bound does not depend on $x$, and it is less than $\eps/2$ once $n > M/(\eps\delta^2)$
+(\cref{thm:archimedean}). For such $n$, $\abs{(B_n f)(x) - f(x)} < \eps$ for all $x \in [0, 1]$, so
+$B_n f \to f$ uniformly (\cref{def:uniform}). If $f$ is real, $B_n f$ has real coefficients.
+
+For a general interval, apply this to $g(t) = f(a + t(b - a))$, which is continuous on $[0, 1]$ by
+\cref{thm:composition-continuous}: if polynomials $Q_n \to g$ uniformly on $[0, 1]$, then
+$P_n(x) = Q_n((x - a)/(b - a))$ are polynomials with
+$\sup_{[a,b]} \abs{P_n - f} = \sup_{[0,1]} \abs{Q_n - g} \to 0$, and \cref{thm:sup-norm-uniform}
+completes the proof.
+\end{proof}
+
+The following special case is the engine of the Stone--Weierstrass theorem in the next section.
+
+\begin{corollary}[Approximating the absolute value]\label{cor:functions-abs-approx}
+For every $c > 0$ and $\eps > 0$ there is a real polynomial $P$ with $P(0) = 0$ and
+\[
+  \bigl\lvert P(y) - \abs{y} \bigr\rvert < \eps \qquad (-c \le y \le c).
+\]
+\end{corollary}
+
+\begin{proof}
+The function $y \mapsto \abs{y}$ is continuous (\cref{thm:abs-props,def:continuous}). By
+\cref{thm:weierstrass-approximation} there is a real polynomial $Q$ with
+$\abs{Q(y) - \abs{y}} < \eps/2$ on $[-c, c]$. In particular $\abs{Q(0)} < \eps/2$, and
+$P = Q - Q(0)$ satisfies $P(0) = 0$ and $\abs{P(y) - \abs{y}} \le \abs{Q(y) - \abs{y}} + \abs{Q(0)}
+< \eps$.
+\end{proof}
+
+A consequence is that $\mathcal{C}([a, b])$, though not compact in any useful sense, is small in a
+different way: it has a countable dense subset.
+
+\begin{proposition}[Separability of $\mathcal{C}({[a, b]})$]\label{prop:functions-separable}
+The polynomials with rational coefficients form a countable set that is dense in the space of real
+continuous functions on $[a, b]$ with the metric of \cref{def:sup-metric}.
+\end{proposition}
+
+\begin{proof}
+A polynomial of degree at most $d$ with rational coefficients is determined by a $(d+1)$-tuple of
+rationals; these tuples form a countable set by \cref{thm:countable-tuples,cor:q-countable}, and the
+union over $d$ is countable by \cref{thm:countable-union}.
+
+Let $f$ be real and continuous on $[a, b]$ and $\eps > 0$. By
+\cref{thm:weierstrass-approximation} there is a real polynomial $P(x) = \sum_{j=0}^d a_j x^j$ with
+$\norm{P - f} < \eps/2$. Let $C = \max(1, \abs a, \abs b)$, so $\abs{x}^j \le C^d$ on $[a, b]$ for
+$j \le d$. By \cref{thm:q-dense} choose rationals $q_j$ with
+$\abs{q_j - a_j} < \eps/(2(d+1)C^d)$, and let $R(x) = \sum_j q_j x^j$. Then
+$\abs{R(x) - P(x)} \le \sum_j \abs{q_j - a_j}\abs{x}^j < \eps/2$ on $[a, b]$ by
+\cref{thm:abs-props}, so $\norm{R - f} < \eps$ by \cref{prop:functions-sup-norm-props}.
+\end{proof}
+
+Compactness of the interval cannot be dropped from \cref{thm:weierstrass-approximation}. To see
+this we need an elementary fact about polynomials.
+
+\begin{lemma}[Bounded polynomials are constant]\label{lem:functions-bounded-polynomial}
+A complex polynomial that is bounded on $\R$ is constant.
+\end{lemma}
+
+\begin{proof}
+Let $P(x) = \sum_{j=0}^d a_j x^j$ with $d \ge 1$ and $a_d \ne 0$, and let
+$S = \sum_{j<d} \abs{a_j}$. For $\abs{x} \ge 1$ we have $\abs{x}^j \le \abs{x}^{d-1}$ when $j < d$,
+so by \cref{thm:abs-props}
+\[
+  \abs{P(x)} \ge \abs{a_d}\abs{x}^d - S\abs{x}^{d-1} = \abs{x}^{d-1}\bigl(\abs{a_d}\abs{x} - S\bigr).
+\]
+If moreover $\abs{x} \ge 2S/\abs{a_d}$, the right side is at least $\abs{a_d}\abs{x}/2$, which
+exceeds any given bound for large $x$ by \cref{thm:archimedean}. So a nonconstant polynomial is
+unbounded on $\R$.
+\end{proof}
+
+\begin{example}[Polynomials do not approximate on the whole line]\label{ex:functions-weierstrass-unbounded}
+Suppose polynomials $P_n$ converge uniformly on $\R$ to a function $f$. By
+\cref{thm:uniform-cauchy} there is $N$ with $\abs{P_n(x) - P_N(x)} \le 1$ for all real $x$ and
+$n \ge N$. Thus $P_n - P_N$ is a bounded polynomial, hence a constant $c_n$ by
+\cref{lem:functions-bounded-polynomial}. Since $c_n = P_n(0) - P_N(0) \to f(0) - P_N(0)$, we get
+$f = P_N + f(0) - P_N(0)$, a polynomial. Consequently a bounded nonconstant continuous function such
+as $1/(1 + x^2)$ is not a uniform limit of polynomials on $\R$, though by
+\cref{thm:weierstrass-approximation} it is one on every compact interval.
+\end{example}
+
+\section{The Stone--Weierstrass theorem}\label{sec:functions-stone}
+
+What made polynomials suitable in \cref{thm:weierstrass-approximation}? We shall see that the
+answer has nothing to do with the particular structure of the real line: it is enough that the
+approximating functions form an algebra that can tell points apart. Throughout this section $K$ is
+a compact metric space.
+
+\begin{definition}[Algebras of functions]\label{def:algebra}
+A family $\mathcal{A}$ of complex functions on a set $E$ is an \emph{algebra} if $f + g$, $fg$ and
+$cf$ belong to $\mathcal{A}$ whenever $f, g \in \mathcal{A}$ and $c \in \C$. If all members of
+$\mathcal{A}$ are real and the condition is required only for $c \in \R$, we call $\mathcal{A}$ a
+\emph{real algebra}. The algebra $\mathcal{A}$ is \emph{uniformly closed} if every function that is
+the uniform limit on $E$ of a sequence in $\mathcal{A}$ belongs to $\mathcal{A}$. The
+\emph{uniform closure} of $\mathcal{A}$ is the set of all functions that are uniform limits on $E$
+of sequences in $\mathcal{A}$.
+\end{definition}
+
+For example, the polynomials form an algebra of functions on $[a, b]$, and
+\cref{thm:weierstrass-approximation} says that its uniform closure is the set of all continuous
+functions on $[a, b]$.
+
+\begin{proposition}[The uniform closure of an algebra]\label{prop:functions-uniform-closure}
+Let $\mathcal{A}$ be an algebra (or a real algebra) of bounded functions on a set $E$, and let
+$\mathcal{B}$ be its uniform closure. Then $\mathcal{A} \subseteq \mathcal{B}$, $\mathcal{B}$ is an
+algebra (respectively a real algebra) of bounded functions, and $\mathcal{B}$ is uniformly closed.
+If $E$ is a metric space and all members of $\mathcal{A}$ are continuous, so are all members of
+$\mathcal{B}$.
+\end{proposition}
+
+\begin{proof}
+A constant sequence converges uniformly, so $\mathcal{A} \subseteq \mathcal{B}$. Members of
+$\mathcal{B}$ are bounded by \cref{lem:functions-uniform-bounded}. If $f_n \to f$ and $g_n \to g$
+uniformly with $f_n, g_n \in \mathcal{A}$, then $f_n + g_n \in \mathcal{A}$ converges uniformly to
+$f + g$ and $f_n g_n \in \mathcal{A}$ to $fg$ by \cref{lem:functions-product-uniform}, and
+$c f_n \to c f$ uniformly by \cref{prop:functions-sup-norm-props}; so $\mathcal{B}$ is an algebra
+(\cref{def:algebra}), real if $\mathcal{A}$ is.
+
+Suppose $h_k \in \mathcal{B}$ and $h_k \to h$ uniformly. For each $k$ choose $a_k \in \mathcal{A}$
+with $\norm{a_k - h_k}_E < 1/k$ (possible by \cref{thm:sup-norm-uniform}). Then
+$\norm{a_k - h}_E \le 1/k + \norm{h_k - h}_E \to 0$ by \cref{prop:functions-sup-norm-props}, so
+$h \in \mathcal{B}$ and $\mathcal{B}$ is uniformly closed. The last statement is
+\cref{thm:uniform-limit-continuous}.
+\end{proof}
+
+Two conditions on $\mathcal{A}$ will turn out to be decisive.
+
+\begin{definition}[Separating points; vanishing nowhere]\label{def:separates-points}
+A family $\mathcal{A}$ of functions on a set $E$ \emph{separates points} of $E$ if for every pair of
+distinct points $x_1, x_2 \in E$ there is $f \in \mathcal{A}$ with $f(x_1) \ne f(x_2)$. It
+\emph{vanishes at no point} of $E$ if for every $x \in E$ there is $g \in \mathcal{A}$ with
+$g(x) \ne 0$.
+\end{definition}
+
+\begin{example}[Both conditions are needed]\label{ex:functions-sw-hypotheses}
+\begin{enumerate}[label=(\alph*)]
+\item The polynomials $P$ with $P(0) = 0$ form a real algebra on $[0, 1]$ that separates points
+  (it contains $x$) but vanishes at $0$. Every uniform limit of such polynomials vanishes at $0$
+  (\cref{prop:functions-uniform-implies-pointwise}), so the constant $1$ is not in the uniform
+  closure.
+\item The even polynomials, $P(-x) = P(x)$, form a real algebra on $[-1, 1]$ that contains $1$
+  and so vanishes nowhere, but it does not separate $-1$ from $1$. Pointwise limits of even
+  functions are even, so the function $x$ is not in the uniform closure.
+\item Compactness of the domain matters too: on $\R$ the polynomials separate points and vanish
+  nowhere, but their uniform closure consists of polynomials only
+  (\cref{ex:functions-weierstrass-unbounded}).
+\end{enumerate}
+\end{example}
+
+\begin{lemma}[Two-point interpolation]\label{lem:functions-interpolation}
+Let $\mathcal{A}$ be an algebra (or real algebra) of functions on $E$ that separates points and
+vanishes at no point. If $x_1, x_2 \in E$ and $c_1, c_2$ are constants (real, in the real case),
+with $c_1 = c_2$ in case $x_1 = x_2$, then $\mathcal{A}$ contains a function $f$ with
+$f(x_1) = c_1$ and $f(x_2) = c_2$.
+\end{lemma}
+
+\begin{proof}
+If $x_1 = x_2$, pick $h \in \mathcal{A}$ with $h(x_1) \ne 0$ (\cref{def:separates-points}) and take
+$f = (c_1/h(x_1))\, h$. Otherwise, by \cref{def:separates-points} choose $g, h, k \in \mathcal{A}$
+with $g(x_1) \ne g(x_2)$, $h(x_1) \ne 0$ and $k(x_2) \ne 0$. Put
+\[
+  u = g k - g(x_1) k, \qquad v = g h - g(x_2) h,
+\]
+that is, $u(t) = (g(t) - g(x_1)) k(t)$ and $v(t) = (g(t) - g(x_2)) h(t)$. Both lie in
+$\mathcal{A}$ by \cref{def:algebra}. Now $u(x_1) = 0$, $u(x_2) \ne 0$, $v(x_2) = 0$,
+$v(x_1) \ne 0$, and
+\[
+  f = \frac{c_1}{v(x_1)}\, v + \frac{c_2}{u(x_2)}\, u \in \mathcal{A}
+\]
+has the required values.
+\end{proof}
+
+\begin{lemma}[Uniformly closed algebras are lattices]\label{lem:functions-lattice}
+Let $\mathcal{B}$ be a uniformly closed real algebra of bounded real functions on a set $E$. If
+$f, g \in \mathcal{B}$, then $\abs{f}$, $\max(f, g)$ and $\min(f, g)$ belong to $\mathcal{B}$.
+\end{lemma}
+
+\begin{proof}
+Let $c = \norm{f}_E$ and $\eps > 0$. By \cref{cor:functions-abs-approx} there is a real polynomial
+$P(y) = \sum_{j=1}^d p_j y^j$, without constant term, with $\abs{P(y) - \abs y} < \eps$ for
+$\abs y \le c$. The function $P \circ f = \sum_{j=1}^d p_j f^j$ is in $\mathcal{B}$, because
+$\mathcal{B}$ is a real algebra (\cref{def:algebra}); no constant term was needed. Since
+$f(x) \in [-c, c]$ for every $x$, we get $\abs{P(f(x)) - \abs{f(x)}} < \eps$ on $E$. Taking
+$\eps = 1/n$ produces a sequence in $\mathcal{B}$ converging uniformly to $\abs f$
+(\cref{thm:sup-norm-uniform}), so $\abs f \in \mathcal{B}$ because $\mathcal{B}$ is uniformly
+closed. Finally
+\[
+  \max(f, g) = \frac{f + g}{2} + \frac{\abs{f - g}}{2}, \qquad
+  \min(f, g) = \frac{f + g}{2} - \frac{\abs{f - g}}{2}
+\]
+are in $\mathcal{B}$.
+\end{proof}
+
+By induction, $\mathcal{B}$ then also contains the maximum and the minimum of any finite number of
+its members. The heart of the proof is a two-step compactness argument.
+
+\begin{lemma}[Approximation from one side]\label{lem:functions-one-sided}
+Let $\mathcal{A}$ be a real algebra of real continuous functions on $K$ that separates points and
+vanishes at no point, and let $\mathcal{B}$ be its uniform closure. Let $f$ be a real continuous
+function on $K$, $x \in K$ and $\eps > 0$. Then there is $g \in \mathcal{B}$ with $g(x) = f(x)$ and
+$g(t) > f(t) - \eps$ for all $t \in K$.
+\end{lemma}
+
+\begin{proof}
+Members of $\mathcal{A}$ are bounded by \cref{prop:functions-cx-metric}, so by
+\cref{prop:functions-uniform-closure} $\mathcal{B}$ is a uniformly closed real algebra of bounded
+continuous functions containing $\mathcal{A}$.
+
+For each $y \in K$, \cref{lem:functions-interpolation} gives $h_y \in \mathcal{A}$ with
+$h_y(x) = f(x)$ and $h_y(y) = f(y)$. The set
+\[
+  J_y = \set{t \in K : h_y(t) > f(t) - \eps}
+\]
+contains $y$, and it is open by \cref{thm:continuous-preimage-open}, since $h_y - f$ is continuous
+(\cref{thm:continuous-algebra}). The sets $J_y$ form an open cover of $K$, so by compactness
+(\cref{def:compact}) $K = J_{y_1} \cup \dots \cup J_{y_r}$ for some $y_1, \dots, y_r$. The function
+$g = \max(h_{y_1}, \dots, h_{y_r})$ is in $\mathcal{B}$ by \cref{lem:functions-lattice}. It
+satisfies $g(x) = f(x)$, and for each $t \in K$ there is $i$ with $t \in J_{y_i}$, so
+$g(t) \ge h_{y_i}(t) > f(t) - \eps$.
+\end{proof}
+
+\begin{theorem}[Stone--Weierstrass theorem]\label{thm:stone-weierstrass}
+Let $K$ be a compact metric space and let $\mathcal{A}$ be a real algebra of real continuous
+functions on $K$ that separates points and vanishes at no point of $K$. Then the uniform closure of
+$\mathcal{A}$ consists of all real continuous functions on $K$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{B}$ be the uniform closure. By \cref{prop:functions-uniform-closure}, every member of
+$\mathcal{B}$ is continuous. Conversely, let $f$ be real and continuous on $K$, and let
+$\eps > 0$. For each $x \in K$, \cref{lem:functions-one-sided} gives $g_x \in \mathcal{B}$ with
+$g_x(x) = f(x)$ and $g_x > f - \eps$ on $K$. The sets
+\[
+  V_x = \set{t \in K : g_x(t) < f(t) + \eps}
+\]
+are open (\cref{thm:continuous-preimage-open,thm:continuous-algebra}) and $x \in V_x$, so finitely
+many of them, $V_{x_1}, \dots, V_{x_s}$, cover $K$ (\cref{def:compact}). Let
+$h = \min(g_{x_1}, \dots, g_{x_s})$, which lies in $\mathcal{B}$ by \cref{lem:functions-lattice}.
+Every $t \in K$ lies in some $V_{x_i}$, so $h(t) \le g_{x_i}(t) < f(t) + \eps$, and
+$h(t) > f(t) - \eps$ because each $g_{x_j}$ exceeds $f - \eps$. Thus $\norm{h - f} \le \eps$.
+
+Doing this for $\eps = 1/n$ gives $h_n \in \mathcal{B}$ with $h_n \to f$ uniformly
+(\cref{thm:sup-norm-uniform}). Since $\mathcal{B}$ is uniformly closed
+(\cref{prop:functions-uniform-closure}), $f \in \mathcal{B}$.
+\end{proof}
+
+For complex functions one more hypothesis is needed, which guarantees that real and imaginary parts
+of members of the algebra stay in the algebra.
+
+\begin{definition}[Self-adjoint algebras]\label{def:functions-self-adjoint}
+An algebra $\mathcal{A}$ of complex functions is \emph{self-adjoint} if $\cl{f} \in \mathcal{A}$
+whenever $f \in \mathcal{A}$, where $\cl f(x) = \cl{f(x)}$ is the complex conjugate
+(\cref{def:conjugate}).
+\end{definition}
+
+\begin{theorem}[Complex Stone--Weierstrass theorem]\label{thm:functions-stone-weierstrass-complex}
+Let $K$ be a compact metric space and let $\mathcal{A}$ be a self-adjoint algebra of complex
+continuous functions on $K$ that separates points and vanishes at no point of $K$. Then the uniform
+closure of $\mathcal{A}$ is $\mathcal{C}(K)$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{A}_\R$ be the set of real-valued members of $\mathcal{A}$; it is a real algebra
+(\cref{def:algebra}). For $f \in \mathcal{A}$ we have, by \cref{thm:conj-props},
+\[
+  \Re f = \frac{f + \cl f}{2} \in \mathcal{A}_\R, \qquad
+  \Im f = \Re(-i f) \in \mathcal{A}_\R,
+\]
+using that $\mathcal{A}$ is self-adjoint (\cref{def:functions-self-adjoint}) and closed under
+multiplication by $-i$. If $x_1 \ne x_2$ and $f \in \mathcal{A}$ has $f(x_1) \ne f(x_2)$, then
+$\Re f$ or $\Im f$ takes different values at $x_1$ and $x_2$; if $f(x) \ne 0$, then $\Re f(x) \ne 0$
+or $\Im f(x) \ne 0$. So $\mathcal{A}_\R$ separates points and vanishes at no point
+(\cref{def:separates-points}).
+
+Let $F \in \mathcal{C}(K)$ (\cref{prop:functions-cx-metric}). Its real and imaginary parts $u, v$
+are real continuous functions on $K$ (\cref{thm:continuous-components}), so by
+\cref{thm:stone-weierstrass} there are $u_n, v_n \in \mathcal{A}_\R$ with $u_n \to u$ and
+$v_n \to v$ uniformly. Then $u_n + i v_n \in \mathcal{A}$, and
+$\abs{(u_n + i v_n) - F} \le \abs{u_n - u} + \abs{v_n - v}$ (\cref{thm:abs-props}), so
+$u_n + i v_n \to F$ uniformly. Conversely, uniform limits of members of $\mathcal{A}$ are in
+$\mathcal{C}(K)$ by \cref{prop:functions-uniform-closure}.
+\end{proof}
+
+\begin{example}[Applications]\label{ex:functions-sw-applications}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Polynomials in several variables.} Let $K \subseteq \R^k$ be compact. The real
+  polynomials in the coordinates $x_1, \dots, x_k$ form a real algebra of continuous functions on
+  $K$ (\cref{thm:continuous-components,thm:continuous-algebra}). It contains the constant $1$, and
+  if $x \ne y$ then some coordinate function differs at $x$ and $y$. By
+  \cref{thm:stone-weierstrass} every real continuous function on $K$ is a uniform limit of
+  polynomials in $k$ variables. For $k = 1$ and $K = [a, b]$ this recovers the real case of
+  \cref{thm:weierstrass-approximation} (although our proof of the Stone--Weierstrass theorem used
+  it, through \cref{cor:functions-abs-approx}).
+\item \emph{Polynomials in $x^2$.} On $[0, 1]$ the polynomials in $x^2$ form a real algebra
+  containing $1$ that separates points, because $x \mapsto x^2$ is one-to-one on $[0, 1]$. Hence
+  they are uniformly dense in the real continuous functions on $[0, 1]$, in contrast with
+  part (b) of \cref{ex:functions-sw-hypotheses}.
+\item \emph{Polynomials in $z$ and $\cl z$.} Let $K \subseteq \C$ be compact. The polynomials in
+  $z$ and $\cl z$ with complex coefficients form a self-adjoint algebra (\cref{thm:conj-props}),
+  containing $1$, and $z$ separates points. By \cref{thm:functions-stone-weierstrass-complex},
+  their uniform closure is $\mathcal{C}(K)$.
+\end{enumerate}
+\end{example}
+
+\begin{remark}
+Self-adjointness cannot be omitted in \cref{thm:functions-stone-weierstrass-complex}: on the unit
+circle, the polynomials in $z$ alone separate points and contain $1$, but $\cl z$ is not a uniform
+limit of them. The proof uses integration around the circle and is postponed to the study of
+trigonometric functions in \cref{ch:special}.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+\item Let $f_n(x) = x^n(1 - x)$ on $[0, 1]$. Find $\norm{f_n}$ exactly and show that $f_n \to 0$
+  uniformly. Does $n f_n$ converge uniformly? Does $n f_n$ converge pointwise?
+\item Suppose $f_n \to f$ uniformly on $E$ and $\phi$ is uniformly continuous on a subset of $\C$
+  containing all values of $f$ and all $f_n$. Prove that $\phi \circ f_n \to \phi \circ f$
+  uniformly on $E$. Show by an example on $E = \R$ with $\phi(y) = y^2$ that uniform continuity of
+  $\phi$ cannot be replaced by continuity (compare \cref{ex:functions-product-not-uniform}).
+\item Prove that the series $\sum_{n \ge 1} 1/(n^2 + x^2)$ defines a differentiable function on
+  $\R$, and that it may be differentiated term by term. (Use $n^2 + x^2 \ge 2n\abs x$ to bound the
+  derivatives, and \cref{cor:functions-series-differentiation} on each interval $[-c, c]$.)
+\item State and prove the version of \cref{thm:dini} for increasing sequences. Show that the
+  conclusion may fail if the $f_n$ are not continuous, even if $f$ is.
+\item Prove that a uniform limit on $E$ of uniformly continuous functions is uniformly continuous on
+  $E$.
+\item Suppose each $f_n$ is real and monotonically increasing on $[a, b]$ and $f_n \to f$
+  pointwise. Show that $f$ is increasing. Show further that if $f$ is continuous then the
+  convergence is uniform. (Divide $[a, b]$ into finitely many intervals on which $f$ varies by less
+  than $\eps$.)
+\item Prove that the map $f \mapsto \int_a^b f(x)\,\dd x$ from the real members of
+  $\mathcal{C}([a, b])$ to $\R$ satisfies $\abs{\int f - \int g} \le (b - a)\norm{f - g}$, hence is
+  uniformly continuous.
+\item Show that the set of polynomials of degree at most $d$ is a closed subset of
+  $\mathcal{C}([0, 1])$, while the set of all polynomials is not closed. (For the first part, recover
+  the coefficients of a polynomial of degree $\le d$ linearly from its values at $d + 1$ points.)
+\item Let $\mathcal{F}$ be the set of real $f \in \mathcal{C}([0, 1])$ with $f(0) = 0$ and
+  $\abs{f(x) - f(y)} \le \abs{x - y}$ for all $x, y$. Prove that every sequence in $\mathcal{F}$ has
+  a subsequence converging in $\mathcal{F}$. Is the same true without the condition $f(0) = 0$?
+\item Show that the powers $x^n$ form an equicontinuous family on $[0, a]$ for each $a < 1$, but not
+  on $[0, 1]$ (\cref{ex:functions-equicontinuity-examples}).
+\item Let $f_n \in \mathcal{C}(K)$, $K$ compact, and suppose $\seq{f}$ is equicontinuous and
+  converges pointwise on $K$. Prove that the convergence is uniform.
+\item Let $K$ be compact and $E \subseteq \mathcal{C}(K)$ closed. Prove that every sequence in $E$
+  has a subsequence converging in $E$ if and only if $E$ is bounded and equicontinuous.
+\item Let $T(x) = \sum_{n \ge 0} 2^{-n}\psi(2^n x)$ with $\psi$ as in \cref{lem:functions-sawtooth}.
+  Prove that $T$ is continuous, and that $T(x) = \psi(x) + \tfrac12 T(2x)$ for every real $x$.
+\item Let $0 < a < 1$, let $b$ be a positive multiple of $4$ with $ab > 2$, and put
+  $F(x) = \sum_{n \ge 0} a^n \psi(b^n x)$. Adapt the proof of \cref{thm:nowhere-differentiable} to
+  show that $F$ is continuous and nowhere differentiable.
+\item Compute the Bernstein polynomials of $1$, $x$ and $x^2$ (\cref{def:functions-bernstein}).
+  Deduce that $\norm{B_n(x^2) - x^2} = 1/(4n)$, so that the rate in the proof of
+  \cref{thm:weierstrass-approximation} cannot in general be better than a constant times $1/n$.
+\item Prove directly from uniform continuity, without \cref{thm:weierstrass-approximation}, that
+  every continuous real function on $[a, b]$ is a uniform limit of continuous piecewise linear
+  functions.
+\item Let $K$ be a compact metric space. Prove that the real algebra generated by the constant
+  functions and the functions $x \mapsto d(x, p)$, $p \in K$, is uniformly dense in the real
+  continuous functions on $K$.
+\item Let $K_1 = K_2 = [0, 1]$. Prove that every continuous real function $f$ on $[0,1]^2$ is a
+  uniform limit of functions of the form $\sum_{i=1}^r g_i(x) h_i(y)$ with $g_i, h_i$ continuous on
+  $[0, 1]$.
+\item Show that the set of $f \in \mathcal{C}([0, 1])$ with $f(x) \ne 0$ for every $x$ is open in
+  $\mathcal{C}([0, 1])$, and that the set of real $f$ having at least one zero is closed.
+\end{enumerate}
