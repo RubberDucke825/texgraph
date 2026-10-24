@@ -1,1 +1,1240 @@
 \chapter{Basic Topology}\label{ch:topology}
+
+Analysis rests on two kinds of question. The first is about size: how many points does a set
+have, and can its points be listed one after another? The second is about nearness: which points
+of a set can be approached from within the set, and which sets behave, for the purposes of limits,
+like finite sets? This chapter answers both. We first sort infinite sets into countable and
+uncountable ones. We then introduce metric spaces, the setting in which ``distance'' makes sense,
+and develop the vocabulary of open, closed, compact, perfect and connected sets that the rest of
+the book uses constantly.
+
+Throughout the chapter, $\N$ denotes the set $\{1, 2, 3, \dots\}$ of positive integers. We use
+freely that every nonempty set of positive integers has a least element, and the principle of
+induction.
+
+\section{Functions and countability}\label{sec:topology-countable}
+
+\begin{definition}[Functions]\label{def:function}
+Let $A$ and $B$ be sets. A \emph{function} (or \emph{mapping}) $f \colon A \to B$ assigns to each
+$x \in A$ a single element $f(x) \in B$, the \emph{value} of $f$ at $x$. The set $A$ is the
+\emph{domain} of $f$.
+\begin{enumerate}[label=(\alph*)]
+  \item For $E \subseteq A$, the \emph{image} of $E$ is $f(E) = \set{f(x) : x \in E}$. The image
+  $f(A)$ is the \emph{range} of $f$.
+  \item For $F \subseteq B$, the \emph{inverse image} of $F$ is
+  $f^{-1}(F) = \set{x \in A : f(x) \in F}$. For $y \in B$ we write $f^{-1}(y)$ for
+  $f^{-1}(\{y\})$.
+  \item $f$ is \emph{onto} $B$ (or \emph{surjective}) if $f(A) = B$.
+  \item $f$ is \emph{one-to-one} (or \emph{injective}) if $f(x_1) \ne f(x_2)$ whenever
+  $x_1 \ne x_2$; equivalently, each $f^{-1}(y)$ has at most one element.
+  \item $f$ is a \emph{bijection} if it is both one-to-one and onto. Then each $y \in B$ equals
+  $f(x)$ for exactly one $x \in A$, and setting $f^{-1}(y) = x$ defines the \emph{inverse
+  function} $f^{-1} \colon B \to A$.
+\end{enumerate}
+If $f \colon A \to B$ and $g \colon B \to C$, the \emph{composition} $g \circ f \colon A \to C$ is
+$(g \circ f)(x) = g(f(x))$.
+\end{definition}
+
+Inverse images are much better behaved than images: they respect every set operation. This
+small fact is behind several later characterisations of continuity.
+
+\begin{lemma}[Inverse images respect set operations]\label{lem:topology-preimage-ops}
+Let $f \colon A \to B$ and let $\set{F_\alpha}$ be any family of subsets of $B$. Then
+\[
+f^{-1}\Bigl(\bigcup_\alpha F_\alpha\Bigr) = \bigcup_\alpha f^{-1}(F_\alpha), \qquad
+f^{-1}\Bigl(\bigcap_\alpha F_\alpha\Bigr) = \bigcap_\alpha f^{-1}(F_\alpha), \qquad
+f^{-1}(B \setminus F) = A \setminus f^{-1}(F)
+\]
+for every $F \subseteq B$.
+\end{lemma}
+
+\begin{proof}
+By \cref{def:function}, $x$ lies in the left side of the first identity exactly when $f(x)$ lies
+in some $F_\alpha$, that is, when $x$ lies in some $f^{-1}(F_\alpha)$. The second identity is the
+same argument with ``some'' replaced by ``every''. Finally $x \in f^{-1}(B \setminus F)$ means
+$f(x) \notin F$, which means $x \notin f^{-1}(F)$.
+\end{proof}
+
+To compare the sizes of sets without counting, we match their elements one to one.
+
+\begin{definition}[Equivalent sets]\label{def:topology-equivalent}
+Two sets $A$ and $B$ are \emph{equivalent}, written $A \sim B$, if there is a bijection of $A$
+onto $B$ in the sense of \cref{def:function}.
+\end{definition}
+
+\begin{lemma}[Equivalence is an equivalence relation]\label{lem:topology-equivalence}
+For all sets $A$, $B$, $C$: $A \sim A$; if $A \sim B$ then $B \sim A$; if $A \sim B$ and
+$B \sim C$ then $A \sim C$.
+\end{lemma}
+
+\begin{proof}
+The identity map of $A$ is a bijection. If $f \colon A \to B$ is a bijection, so is its inverse
+function $f^{-1} \colon B \to A$ from \cref{def:function}. If $f \colon A \to B$ and
+$g \colon B \to C$ are bijections, then $g \circ f$ is one-to-one (if $g(f(x_1)) = g(f(x_2))$
+then $f(x_1) = f(x_2)$, so $x_1 = x_2$) and onto (each $z \in C$ is $g(y)$ for some $y$, and
+$y = f(x)$ for some $x$). This is \cref{def:topology-equivalent} in each case.
+\end{proof}
+
+\begin{definition}[Finite and countable sets]\label{def:countable}
+For $n \in \N$ let $J_n = \set{1, 2, \dots, n}$. A set $A$ is
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{finite} if $A = \emptyset$ or $A \sim J_n$ for some $n \in \N$, and
+  \emph{infinite} otherwise;
+  \item \emph{countable} if $A \sim \N$;
+  \item \emph{at most countable} if $A$ is finite or countable;
+  \item \emph{uncountable} if $A$ is neither finite nor countable.
+\end{enumerate}
+A function with domain $\N$ is called a \emph{sequence}; we write it $\seq{x}$ or
+$x_1, x_2, x_3, \dots$, with $x_n$ its value at $n$. A set $A$ is countable precisely when its
+elements can be listed as a sequence $x_1, x_2, \dots$ in which every element of $A$ appears
+exactly once.
+\end{definition}
+
+The words ``finite'' and ``infinite'' must agree with intuition, and that requires a small
+combinatorial fact: one cannot squeeze more objects into fewer boxes without doubling up.
+
+\begin{lemma}[Pigeonhole principle]\label{lem:topology-pigeonhole}
+If $m < n$ are positive integers, there is no one-to-one function from $J_n$ into $J_m$. In
+particular $J_n \not\sim J_m$ when $m \ne n$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $m$. For $m = 1$, any $f \colon J_n \to J_1$ with $n \ge 2$ has
+$f(1) = f(2) = 1$. Assume the claim for $m$, and suppose $f \colon J_n \to J_{m+1}$ is one-to-one
+with $n > m + 1$. Let $\tau \colon J_{m+1} \to J_{m+1}$ interchange $f(n)$ and $m + 1$ and fix
+every other point; $\tau$ is a bijection, so $g = \tau \circ f$ is one-to-one by the argument in
+\cref{lem:topology-equivalence}, and $g(n) = m + 1$. Since $g$ is one-to-one, $g(k) \ne m + 1$ for
+$k < n$, so $g$ restricted to $J_{n-1}$ is a one-to-one map into $J_m$ with $n - 1 > m$,
+contradicting the induction hypothesis. The last statement follows because a bijection is
+one-to-one (\cref{def:function}) and $\sim$ is symmetric.
+\end{proof}
+
+\begin{lemma}[Subsets of finite sets]\label{lem:topology-finite-subset}
+Every subset of a finite set is finite. Equivalently, a set containing an infinite subset is
+infinite.
+\end{lemma}
+
+\begin{proof}
+First we show by induction on $n$ that every subset $B$ of $J_n$ is finite. For $n = 1$, $B$ is
+$\emptyset$ or $J_1$. Suppose all subsets of $J_n$ are finite and let $B \subseteq J_{n+1}$. If
+$n + 1 \notin B$ then $B \subseteq J_n$ and we are done. Otherwise $B' = B \setminus \{n + 1\}$ is
+a subset of $J_n$, hence empty or equivalent to some $J_k$ via a bijection $h$. In the first case
+$B = \{n+1\} \sim J_1$; in the second, extending $h$ by $n + 1 \mapsto k + 1$ shows
+$B \sim J_{k+1}$. So $B$ is finite by \cref{def:countable}.
+
+Now let $A$ be finite and $E \subseteq A$. If $A = \emptyset$ there is nothing to show. Otherwise
+there is a bijection $f \colon A \to J_n$, and $f$ restricted to $E$ is a bijection of $E$ onto
+$f(E) \subseteq J_n$. Since $f(E)$ is finite, $E$ is finite by \cref{lem:topology-equivalence}.
+\end{proof}
+
+\begin{corollary}[Countable sets are infinite]\label{cor:topology-countable-infinite}
+$\N$ is infinite. Consequently every countable set is infinite.
+\end{corollary}
+
+\begin{proof}
+If $\N \sim J_n$ via a bijection $f$, then $f$ restricted to $J_{n+1} \subseteq \N$ would be a
+one-to-one map of $J_{n+1}$ into $J_n$, which \cref{lem:topology-pigeonhole} forbids. If $A \sim \N$
+and $A$ were finite, then by \cref{lem:topology-equivalence} $\N$ would be finite too.
+\end{proof}
+
+Countable sets are the ``smallest'' infinite sets: one cannot pass to an infinite subset and get
+something smaller.
+
+\begin{theorem}[Subsets of countable sets]\label{thm:subset-countable}
+Every infinite subset of a countable set is countable. Hence every subset of an at most countable
+set is at most countable.
+\end{theorem}
+
+\begin{proof}
+Let $E$ be countable, listed as $x_1, x_2, \dots$ as in \cref{def:countable}, and let
+$A \subseteq E$ be infinite. Let $n_1$ be the least index with $x_{n_1} \in A$. Having chosen
+$n_1 < \dots < n_{k}$, the set $A \setminus \set{x_{n_1}, \dots, x_{n_k}}$ is nonempty, for
+otherwise $A$ would be finite; let $n_{k+1}$ be the least index $n$ with $x_n$ in this set. Since
+$x_n \in \set{x_{n_1}, \dots, x_{n_k}}$ for every $n \le n_k$ with $x_n \in A$, we have
+$n_{k+1} > n_k$.
+
+Define $g(k) = x_{n_k}$. As $n_1 < n_2 < \cdots$, $g$ is one-to-one. To see that $g$ is onto $A$,
+let $x_m \in A$. The indices satisfy $n_k \ge k$, so $n_m \ge m$. Let $j$ be the least $k$ with
+$n_k \ge m$. If $n_j > m$, then every earlier index $n_i$ ($i < j$) is less than $m$, so $x_m$ had
+not been chosen before step $j$; it was therefore available at step $j$, and the minimality of
+$n_j$ gives $n_j \le m$, a contradiction. Hence $m = n_j$ and $x_m = g(j)$. Thus $A \sim \N$.
+
+For the last sentence, a subset of a finite set is finite by
+\cref{lem:topology-finite-subset}, and a subset of a countable set is either finite or, by what we
+just proved, countable.
+\end{proof}
+
+\begin{lemma}[Countability via surjections]\label{lem:topology-surjection}
+A nonempty set $A$ is at most countable if and only if there is a function of $\N$ onto $A$.
+\end{lemma}
+
+\begin{proof}
+If $f \colon \N \to A$ is a bijection, it is onto. If $f \colon J_n \to A$ is a bijection, then
+$g(k) = f(\min(k, n))$ maps $\N$ onto $A$. Conversely, let $g \colon \N \to A$ be onto. For
+$a \in A$ the set $g^{-1}(a)$ is a nonempty set of positive integers; let $h(a)$ be its least
+element. Then $g(h(a)) = a$, so $h$ is one-to-one, and $h$ is a bijection of $A$ onto
+$h(A) \subseteq \N$. By \cref{thm:subset-countable}, $h(A)$ is at most countable, and hence so is
+$A$ by \cref{lem:topology-equivalence}.
+\end{proof}
+
+\begin{lemma}[Pairs of integers]\label{lem:topology-nxn}
+The set $\N \times \N$ of ordered pairs of positive integers is countable.
+\end{lemma}
+
+\begin{proof}
+Define $\phi(m, n) = 2^m 3^n$. If $\phi(m, n) = \phi(p, q)$ with $m < p$, then
+$3^n = 2^{p - m} 3^q$ is even, which is absurd because a product of odd numbers is odd. So
+$m = p$ by symmetry, and then $3^n = 3^q$ forces $n = q$. Thus $\phi$ is a one-to-one map of
+$\N \times \N$ onto $\phi(\N \times \N) \subseteq \N$. The pairs $(m, 1)$ are mapped to distinct
+values, so $\phi(\N \times \N)$ contains a set equivalent to $\N$, and is infinite by
+\cref{cor:topology-countable-infinite,lem:topology-finite-subset}. Hence it is countable by
+\cref{thm:subset-countable}, and $\N \times \N$ is countable by \cref{lem:topology-equivalence}.
+\end{proof}
+
+\begin{theorem}[Countable unions]\label{thm:countable-union}
+Let $E_1, E_2, E_3, \dots$ be at most countable sets. Then $S = \bigcup_{n=1}^\infty E_n$ is at
+most countable, and $S$ is countable if at least one $E_n$ is countable. The same holds for a
+finite family $E_1, \dots, E_N$.
+\end{theorem}
+
+\begin{proof}
+A finite family is covered by setting $E_n = E_N$ for $n > N$. If every $E_n$ is empty, so is
+$S$. Otherwise, replacing each empty $E_n$ by a fixed nonempty $E_{n_0}$ does not change $S$, so
+we may assume every $E_n$ is nonempty. By \cref{lem:topology-surjection} there are maps $g_n$ of
+$\N$ onto $E_n$. Then $G(m, n) = g_m(n)$ maps $\N \times \N$ onto $S$. By
+\cref{lem:topology-nxn} there is a bijection $\beta \colon \N \to \N \times \N$, and $G \circ \beta$
+maps $\N$ onto $S$. So $S$ is at most countable by \cref{lem:topology-surjection}.
+
+If some $E_n$ is countable, it is infinite by \cref{cor:topology-countable-infinite}, so
+$S \supseteq E_n$ is infinite by \cref{lem:topology-finite-subset}, hence countable.
+\end{proof}
+
+\begin{theorem}[Finite tuples]\label{thm:countable-tuples}
+If $A$ is countable and $n \in \N$, the set $A^n$ of all $n$-tuples $(a_1, \dots, a_n)$ with
+$a_j \in A$ is countable.
+\end{theorem}
+
+\begin{proof}
+For $n = 1$ this is the hypothesis. Suppose $A^n$ is countable, listed as $b_1, b_2, \dots$.
+Each $(n+1)$-tuple is $(b, a)$ with $b \in A^n$ and $a \in A$, so
+\[
+A^{n+1} = \bigcup_{k=1}^\infty B_k, \qquad B_k = \set{(b_k, a) : a \in A}.
+\]
+The map $a \mapsto (b_k, a)$ is a bijection of $A$ onto $B_k$, so each $B_k$ is countable, and
+$A^{n+1}$ is countable by \cref{thm:countable-union}. Induction completes the proof.
+\end{proof}
+
+\begin{example}[The integers]\label{ex:topology-integers-countable}
+The set $\Z$ is countable: the function $f \colon \N \to \Z$ given by $f(n) = n/2$ for even $n$
+and $f(n) = -(n - 1)/2$ for odd $n$ lists $\Z$ as $0, 1, -1, 2, -2, \dots$ and is a bijection.
+So $\Z$ is countable by \cref{def:countable}.
+\end{example}
+
+\begin{corollary}[The rationals are countable]\label{cor:q-countable}
+The set $\Q$ of rational numbers is countable.
+\end{corollary}
+
+\begin{proof}
+By \cref{ex:topology-integers-countable} and \cref{thm:countable-tuples}, $\Z^2$ is countable. The
+map sending $(p, q)$ to $p/q$ when $q \ne 0$ and to $0$ when $q = 0$ is onto $\Q$. Composing with a
+bijection of $\N$ onto $\Z^2$ gives a map of $\N$ onto $\Q$, so $\Q$ is at most countable by
+\cref{lem:topology-surjection}. Since $\N \subseteq \Q$, $\Q$ is infinite by
+\cref{cor:topology-countable-infinite,lem:topology-finite-subset}, hence countable.
+\end{proof}
+
+\begin{remark}
+\Cref{thm:countable-union,thm:countable-tuples} make countability very robust: finite tuples,
+countable unions and images of countable sets never leave the class of at most countable sets.
+The next theorem shows that nonetheless some very natural sets are larger.
+\end{remark}
+
+\begin{theorem}[Binary sequences are uncountable]\label{thm:binary-uncountable}
+The set $\Sigma$ of all sequences whose terms are $0$ or $1$ is uncountable.
+\end{theorem}
+
+\begin{proof}
+For each $k \in \N$ the sequence with a single $1$ in position $k$ belongs to $\Sigma$, and these
+are distinct, so $\Sigma$ contains a countable set and is infinite by
+\cref{cor:topology-countable-infinite,lem:topology-finite-subset}. Suppose $\Sigma$ were
+countable, listed as $s_1, s_2, \dots$ in the sense of \cref{def:countable}, and write $s_n(k)$
+for the $k$-th term of $s_n$. Define $s \in \Sigma$ by $s(k) = 1 - s_k(k)$. For every $n$ the
+sequences $s$ and $s_n$ differ in position $n$, so $s$ is not in the list. This contradiction
+shows that $\Sigma$ is not countable, and since it is infinite it is uncountable.
+\end{proof}
+
+\begin{remark}
+Binary expansions suggest that $[0, 1]$ is ``as large as'' $\Sigma$. Rather than handle the
+ambiguity of expansions such as $0.0111\ldots = 0.1000\ldots$, we shall deduce that $\R$ is
+uncountable from a topological fact in \cref{sec:topology-perfect}.
+\end{remark}
+
+\section{Metric spaces}\label{sec:topology-metric}
+
+The only feature of distance that the theory of limits needs is captured by three axioms.
+
+\begin{definition}[Metric space]\label{def:metric-space}
+A \emph{metric space} is a set $X$ together with a function $d \colon X \times X \to \R$, the
+\emph{metric} or \emph{distance function}, such that for all $p, q, r \in X$:
+\begin{enumerate}[label=(\alph*)]
+  \item $d(p, q) \ge 0$, with $d(p, q) = 0$ if and only if $p = q$;
+  \item $d(p, q) = d(q, p)$;
+  \item\label{item:topology-triangle} $d(p, r) \le d(p, q) + d(q, r)$ (the \emph{triangle
+  inequality}).
+\end{enumerate}
+The elements of $X$ are called \emph{points}.
+\end{definition}
+
+\begin{example}[Standard metric spaces]\label{ex:topology-metric-examples}
+\begin{enumerate}[label=(\alph*)]
+  \item Euclidean space $\R^k$ from \cref{def:euclidean-space} is a metric space with
+  $d(x, y) = \abs{x - y}$: the axioms follow from the norm properties in \cref{thm:euclidean-norm}
+  applied to $x - y$, $y - x = -(x - y)$ and $x - z = (x - y) + (y - z)$. The cases $k = 1$
+  ($\R$ with $\abs{x - y}$) and $k = 2$ (which is $\C$ with $\abs{z - w}$, by
+  \cref{thm:abs-props}) are the most important.
+  \item On any set $X$ the \emph{discrete metric} is $d(p, q) = 1$ for $p \ne q$ and
+  $d(p, p) = 0$. Only the triangle inequality needs a check: if $p \ne r$ then $q$ differs from
+  at least one of $p$, $r$, so the right side is at least $1$.
+  \item On $\R^2$, $d_1(x, y) = \abs{x_1 - y_1} + \abs{x_2 - y_2}$ is a metric; the triangle
+  inequality follows from that of $\R$ in each coordinate. Different metrics on the same set give
+  different metric spaces.
+  \item If $(X, d)$ is a metric space and $Y \subseteq X$, the restriction of $d$ to $Y \times Y$
+  is a metric on $Y$, since the axioms of \cref{def:metric-space} for points of $Y$ are special
+  cases of those for points of $X$. Every subset of a metric space is thus a metric space in its
+  own right.
+\end{enumerate}
+\end{example}
+
+\begin{lemma}[Reverse triangle inequality]\label{lem:topology-reverse-triangle}
+In a metric space, $\abs{d(p, r) - d(q, r)} \le d(p, q)$ for all points $p, q, r$.
+\end{lemma}
+
+\begin{proof}
+By the triangle inequality in \cref{def:metric-space}, $d(p, r) \le d(p, q) + d(q, r)$, so
+$d(p, r) - d(q, r) \le d(p, q)$. Exchanging $p$ and $q$ and using symmetry gives
+$d(q, r) - d(p, r) \le d(p, q)$.
+\end{proof}
+
+\begin{definition}[Balls]\label{def:ball}
+Let $(X, d)$ be a metric space, $p \in X$ and $r > 0$. The \emph{open ball} (or
+\emph{neighborhood}) of radius $r$ about $p$ is
+\[
+N_r(p) = \set{q \in X : d(p, q) < r},
+\]
+and the \emph{closed ball} is $B_r(p) = \set{q \in X : d(p, q) \le r}$. In $\R$ the open ball
+$N_r(p)$ is the open interval $(p - r, p + r)$ and the closed ball is $[p - r, p + r]$.
+\end{definition}
+
+In $\R^k$ two further kinds of sets are useful: boxes, and sets that contain every segment
+joining two of their points.
+
+\begin{definition}[Convex sets and $k$-cells]\label{def:topology-convex}
+A set $E \subseteq \R^k$ is \emph{convex} if $\lambda x + (1 - \lambda) y \in E$ whenever
+$x, y \in E$ and $0 < \lambda < 1$. If $a_j \le b_j$ for $j = 1, \dots, k$, the set
+\[
+I = \set{x = (x_1, \dots, x_k) \in \R^k : a_j \le x_j \le b_j \text{ for } 1 \le j \le k}
+\]
+is a \emph{$k$-cell}. A $1$-cell is a closed bounded interval $[a, b]$.
+\end{definition}
+
+\begin{proposition}[Balls and cells are convex]\label{prop:topology-balls-convex}
+Open balls, closed balls and $k$-cells in $\R^k$ are convex.
+\end{proposition}
+
+\begin{proof}
+Let $\abs{x - p} < r$, $\abs{y - p} < r$ and $0 < \lambda < 1$. By the triangle inequality and
+homogeneity of the norm (\cref{thm:euclidean-norm}),
+\[
+\abs{\lambda x + (1 - \lambda) y - p} = \abs{\lambda (x - p) + (1 - \lambda)(y - p)}
+\le \lambda \abs{x - p} + (1 - \lambda) \abs{y - p} < r.
+\]
+The same estimate with $\le$ handles closed balls (\cref{def:ball}). For a $k$-cell, if
+$a_j \le x_j, y_j \le b_j$ then $a_j \le \lambda x_j + (1 - \lambda) y_j \le b_j$ for each $j$.
+So all three are convex by \cref{def:topology-convex}.
+\end{proof}
+
+\section{Open and closed sets}\label{sec:topology-open-closed}
+
+From now on, $X$ is a metric space with metric $d$, and all sets are subsets of $X$ unless we say
+otherwise. We write $E^c = X \setminus E$ for the complement of $E$.
+
+\begin{definition}[Limit points]\label{def:limit-point}
+Let $E \subseteq X$ and $p \in X$. The point $p$ is a \emph{limit point} of $E$ if every
+neighborhood $N_r(p)$ contains a point $q \in E$ with $q \ne p$. A point of $E$ that is not a
+limit point of $E$ is an \emph{isolated point} of $E$.
+\end{definition}
+
+A limit point of $E$ need not belong to $E$, and a point of $E$ need not be a limit point of it.
+The sets that keep all their limit points are the central objects of this section, together with
+the sets that contain a whole neighborhood of each of their points.
+
+\begin{definition}[Closed sets]\label{def:closed}
+A set $E \subseteq X$ is \emph{closed} if every limit point of $E$ belongs to $E$.
+\end{definition}
+
+\begin{definition}[Interior points]\label{def:interior-point}
+A point $p$ is an \emph{interior point} of $E$ if some neighborhood $N_r(p)$ of
+\cref{def:ball} satisfies $N_r(p) \subseteq E$.
+\end{definition}
+
+\begin{definition}[Open sets]\label{def:open}
+A set $E \subseteq X$ is \emph{open} if every point of $E$ is an interior point of $E$.
+\end{definition}
+
+\begin{definition}[Perfect sets]\label{def:perfect}
+A set $E \subseteq X$ is \emph{perfect} if $E$ is closed and every point of $E$ is a limit point
+of $E$; that is, $E$ is closed and has no isolated points.
+\end{definition}
+
+\begin{definition}[Bounded sets]\label{def:bounded-set}
+A set $E \subseteq X$ is \emph{bounded} if there are $q \in X$ and a real number $M$ with
+$d(p, q) \le M$ for all $p \in E$.
+\end{definition}
+
+\begin{definition}[Dense sets]\label{def:dense}
+A set $E \subseteq X$ is \emph{dense in $X$} if every point of $X$ belongs to $E$ or is a limit
+point of $E$.
+\end{definition}
+
+\begin{example}[Subsets of the line]\label{ex:topology-sets-in-r}
+We work in $\R$ with the usual metric.
+\begin{enumerate}[label=(\alph*)]
+  \item The interval $(0, 1)$ is open: if $0 < p < 1$ and $r = \min(p, 1 - p)$ then
+  $N_r(p) \subseteq (0, 1)$. It is not closed, since $0$ is a limit point not in the set.
+  \item The set $\Z$ is closed and has no limit points at all: a ball of radius $\tfrac12$ about
+  any real number contains at most one integer. Each of its points is isolated, so $\Z$ is not
+  perfect, and it is not bounded by \cref{thm:archimedean}.
+  \item The set $E = \set{1/n : n \in \N}$ has exactly one limit point, namely $0$: given $r > 0$,
+  \cref{thm:archimedean} provides $n$ with $1/n < r$. Since $0 \notin E$, $E$ is not closed.
+  \item $\Q$ is dense in $\R$: given $p \in \R$ and $r > 0$, \cref{thm:q-dense} yields a rational
+  $q$ with $p < q < p + r$, so $p$ is a limit point of $\Q$. The same argument shows the
+  irrationals are dense. Neither set is open or closed.
+  \item The half-open interval $[0, 1)$ is neither open nor closed, while $\R$ itself and
+  $\emptyset$ are both open and closed.
+\end{enumerate}
+These assertions use only \cref{def:limit-point,def:closed,def:open,def:dense}.
+\end{example}
+
+\begin{theorem}[Balls are open]\label{thm:ball-open}
+Every open ball $N_r(p)$ in a metric space is an open set.
+\end{theorem}
+
+\begin{proof}
+Let $q \in N_r(p)$ and put $h = r - d(p, q) > 0$. If $d(q, s) < h$ then, by the triangle
+inequality of \cref{def:metric-space},
+$d(p, s) \le d(p, q) + d(q, s) < d(p, q) + h = r$. So $N_h(q) \subseteq N_r(p)$, and $q$ is an
+interior point of $N_r(p)$ by \cref{def:interior-point}. Hence $N_r(p)$ is open by
+\cref{def:open}.
+\end{proof}
+
+\begin{theorem}[Limit points attract infinitely many points]\label{thm:limit-point-infinite}
+If $p$ is a limit point of $E$, then every neighborhood of $p$ contains infinitely many points of
+$E$.
+\end{theorem}
+
+\begin{proof}
+Suppose $N_r(p)$ contains only finitely many points of $E$ other than $p$, say $q_1, \dots, q_n$
+(with $n \ge 1$, by \cref{def:limit-point}). Let $s = \min_j d(p, q_j)$, which is positive by
+\cref{def:metric-space}. Then $N_s(p)$ contains no point of $E$ other than $p$, contradicting
+\cref{def:limit-point}.
+\end{proof}
+
+\begin{corollary}[Finite sets are closed]\label{cor:topology-finite-closed}
+A finite set has no limit points, and is therefore closed.
+\end{corollary}
+
+\begin{proof}
+A limit point would give, by \cref{thm:limit-point-infinite}, infinitely many points in the set;
+by \cref{lem:topology-finite-subset} a finite set has no infinite subsets. The set is closed
+vacuously, by \cref{def:closed}.
+\end{proof}
+
+Complements turn unions into intersections and back; this is what relates open and closed sets.
+
+\begin{theorem}[De Morgan's laws]\label{thm:de-morgan}
+For any family $\set{E_\alpha}$ of subsets of $X$,
+\[
+\Bigl(\bigcup_\alpha E_\alpha\Bigr)^c = \bigcap_\alpha E_\alpha^c
+\qquad\text{and}\qquad
+\Bigl(\bigcap_\alpha E_\alpha\Bigr)^c = \bigcup_\alpha E_\alpha^c.
+\]
+\end{theorem}
+
+\begin{proof}
+A point lies outside $\bigcup_\alpha E_\alpha$ exactly when it lies outside every $E_\alpha$,
+that is, in every $E_\alpha^c$. This proves the first law. Applying it to the family
+$\set{E_\alpha^c}$ and using $(E^c)^c = E$ gives
+$\bigl(\bigcup_\alpha E_\alpha^c\bigr)^c = \bigcap_\alpha E_\alpha$; taking complements yields
+the second.
+\end{proof}
+
+\begin{theorem}[Open versus closed]\label{thm:open-iff-complement-closed}
+A set $E$ is open if and only if $E^c$ is closed. Equivalently, $F$ is closed if and only if $F^c$
+is open.
+\end{theorem}
+
+\begin{proof}
+Suppose $E^c$ is closed and let $x \in E$. Then $x \notin E^c$, so $x$ is not a limit point of
+$E^c$ by \cref{def:closed}; by \cref{def:limit-point} some $N_r(x)$ contains no point of $E^c$
+(other than $x$, which is not in $E^c$ anyway). Thus $N_r(x) \subseteq E$, and $E$ is open by
+\cref{def:interior-point,def:open}.
+
+Conversely, suppose $E$ is open and let $x$ be a limit point of $E^c$. Every neighborhood of $x$
+meets $E^c$, so no neighborhood of $x$ lies in $E$; thus $x$ is not an interior point of $E$, and
+since $E$ is open, $x \notin E$. So $x \in E^c$, and $E^c$ is closed.
+
+For the second statement apply the first to $E = F^c$, noting $(F^c)^c = F$.
+\end{proof}
+
+\begin{theorem}[Unions and intersections]\label{thm:union-intersection-open}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:topology-union-open} The union of any family of open sets is open.
+  \item\label{item:topology-intersection-closed} The intersection of any family of closed sets is
+  closed.
+  \item\label{item:topology-finite-intersection-open} The intersection of finitely many open sets
+  is open.
+  \item\label{item:topology-finite-union-closed} The union of finitely many closed sets is closed.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) If $x \in \bigcup_\alpha G_\alpha$ with each $G_\alpha$ open, then $x \in G_\beta$ for some
+$\beta$, and some $N_r(x) \subseteq G_\beta \subseteq \bigcup_\alpha G_\alpha$
+(\cref{def:open}).
+
+(b) If each $F_\alpha$ is closed, each $F_\alpha^c$ is open by
+\cref{thm:open-iff-complement-closed}. By \cref{thm:de-morgan},
+$\bigl(\bigcap_\alpha F_\alpha\bigr)^c = \bigcup_\alpha F_\alpha^c$, which is open by (a); so
+$\bigcap_\alpha F_\alpha$ is closed by \cref{thm:open-iff-complement-closed}.
+
+(c) Let $G_1, \dots, G_n$ be open and $x \in \bigcap_j G_j$. Choose $r_j > 0$ with
+$N_{r_j}(x) \subseteq G_j$, and let $r = \min_j r_j > 0$. Then
+$N_r(x) \subseteq N_{r_j}(x) \subseteq G_j$ for each $j$.
+
+(d) Pass to complements in (c), using \cref{thm:de-morgan,thm:open-iff-complement-closed} as in
+(b).
+\end{proof}
+
+\begin{example}[Infinitely many sets]\label{ex:topology-infinite-intersection}
+In $\R$ the sets $G_n = (-1/n, 1/n)$ are open by \cref{thm:ball-open}, but
+$\bigcap_n G_n = \{0\}$: a nonzero $x$ fails to lie in $G_n$ once $1/n < \abs{x}$, which happens
+for some $n$ by \cref{thm:archimedean}. The set $\{0\}$ is not open, since every neighborhood of
+$0$ contains nonzero numbers. Dually, the closed sets $F_n = [1/n, 1]$ have union $(0, 1]$, which
+is not closed. So the finiteness hypotheses in parts (c) and (d) of
+\cref{thm:union-intersection-open} cannot be dropped.
+\end{example}
+
+\section{Closure and relative openness}\label{sec:topology-closure}
+
+\begin{definition}[Closure]\label{def:closure}
+Let $E \subseteq X$, and let $E'$ be the set of all limit points of $E$ in $X$. The
+\emph{closure} of $E$ is $\cl{E} = E \cup E'$.
+\end{definition}
+
+By \cref{def:dense}, $E$ is dense in $X$ exactly when $\cl{E} = X$. The closure is the smallest
+closed set containing $E$:
+
+\begin{theorem}[Properties of the closure]\label{thm:closure-closed}
+Let $E \subseteq X$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:topology-closure-closed} $\cl{E}$ is closed.
+  \item\label{item:topology-closure-equal} $E = \cl{E}$ if and only if $E$ is closed.
+  \item\label{item:topology-closure-smallest} If $F$ is closed and $E \subseteq F$, then
+  $\cl{E} \subseteq F$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $p \notin \cl{E}$. Then $p \notin E$ and $p$ is not a limit point of $E$, so by
+\cref{def:limit-point} some ball $N_r(p)$ contains no point of $E$. Let $q \in N_r(p)$. By
+\cref{thm:ball-open} there is $s > 0$ with $N_s(q) \subseteq N_r(p)$, so $N_s(q)$ meets no point
+of $E$; thus $q \notin E$ and $q$ is not a limit point of $E$, i.e.\ $q \notin \cl{E}$. Hence
+$N_r(p) \subseteq (\cl{E})^c$, so $(\cl{E})^c$ is open by \cref{def:open}, and $\cl{E}$ is closed
+by \cref{thm:open-iff-complement-closed}.
+
+(b) If $E$ is closed then $E' \subseteq E$ by \cref{def:closed}, so $\cl{E} = E$. If
+$E = \cl{E}$, then $E$ is closed by (a).
+
+(c) If $E \subseteq F$, every limit point of $E$ is a limit point of $F$ by
+\cref{def:limit-point}, hence lies in $F$ since $F$ is closed. So $E' \subseteq F$ and
+$\cl{E} = E \cup E' \subseteq F$ (\cref{def:closure}).
+\end{proof}
+
+\begin{proposition}[Closed balls are closed]\label{prop:topology-closed-ball-closed}
+Every closed ball $B_r(p)$ is a closed set, and $\cl{N_r(p)} \subseteq B_r(p)$.
+\end{proposition}
+
+\begin{proof}
+Let $x \notin B_r(p)$, so $d(p, x) > r$, and let $h = d(p, x) - r$. If $d(x, y) < h$ then by
+\cref{lem:topology-reverse-triangle}, $d(p, y) \ge d(p, x) - d(x, y) > r$, so
+$N_h(x) \subseteq B_r(p)^c$. Thus $B_r(p)^c$ is open (\cref{def:open}) and $B_r(p)$ is closed by
+\cref{thm:open-iff-complement-closed}. As $N_r(p) \subseteq B_r(p)$, the inclusion follows from
+part (c) of \cref{thm:closure-closed}.
+\end{proof}
+
+\begin{remark}
+The inclusion $\cl{N_r(p)} \subseteq B_r(p)$ can be strict. In the discrete metric of
+\cref{ex:topology-metric-examples}, $N_1(p) = \{p\}$ is closed by \cref{cor:topology-finite-closed},
+while $B_1(p)$ is the whole space. In $\R^k$ equality holds; see the exercises.
+\end{remark}
+
+For subsets of the real line, the closure contains the extreme points of the set. This is where
+the least-upper-bound property of $\R$ first meets topology.
+
+\begin{theorem}[Suprema lie in the closure]\label{thm:sup-in-closure}
+Let $E \subseteq \R$ be nonempty and bounded above, and let $y = \sup E$. Then $y \in \cl{E}$.
+Hence $y \in E$ if $E$ is closed. The same holds for infima of sets bounded below.
+\end{theorem}
+
+\begin{proof}
+The supremum exists by \cref{def:lub-property,def:sup}. If $y \in E$ we are done. Otherwise, let
+$h > 0$. The number $y - h$ is less than $y$, so it is not an upper bound of $E$
+(\cref{def:sup}), and some $x \in E$ satisfies $y - h < x \le y$; as $y \notin E$, in fact
+$x < y$. So every neighborhood $(y - h, y + h)$ contains a point of $E$ other than $y$, and $y$
+is a limit point of $E$ by \cref{def:limit-point}. Thus $y \in \cl{E}$ by \cref{def:closure}. If
+$E$ is closed, $\cl{E} = E$ by \cref{thm:closure-closed}. For infima, apply the result to
+$-E = \set{-x : x \in E}$, using \cref{thm:lub-glb}.
+\end{proof}
+
+Whether a set is open depends on the space around it: the interval $(0, 1)$ is open in $\R$ but
+not in $\R^2$ (where we view it as a subset of the horizontal axis), since no disc about a point of
+the segment stays inside the segment. We therefore make the ambient space explicit.
+
+\begin{definition}[Relatively open sets]\label{def:topology-relative-open}
+Let $Y \subseteq X$, regarded as a metric space with the restricted metric as in
+\cref{ex:topology-metric-examples}. A set $E \subseteq Y$ is \emph{open relative to $Y$} if for
+each $p \in E$ there is $r > 0$ such that $q \in E$ whenever $q \in Y$ and $d(p, q) < r$. In other
+words, $E$ is open in the metric space $Y$ in the sense of \cref{def:open}.
+\end{definition}
+
+\begin{theorem}[Relatively open sets]\label{thm:relative-open}
+Let $E \subseteq Y \subseteq X$. Then $E$ is open relative to $Y$ if and only if $E = Y \cap G$
+for some open subset $G$ of $X$.
+\end{theorem}
+
+\begin{proof}
+Suppose $E$ is open relative to $Y$. For each $p \in E$ choose $r_p > 0$ as in
+\cref{def:topology-relative-open}, so that $Y \cap N_{r_p}(p) \subseteq E$, and let
+$G = \bigcup_{p \in E} N_{r_p}(p)$. Then $G$ is open in $X$ by
+\cref{thm:ball-open,thm:union-intersection-open}. Clearly $E \subseteq Y \cap G$, and
+$Y \cap G = \bigcup_p \bigl(Y \cap N_{r_p}(p)\bigr) \subseteq E$. So $E = Y \cap G$.
+
+Conversely, let $G$ be open in $X$ with $E = Y \cap G$, and let $p \in E$. Since $p \in G$, there
+is $r > 0$ with $N_r(p) \subseteq G$ (\cref{def:open}). If $q \in Y$ and $d(p, q) < r$ then
+$q \in Y \cap G = E$. Hence $E$ is open relative to $Y$.
+\end{proof}
+
+\section{Compact sets}\label{sec:topology-compact}
+
+Finite sets have many pleasant properties that fail for infinite sets: every real function on a
+finite set has a maximum, for instance. Compactness is the property that lets many such arguments
+go through for infinite sets, by reducing them to finitely many pieces.
+
+\begin{definition}[Open covers]\label{def:open-cover}
+An \emph{open cover} of a set $E \subseteq X$ is a family $\set{G_\alpha}$ of open subsets of $X$
+with $E \subseteq \bigcup_\alpha G_\alpha$. A \emph{subcover} is a subfamily that is still a
+cover of $E$; it is \emph{finite} if it has finitely many members.
+\end{definition}
+
+\begin{definition}[Compact sets]\label{def:compact}
+A set $K \subseteq X$ is \emph{compact} if every open cover of $K$, in the sense of
+\cref{def:open-cover}, has a finite subcover.
+\end{definition}
+
+\begin{example}[Compact and non-compact sets]\label{ex:topology-compact-examples}
+\begin{enumerate}[label=(\alph*)]
+  \item Every finite set $\set{p_1, \dots, p_n}$ is compact: given an open cover, choose for each
+  $p_j$ one member containing it.
+  \item The interval $(0, 1)$ is not compact. The sets $G_n = (1/n, 1)$ are open
+  (\cref{thm:ball-open}) and cover $(0, 1)$ by \cref{thm:archimedean}, but any finitely many of
+  them lie in a single $G_N$, which misses $1/(2N)$.
+  \item In $\R$ the set $E = \set{0} \cup \set{1/n : n \in \N}$ is compact. If $\set{G_\alpha}$
+  is an open cover, some $G_{\alpha_0}$ contains $0$ and hence a ball $(-r, r)$; by
+  \cref{thm:archimedean} it contains $1/n$ for all $n > 1/r$. The finitely many remaining points
+  $1/n$, $n \le 1/r$, are covered by finitely many further members.
+\end{enumerate}
+These assertions follow from \cref{def:open-cover,def:compact}.
+\end{example}
+
+Unlike openness, compactness does not depend on the ambient space. This is why we can speak of
+compact metric spaces without further qualification.
+
+\begin{theorem}[Compactness is intrinsic]\label{thm:compact-relative}
+Let $K \subseteq Y \subseteq X$. Then $K$ is compact relative to $X$ if and only if $K$ is compact
+relative to $Y$.
+\end{theorem}
+
+\begin{proof}
+Suppose $K$ is compact relative to $X$, and let $\set{V_\alpha}$ be sets open relative to $Y$ that
+cover $K$. By \cref{thm:relative-open}, $V_\alpha = Y \cap G_\alpha$ with $G_\alpha$ open in $X$.
+The $G_\alpha$ cover $K$, so finitely many, $G_{\alpha_1}, \dots, G_{\alpha_n}$, do
+(\cref{def:compact}). As $K \subseteq Y$, also
+$K \subseteq V_{\alpha_1} \cup \dots \cup V_{\alpha_n}$.
+
+Conversely, suppose $K$ is compact relative to $Y$ and let $\set{G_\alpha}$ be an open cover of
+$K$ in $X$. The sets $V_\alpha = Y \cap G_\alpha$ are open relative to $Y$ by
+\cref{thm:relative-open} and cover $K$, so finitely many $V_{\alpha_j}$ cover $K$, and then so do
+the corresponding $G_{\alpha_j} \supseteq V_{\alpha_j}$.
+\end{proof}
+
+\begin{theorem}[Compact sets are closed]\label{thm:compact-closed}
+A compact subset of a metric space is closed.
+\end{theorem}
+
+\begin{proof}
+Let $K$ be compact and $p \notin K$. For $q \in K$ let $r_q = \tfrac12 d(p, q) > 0$. The balls
+$W_q = N_{r_q}(q)$ are open by \cref{thm:ball-open} and cover $K$, so by \cref{def:compact}
+there are $q_1, \dots, q_n$ with $K \subseteq W_{q_1} \cup \dots \cup W_{q_n}$. Let
+$r = \min_j r_{q_j}$ and $V = N_r(p)$. If $x \in V \cap W_{q_j}$, then by the triangle inequality
+$d(p, q_j) \le d(p, x) + d(x, q_j) < 2 r_{q_j} = d(p, q_j)$, which is impossible. So $V$ does not
+meet $K$, and $p$ is an interior point of $K^c$. Hence $K^c$ is open (\cref{def:open}) and $K$ is
+closed by \cref{thm:open-iff-complement-closed}.
+\end{proof}
+
+\begin{lemma}[Compact sets are bounded]\label{lem:topology-compact-bounded}
+A compact subset of a metric space is bounded.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be compact and nonempty (the empty set is trivially bounded), and fix $p \in X$. Each
+$x \in K$ satisfies $d(p, x) < n$ for some $n \in \N$, by \cref{thm:archimedean}, so the open balls
+$N_n(p)$, $n \in \N$, cover $K$ (they are open by \cref{thm:ball-open}). A finite subcover exists
+by \cref{def:compact}; since the balls increase with $n$, $K \subseteq N_m(p)$ for the largest
+index $m$ used. So $K$ is bounded by \cref{def:bounded-set}.
+\end{proof}
+
+\begin{theorem}[Closed subsets of compact sets]\label{thm:closed-subset-compact}
+A closed subset of a compact set is compact.
+\end{theorem}
+
+\begin{proof}
+Let $F \subseteq K$ with $F$ closed and $K$ compact, and let $\set{V_\alpha}$ be an open cover of
+$F$. The set $F^c$ is open by \cref{thm:open-iff-complement-closed}, so adding it to the family
+gives an open cover of $K$ (\cref{def:open-cover}). By \cref{def:compact}, finitely many of these
+sets cover $K$, and hence $F$. Removing $F^c$ from this finite collection, if it occurs, leaves
+finitely many $V_\alpha$ that still cover $F$, since $F^c$ contains no point of $F$.
+\end{proof}
+
+\begin{corollary}[Closed meets compact]\label{cor:topology-closed-cap-compact}
+If $F$ is closed and $K$ is compact, then $F \cap K$ is compact.
+\end{corollary}
+
+\begin{proof}
+$K$ is closed by \cref{thm:compact-closed}, so $F \cap K$ is closed by
+\cref{thm:union-intersection-open}. It is a subset of $K$, so it is compact by
+\cref{thm:closed-subset-compact}.
+\end{proof}
+
+A family of sets has the \emph{finite intersection property} if every finite subfamily has
+nonempty intersection. For compact sets this already forces the whole family to have a common
+point.
+
+\begin{theorem}[Finite intersection property]\label{thm:finite-intersection-compact}
+Let $\set{K_\alpha}$ be a family of compact subsets of $X$ such that every finite subfamily has
+nonempty intersection. Then $\bigcap_\alpha K_\alpha$ is nonempty.
+\end{theorem}
+
+\begin{proof}
+Fix a member $K_1$ of the family and suppose no point of $K_1$ lies in every $K_\alpha$. The sets
+$G_\alpha = K_\alpha^c$ are open, by \cref{thm:compact-closed,thm:open-iff-complement-closed}, and
+by assumption each point of $K_1$ lies in some $G_\alpha$. So $\set{G_\alpha}$ is an open cover of
+$K_1$ (\cref{def:open-cover}), and by \cref{def:compact} there are $\alpha_1, \dots, \alpha_n$
+with $K_1 \subseteq G_{\alpha_1} \cup \dots \cup G_{\alpha_n}$. Then
+$K_1 \cap K_{\alpha_1} \cap \dots \cap K_{\alpha_n} = \emptyset$, contrary to hypothesis.
+\end{proof}
+
+\begin{corollary}[Nested compact sets]\label{cor:topology-nested-compact}
+If $K_1 \supseteq K_2 \supseteq K_3 \supseteq \cdots$ are nonempty compact sets, then
+$\bigcap_{n=1}^\infty K_n$ is nonempty.
+\end{corollary}
+
+\begin{proof}
+The intersection of finitely many of the $K_n$ is the one with the largest index, which is
+nonempty. Apply \cref{thm:finite-intersection-compact}.
+\end{proof}
+
+The following property of compact sets is the one most often used with sequences: it is the seed
+of the subsequence theorems of \cref{ch:sequences}.
+
+\begin{theorem}[Infinite subsets of compact sets]\label{thm:infinite-subset-limit-point}
+If $E$ is an infinite subset of a compact set $K$, then $E$ has a limit point in $K$.
+\end{theorem}
+
+\begin{proof}
+Suppose no point of $K$ is a limit point of $E$. Then each $q \in K$ has a neighborhood $V_q$
+containing no point of $E$ other than possibly $q$ itself (\cref{def:limit-point}); in particular
+$V_q$ contains at most one point of $E$. The balls $V_q$ are open by \cref{thm:ball-open} and cover
+$K$, so finitely many of them, say $V_{q_1}, \dots, V_{q_n}$, cover $K$ by \cref{def:compact},
+and therefore cover $E$. Each contains at most one point of $E$, so $E$ is a subset of a set with
+at most $n$ elements and is finite by \cref{lem:topology-finite-subset}. This contradicts the
+hypothesis.
+\end{proof}
+
+\section{Compact subsets of Euclidean space}\label{sec:topology-heine-borel}
+
+In $\R^k$ compactness has a concrete description: compact means closed and bounded. The proof
+starts on the real line with the least-upper-bound property.
+
+\begin{theorem}[Nested intervals]\label{thm:nested-intervals}
+If $I_n = [a_n, b_n]$ are closed bounded intervals in $\R$ with $I_{n+1} \subseteq I_n$ for all
+$n$, then $\bigcap_{n=1}^\infty I_n$ is nonempty.
+\end{theorem}
+
+\begin{proof}
+Nesting gives $a_n \le a_{n+1}$ and $b_{n+1} \le b_n$. For any $m, n$, let $p = \max(m, n)$; then
+$a_n \le a_p \le b_p \le b_m$. So every $b_m$ is an upper bound of $A = \set{a_n : n \in \N}$, and
+$x = \sup A$ exists by \cref{def:lub-property}. By \cref{def:sup}, $a_m \le x$ for all $m$, and
+$x \le b_m$ because $b_m$ is an upper bound of $A$. Thus $x \in I_m$ for every $m$.
+\end{proof}
+
+\begin{lemma}[Nested cells]\label{lem:topology-nested-k-cells}
+If $I_1 \supseteq I_2 \supseteq \cdots$ are $k$-cells in $\R^k$, then $\bigcap_n I_n$ is nonempty.
+\end{lemma}
+
+\begin{proof}
+Write $I_n = \set{x : a_{n,j} \le x_j \le b_{n,j},\ 1 \le j \le k}$ as in
+\cref{def:topology-convex}. For each fixed $j$, the intervals $[a_{n,j}, b_{n,j}]$ are nested,
+since $I_{n+1} \subseteq I_n$ and the cells are nonempty. By \cref{thm:nested-intervals} there is
+$x_j^*$ in all of them. The point $x^* = (x_1^*, \dots, x_k^*)$ lies in every $I_n$.
+\end{proof}
+
+\begin{lemma}[Size of a cell]\label{lem:topology-k-cell-diameter}
+Let $I$ be the $k$-cell with $a_j \le x_j \le b_j$ and let
+$\delta = \bigl(\sum_{j=1}^k (b_j - a_j)^2\bigr)^{1/2}$. Then $\abs{x - y} \le \delta$ for all
+$x, y \in I$.
+\end{lemma}
+
+\begin{proof}
+The square root exists by \cref{thm:nth-root}. For $x, y \in I$ we have
+$\abs{x_j - y_j} \le b_j - a_j$ for each $j$, so by the definition of the Euclidean norm
+(\cref{def:euclidean-space}), $\abs{x - y}^2 = \sum_j (x_j - y_j)^2 \le \delta^2$.
+\end{proof}
+
+\begin{theorem}[Cells are compact]\label{thm:k-cell-compact}
+Every $k$-cell in $\R^k$ is compact.
+\end{theorem}
+
+\begin{proof}
+Let $I$ be a $k$-cell with edges $[a_j, b_j]$ and let $\delta$ be as in
+\cref{lem:topology-k-cell-diameter}. Suppose some open cover $\set{G_\alpha}$ of $I$ has no finite
+subcover. Halving each edge at $c_j = \tfrac12 (a_j + b_j)$ splits $I$ into $2^k$ cells whose
+union is $I$; if each of them were covered by finitely many $G_\alpha$, so would $I$ be. So at
+least one of them, call it $I_1$, has no finite subcover. Repeating the process yields $k$-cells
+$I \supseteq I_1 \supseteq I_2 \supseteq \cdots$ such that no $I_n$ is covered by finitely many
+$G_\alpha$, and the edges of $I_n$ have lengths $2^{-n}(b_j - a_j)$. By
+\cref{lem:topology-k-cell-diameter}, $\abs{x - y} \le 2^{-n} \delta$ for $x, y \in I_n$.
+
+By \cref{lem:topology-nested-k-cells} some $x^*$ lies in every $I_n$. It lies in some $G_\alpha$,
+which is open, so $N_r(x^*) \subseteq G_\alpha$ for some $r > 0$ (\cref{def:open}). By
+\cref{thm:archimedean} choose $n$ with $n r > \delta$; since $2^n \ge n$, we get
+$2^{-n} \delta < r$. Then every $y \in I_n$ satisfies $\abs{y - x^*} \le 2^{-n}\delta < r$, so
+$I_n \subseteq G_\alpha$, a cover by a single set. This contradicts the choice of $I_n$, so $I$ is
+compact by \cref{def:compact}.
+\end{proof}
+
+\begin{theorem}[Heine--Borel]\label{thm:heine-borel}
+For $E \subseteq \R^k$ the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:topology-hb-closed-bounded} $E$ is closed and bounded;
+  \item\label{item:topology-hb-compact} $E$ is compact;
+  \item\label{item:topology-hb-limit-point} every infinite subset of $E$ has a limit point in $E$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $\Rightarrow$ (b). By \cref{def:bounded-set} there are $q$ and $M$ with $\abs{x - q} \le M$
+for $x \in E$. Since $x_j^2 \le \sum_i x_i^2$, each coordinate satisfies
+$\abs{x_j - q_j} \le \abs{x - q} \le M$ (\cref{def:euclidean-space}), so $E$ lies in the $k$-cell
+with edges $[q_j - M, q_j + M]$. That cell is compact by \cref{thm:k-cell-compact}, and $E$ is a
+closed subset of it, so $E$ is compact by \cref{thm:closed-subset-compact}.
+
+(b) $\Rightarrow$ (c). This is \cref{thm:infinite-subset-limit-point}.
+
+(c) $\Rightarrow$ (a). Suppose first that $E$ is not bounded. Then no $M$ satisfies
+$\abs{x} \le M$ for all $x \in E$ (this is \cref{def:bounded-set} with $q = 0$), so we may choose
+inductively $x_n \in E$ with $\abs{x_1} > 1$ and $\abs{x_{n+1}} > \abs{x_n} + 1$. Then
+$\abs{x_n} > n$, the $x_n$ are distinct, and the set $S = \set{x_n}$ is infinite.
+It has no limit point in $\R^k$: given $y$, by \cref{lem:topology-reverse-triangle}
+$\abs{x_n - y} \ge \abs{x_n} - \abs{y} > n - \abs{y}$, so the ball $N_1(y)$ contains $x_n$ for at
+most finitely many $n$ (those with $n < \abs{y} + 1$), and $y$ is not a limit point of $S$ by
+\cref{thm:limit-point-infinite}. This contradicts (c).
+
+Suppose next that $E$ is not closed. By \cref{def:closed} there is a limit point $x_0$ of $E$ with
+$x_0 \notin E$. For each $n$ choose $x_n \in E$ with $\abs{x_n - x_0} < 1/n$; infinitely many of
+these points are distinct, since each $x_n \ne x_0$ is at positive distance from $x_0$ and
+$1/n$ becomes smaller than that distance by \cref{thm:archimedean}. Let $S$ be the set of the
+$x_n$; it is infinite. If $y \ne x_0$, then
+\[
+\abs{x_n - y} \ge \abs{x_0 - y} - \abs{x_n - x_0} > \abs{x_0 - y} - \tfrac1n \ge \tfrac12 \abs{x_0 - y}
+\]
+for all $n \ge 2/\abs{x_0 - y}$, so the ball of radius $\tfrac12\abs{x_0 - y}$ about $y$ contains
+only finitely many points of $S$. By \cref{thm:limit-point-infinite}, $y$ is not a limit point of
+$S$. Hence the only limit point of $S$ is $x_0 \notin E$, contradicting (c).
+\end{proof}
+
+\begin{theorem}[Limit points of bounded sets]\label{thm:weierstrass-limit-point}
+Every bounded infinite subset of $\R^k$ has a limit point in $\R^k$.
+\end{theorem}
+
+\begin{proof}
+As in the first step of the proof of \cref{thm:heine-borel}, a bounded set $E$ lies in some
+$k$-cell $I$, which is compact by \cref{thm:k-cell-compact}. By
+\cref{thm:infinite-subset-limit-point}, $E$ has a limit point in $I$.
+\end{proof}
+
+\begin{remark}
+In a general metric space, compact sets are closed and bounded
+(\cref{thm:compact-closed,lem:topology-compact-bounded}) but the converse fails. In an infinite set
+with the discrete metric, the whole space is closed and bounded, while the cover by the balls
+$N_1(p) = \{p\}$ has no finite subcover. The next example is subtler.
+\end{remark}
+
+\begin{example}[Closed and bounded but not compact]\label{ex:topology-closed-bounded-not-compact}
+Regard $\Q$ as a metric space with $d(p, q) = \abs{p - q}$, and let
+$E = \set{q \in \Q : 0 \le q \le 1}$. Then $E$ is bounded, and it is closed in $\Q$: a rational
+outside $[0, 1]$ has a neighborhood disjoint from $[0, 1]$. But $E$ is not compact. Indeed, if it
+were, it would be compact as a subset of $\R$ by \cref{thm:compact-relative}, hence closed in $\R$
+by \cref{thm:compact-closed}. However $s = \sqrt{2}/2$ is not rational (otherwise $2s = \sqrt{2}$
+would be, contrary to \cref{ex:sqrt2-irrational}), and it is a limit point of $E$ in $\R$ since
+by \cref{thm:q-dense} every interval $(s - h, s)$ with $0 < h < s$ contains a rational number. So
+$E$ is not closed in $\R$. The trouble is that $\Q$ has ``holes''.
+\end{example}
+
+\section{Perfect sets and the Cantor set}\label{sec:topology-perfect}
+
+A nonempty perfect set in $\R^k$ cannot be countable. The proof constructs a shrinking sequence of
+balls that avoids, one at a time, every point of a supposed enumeration.
+
+\begin{lemma}[Shrinking inside a perfect set]\label{lem:topology-perfect-split}
+Let $P \subseteq \R^k$ be perfect, let $V = N_r(a)$ be an open ball with $V \cap P \ne \emptyset$,
+and let $y \in \R^k$. Then there is an open ball $W$ with $W \cap P \ne \emptyset$,
+$\cl{W} \subseteq V$ and $y \notin \cl{W}$.
+\end{lemma}
+
+\begin{proof}
+Let $p \in V \cap P$. As $V$ is open (\cref{thm:ball-open}), some ball $N_s(p)$ lies in $V$. Since
+$P$ is perfect, $p$ is a limit point of $P$ (\cref{def:perfect}), so $N_s(p)$ contains infinitely
+many points of $P$ by \cref{thm:limit-point-infinite}. Pick one of them, $q$, with $q \ne y$. Put
+$\rho = r - \abs{q - a} > 0$ and $t = \tfrac12 \min(\rho, \abs{q - y}) > 0$, and let
+$W = N_t(q)$; then $q \in W \cap P$. By \cref{prop:topology-closed-ball-closed},
+$\cl{W} \subseteq B_t(q)$. If $\abs{z - q} \le t$ then $\abs{z - a} \le t + \abs{q - a} < r$, so
+$B_t(q) \subseteq V$; and $\abs{y - q} > t$, so $y \notin B_t(q)$.
+\end{proof}
+
+\begin{theorem}[Perfect sets are uncountable]\label{thm:perfect-uncountable}
+Every nonempty perfect subset of $\R^k$ is uncountable.
+\end{theorem}
+
+\begin{proof}
+Let $P$ be nonempty and perfect. A point of $P$ is a limit point of $P$, so $P$ is infinite by
+\cref{thm:limit-point-infinite}. Suppose $P$ were countable, listed as $x_1, x_2, \dots$
+(\cref{def:countable}). Let $V_1$ be any open ball about a point of $P$. Given an open ball $V_n$
+with $V_n \cap P \ne \emptyset$, \cref{lem:topology-perfect-split} gives an open ball $V_{n+1}$
+with $V_{n+1} \cap P \ne \emptyset$, $\cl{V_{n+1}} \subseteq V_n$ and $x_n \notin \cl{V_{n+1}}$.
+
+Let $K_n = \cl{V_n} \cap P$. Since $P$ is closed (\cref{def:perfect}) and $\cl{V_n}$ is closed
+(\cref{thm:closure-closed}), $K_n$ is closed by \cref{thm:union-intersection-open}; it is bounded,
+lying in a closed ball by \cref{prop:topology-closed-ball-closed}. Hence $K_n$ is compact by
+\cref{thm:heine-borel}. Each $K_n$ is nonempty, and
+$K_{n+1} \subseteq \cl{V_{n+1}} \cap P \subseteq V_n \cap P \subseteq K_n$. By
+\cref{cor:topology-nested-compact} some point $x$ lies in every $K_n$. Then $x \in P$, so
+$x = x_n$ for some $n$; but $x_n \notin \cl{V_{n+1}} \supseteq K_{n+1}$, a contradiction.
+\end{proof}
+
+\begin{corollary}[The real numbers are uncountable]\label{cor:topology-reals-uncountable}
+Every interval $[a, b]$ with $a < b$ is uncountable, and so is $\R$.
+\end{corollary}
+
+\begin{proof}
+The set $[a, b]$ is the closed ball $B_r(c)$ with $c = \tfrac12(a + b)$, $r = \tfrac12(b - a)$, so
+it is closed by \cref{prop:topology-closed-ball-closed}. Every $x \in [a, b]$ is a limit point of
+$[a, b]$: given $0 < h < b - a$, one of $x + h/2$, $x - h/2$ lies in $[a, b]$. So $[a, b]$ is
+perfect (\cref{def:perfect}) and uncountable by \cref{thm:perfect-uncountable}. If $\R$ were at
+most countable, so would be its subset $[0, 1]$, by \cref{thm:subset-countable}.
+\end{proof}
+
+\begin{remark}
+Combined with \cref{cor:q-countable,thm:countable-union}, this shows the irrational numbers form an
+uncountable set: otherwise $\R$ would be the union of two at most countable sets.
+\end{remark}
+
+Perfect sets can be very thin. The classical example is obtained by repeatedly deleting open
+middle thirds.
+
+\begin{example}[The Cantor set]\label{ex:cantor-set}
+Let $E_0 = [0, 1]$. Suppose $E_n$ has been defined as a union of finitely many disjoint closed
+intervals, the \emph{intervals of stage $n$}. Obtain $E_{n+1}$ by replacing each interval
+$[c, d]$ of stage $n$ by the two intervals $[c, c + \ell/3]$ and $[d - \ell/3, d]$, where
+$\ell = d - c$; that is, delete the open middle third $(c + \ell/3, d - \ell/3)$. Thus
+\[
+E_1 = [0, \tfrac13] \cup [\tfrac23, 1], \qquad
+E_2 = [0, \tfrac19] \cup [\tfrac29, \tfrac13] \cup [\tfrac23, \tfrac79] \cup [\tfrac89, 1],
+\]
+and so on. The \emph{Cantor set} is
+\[
+C = \bigcap_{n=0}^\infty E_n .
+\]
+We shall show that $C$ is compact, nonempty, contains no interval of positive length, and yet is
+perfect, hence uncountable. The total length of $E_n$ is $(2/3)^n$, so in the sense of length $C$
+is negligible; in the sense of cardinality it is as large as $\R$.
+\end{example}
+
+\begin{lemma}[Structure of the stages]\label{lem:topology-cantor-structure}
+For each $n \ge 0$, in the construction of \cref{ex:cantor-set}:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:topology-cantor-count} $E_n$ is the union of $2^n$ disjoint closed intervals,
+  each of length $3^{-n}$;
+  \item\label{item:topology-cantor-gap} if $[c, d]$ and $[c', d']$ are distinct intervals of
+  stage $n$ with $d < c'$, then $c' - d \ge 3^{-n}$;
+  \item\label{item:topology-cantor-endpoints} $E_{n+1} \subseteq E_n$, and every endpoint of an
+  interval of stage $n$ is an endpoint of an interval of stage $n + 1$. Consequently every
+  endpoint of an interval of any stage lies in $C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All three claims hold for $n = 0$ (part (b) vacuously). Assume (a) and (b) for $n$. Each interval
+$[c, d]$ of stage $n$ has $\ell = 3^{-n}$ and is replaced by two intervals of length
+$3^{-(n+1)}$, separated by a gap of length $\ell/3 = 3^{-(n+1)}$, both inside $[c, d]$; so there
+are $2^{n+1}$ intervals of stage $n+1$, each of length $3^{-(n+1)}$. Two intervals of stage
+$n + 1$ coming from different intervals of stage $n$ are separated by a gap of length at least
+$3^{-n} > 3^{-(n+1)}$, by (b) for $n$. This proves (a) and (b) for $n + 1$. The construction keeps
+$c$ and $d$ as endpoints of the new intervals and keeps every new interval inside an old one,
+which gives the first two assertions of (c). If $e$ is an endpoint of a stage-$n$ interval, it is
+then an endpoint of a stage-$m$ interval for all $m \ge n$, so $e \in E_m$ for $m \ge n$, and
+$e \in E_n \subseteq E_m$ for $m < n$ by the nesting; hence $e \in C$.
+\end{proof}
+
+\begin{proposition}[The Cantor set is compact and thin]\label{prop:topology-cantor-compact}
+The Cantor set $C$ of \cref{ex:cantor-set} is a nonempty compact subset of $\R$ that contains no
+open interval $(\alpha, \beta)$ with $\alpha < \beta$.
+\end{proposition}
+
+\begin{proof}
+Each interval $[c, d]$ is closed by \cref{prop:topology-closed-ball-closed}, so each $E_n$ is closed
+by part (d) of \cref{thm:union-intersection-open}, and $C$ is closed by part (b) of the same
+theorem. As $C \subseteq [0, 1]$, it is bounded, hence compact by \cref{thm:heine-borel}. It
+contains $0$ by \cref{lem:topology-cantor-structure}.
+
+Suppose $(\alpha, \beta) \subseteq C$ with $\alpha < \beta$. By \cref{thm:archimedean} choose $n$
+with $n(\beta - \alpha) > 2$; as $3^n \ge n$, we get $3^{-n} < \tfrac12 (\beta - \alpha)$. The
+midpoint $x = \tfrac12(\alpha + \beta)$ lies in $C \subseteq E_n$, hence in some interval
+$[c, d]$ of stage $n$, which has length $3^{-n}$ by \cref{lem:topology-cantor-structure}. Then
+$d \le x + 3^{-n} < \beta$. Let $y = d + \tfrac12 \min(3^{-n}, \beta - d)$, so that
+$y \in (\alpha, \beta)$ and $d < y < d + 3^{-n}$. The point $y$ is not in $[c, d]$; an interval of
+stage $n$ to the right of $[c, d]$ starts at or beyond $d + 3^{-n} > y$, and one to the left ends
+before $c$, by part (b) of \cref{lem:topology-cantor-structure}. So $y \notin E_n \supseteq C$, a
+contradiction.
+\end{proof}
+
+\begin{proposition}[The Cantor set is perfect]\label{prop:topology-cantor-perfect}
+The Cantor set is perfect, and therefore uncountable.
+\end{proposition}
+
+\begin{proof}
+$C$ is closed by \cref{prop:topology-cantor-compact}. Let $x \in C$ and $r > 0$. By
+\cref{thm:archimedean} choose $n$ with $nr > 1$; since $3^n \ge n$, we have $3^{-n} < r$. Then $x \in E_n$ lies in an interval $[c, d]$ of
+stage $n$ of length $3^{-n}$. Both endpoints belong to $C$ by
+\cref{lem:topology-cantor-structure}, they are distinct, so at least one of them differs from $x$,
+and it lies within distance $3^{-n} < r$ of $x$. Hence $x$ is a limit point of $C$
+(\cref{def:limit-point}), and $C$ is perfect by \cref{def:perfect}. Since $C$ is nonempty, it is
+uncountable by \cref{thm:perfect-uncountable}.
+\end{proof}
+
+\section{Connected sets}\label{sec:topology-connected}
+
+A set is connected if it cannot be split into two pieces that stay apart from each other. Making
+``stay apart'' precise requires more than disjointness: $[0, 1)$ and $[1, 2]$ are disjoint, but
+the first set crowds up against the second.
+
+\begin{definition}[Separated and connected sets]\label{def:separated-connected}
+Two subsets $A$ and $B$ of $X$ are \emph{separated} if $A \cap \cl{B}$ and $\cl{A} \cap B$ are both
+empty, with closures as in \cref{def:closure}. A set $E \subseteq X$ is \emph{connected} if it is
+not the union of two nonempty separated sets.
+\end{definition}
+
+Separated sets are disjoint, since $A \cap B \subseteq A \cap \cl{B}$. The converse fails, as the
+example above shows.
+
+\begin{example}[Separated and non-separated pairs]\label{ex:topology-separated-examples}
+In $\R$, the intervals $(0, 1)$ and $(1, 2)$ are separated: the closure of $(0, 1)$ is
+$[0, 1]$, which misses $(1, 2)$, and symmetrically. The intervals $[0, 1)$ and $[1, 2]$ are not
+separated, since $1$ is a limit point of the first and belongs to the second. Consequently
+$(0, 1) \cup (1, 2)$ is not connected (\cref{def:separated-connected}), while we shall see that
+$[0, 2]$ is.
+\end{example}
+
+\begin{lemma}[Working with separated sets]\label{lem:topology-separated-subsets}
+Let $A$ and $B$ be separated.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:topology-sep-sub} If $A_0 \subseteq A$ and $B_0 \subseteq B$, then $A_0$ and
+  $B_0$ are separated.
+  \item\label{item:topology-sep-connected} If $E$ is connected and $E \subseteq A \cup B$, then
+  $E \subseteq A$ or $E \subseteq B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\cl{B_0} \subseteq \cl{B}$ by part (c) of \cref{thm:closure-closed}, applied with the closed
+set $\cl{B}$; so $A_0 \cap \cl{B_0} \subseteq A \cap \cl{B} = \emptyset$, and symmetrically.
+
+(b) $E = (E \cap A) \cup (E \cap B)$, and by (a) these two sets are separated. Since $E$ is
+connected, one of them is empty by \cref{def:separated-connected}.
+\end{proof}
+
+\begin{theorem}[Connected subsets of the line]\label{thm:connected-interval}
+A set $E \subseteq \R$ is connected if and only if it has the following property: whenever
+$x, y \in E$ and $x < z < y$, also $z \in E$. In other words, the connected subsets of $\R$ are
+exactly the intervals (including rays, $\R$ itself, single points and $\emptyset$).
+\end{theorem}
+
+\begin{proof}
+Suppose $x, y \in E$, $x < z < y$ and $z \notin E$. Let $A = E \cap (-\infty, z)$ and
+$B = E \cap (z, \infty)$. Then $E = A \cup B$, with $x \in A$ and $y \in B$. Every point of
+$\cl{A}$ is $\le z$, since a point $w > z$ has the neighborhood $(z, 2w - z)$ disjoint from $A$;
+as $z \notin B$, we get $\cl{A} \cap B = \emptyset$. Symmetrically $A \cap \cl{B} = \emptyset$. So
+$E$ is not connected (\cref{def:separated-connected}).
+
+Conversely, suppose $E$ has the stated property but $E = A \cup B$ with $A$, $B$ nonempty and
+separated. Pick $x \in A$ and $y \in B$; we may assume $x < y$ (otherwise exchange the roles of $A$
+and $B$; note $x \ne y$ since separated sets are disjoint). Let $z = \sup\bigl(A \cap [x, y]\bigr)$,
+which exists by \cref{def:lub-property} and satisfies $x \le z \le y$. By \cref{thm:sup-in-closure},
+$z \in \cl{A \cap [x, y]} \subseteq \cl{A}$, so $z \notin B$ by \cref{def:separated-connected}; in
+particular $z < y$.
+
+If $z \notin A$, then $x < z < y$ (as $x \in A$) and $z \notin A \cup B = E$, contradicting the
+property. If $z \in A$, then $z \notin \cl{B}$, so by \cref{def:closure,def:limit-point} there is
+$h > 0$ with $(z - h, z + h) \cap B = \emptyset$. Choose $z_1$ with $z < z_1 < \min(y, z + h)$.
+Then $z_1 \notin B$, and $z_1 \notin A$ because $z_1 \in [x, y]$ exceeds $z = \sup(A \cap [x, y])$.
+So $x < z_1 < y$ and $z_1 \notin E$, again a contradiction.
+\end{proof}
+
+\begin{example}[Disconnected subsets of the line]\label{ex:topology-q-disconnected}
+The set $\Q$ is not connected: $0$ and $2$ are rational while $\sqrt{2}$ lies between them and is
+not rational by \cref{ex:sqrt2-irrational}, so \cref{thm:connected-interval} applies. The
+irrationals are not connected either ($\sqrt2 < \tfrac32 < 2\sqrt2$), nor is the Cantor set, which
+by \cref{prop:topology-cantor-compact} contains no interval of positive length although it has
+more than one point.
+\end{example}
+
+There is also an intrinsic description of connectedness that does not refer to closures.
+
+\begin{proposition}[Clopen sets]\label{prop:topology-clopen}
+A metric space $X$ is connected if and only if the only subsets of $X$ that are both open and
+closed are $\emptyset$ and $X$.
+\end{proposition}
+
+\begin{proof}
+If $E \ne \emptyset, X$ is both open and closed, then $E^c$ is closed as well
+(\cref{thm:open-iff-complement-closed}), so $\cl{E} = E$ and $\cl{E^c} = E^c$ by
+\cref{thm:closure-closed}. Hence $E \cap \cl{E^c} = \emptyset = \cl{E} \cap E^c$, and
+$X = E \cup E^c$ is a union of two nonempty separated sets; $X$ is not connected.
+
+Conversely, if $X = A \cup B$ with $A$, $B$ nonempty and separated, then $B = A^c$ because
+separated sets are disjoint. From $\cl{A} \cap B = \emptyset$ we get $\cl{A} \subseteq A$, so $A$
+is closed by \cref{thm:closure-closed}; similarly $B$ is closed, so $A = B^c$ is open by
+\cref{thm:open-iff-complement-closed}. Thus $A$ is a nonempty proper subset that is open and
+closed.
+\end{proof}
+
+\begin{proposition}[Unions of connected sets]\label{prop:topology-connected-union}
+If $\set{E_\alpha}$ is a family of connected sets and some point $p$ lies in every $E_\alpha$,
+then $\bigcup_\alpha E_\alpha$ is connected.
+\end{proposition}
+
+\begin{proof}
+Let $S = \bigcup_\alpha E_\alpha = A \cup B$ with $A$, $B$ separated; we show one of them is
+empty. Say $p \in A$ (the case $p \in B$ is symmetric). By part (b) of
+\cref{lem:topology-separated-subsets}, each $E_\alpha$ lies in $A$ or in $B$; since
+$p \in E_\alpha$ and $p \notin B$ (separated sets are disjoint), $E_\alpha \subseteq A$. So
+$S \subseteq A$ and $B = \emptyset$. Hence $S$ is connected by \cref{def:separated-connected}.
+\end{proof}
+
+In higher dimensions, convexity is a convenient sufficient condition: the segment between two
+points reduces the problem to the line.
+
+\begin{proposition}[Convex sets are connected]\label{prop:topology-convex-connected}
+Every convex subset of $\R^k$ is connected. In particular $\R^k$ itself, every open or closed
+ball and every $k$-cell in $\R^k$ are connected.
+\end{proposition}
+
+\begin{proof}
+Let $E$ be convex and suppose $E = A \cup B$ with $A$, $B$ nonempty and separated. Choose
+$a \in A$, $b \in B$ (so $a \ne b$) and let $\gamma(t) = a + t(b - a)$ for $t \in [0, 1]$. By
+\cref{def:topology-convex}, $\gamma(t) \in E$ for all such $t$. Let
+\[
+T = \set{t \in [0, 1] : \gamma(t) \in A}, \qquad U = \set{t \in [0, 1] : \gamma(t) \in B},
+\]
+so $[0, 1] = T \cup U$, $0 \in T$ and $1 \in U$. We claim $T$ and $U$ are separated. Suppose
+$t \in U \cap \cl{T}$. Since $T$ and $U$ are disjoint, $t$ is a limit point of $T$. Given $r > 0$,
+choose $s \in T$ with $s \ne t$ and $\abs{s - t} < r/\abs{b - a}$; then $\gamma(s) \in A$,
+$\gamma(s) \ne \gamma(t)$, and $\abs{\gamma(s) - \gamma(t)} = \abs{s - t}\,\abs{b - a} < r$ by
+\cref{thm:euclidean-norm}. So $\gamma(t)$ is a limit point of $A$ lying in $B$, contradicting
+\cref{def:separated-connected}. The case $t \in T \cap \cl{U}$ is symmetric. Thus $[0, 1]$ is a
+union of two nonempty separated sets, which contradicts \cref{thm:connected-interval}.
+
+The particular cases follow from \cref{prop:topology-balls-convex}, and $\R^k$ is obviously
+convex.
+\end{proof}
+
+\begin{corollary}[Clopen subsets of Euclidean space]\label{cor:topology-rk-clopen}
+The only subsets of $\R^k$ that are both open and closed are $\emptyset$ and $\R^k$.
+\end{corollary}
+
+\begin{proof}
+$\R^k$ is connected by \cref{prop:topology-convex-connected}; apply \cref{prop:topology-clopen}.
+\end{proof}
+
+\begin{remark}
+Connectedness and compactness are both preserved by continuous maps, as \cref{ch:continuity}
+shows; together with \cref{thm:connected-interval} this yields the intermediate value theorem.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Show that the set of all finite subsets of $\N$ is countable, while the set of all subsets
+  of $\N$ is uncountable. (For the second part, relate subsets to the sequences of
+  \cref{thm:binary-uncountable}.)
+  \item A real number is \emph{algebraic} if it is a root of a nonzero polynomial with integer
+  coefficients. Show that the set of algebraic numbers is countable, and conclude that there are
+  real numbers which are not algebraic.
+  \item Let $\mathcal{F}$ be a family of pairwise disjoint open intervals of positive length in
+  $\R$. Show that $\mathcal{F}$ is at most countable. (Each interval contains a rational number.)
+  \item Show that $\rho(x, y) = \abs{x - y}/(1 + \abs{x - y})$ is a metric on $\R$, that every
+  set is bounded for $\rho$, and that a set is open for $\rho$ if and only if it is open for the
+  usual metric.
+  \item The \emph{interior} $E^\circ$ of $E$ is the set of interior points of $E$. Prove that
+  $E^\circ$ is open, that it is the largest open subset of $E$, and that
+  $(E^\circ)^c = \cl{E^c}$.
+  \item Prove that $\cl{A \cup B} = \cl{A} \cup \cl{B}$ and $\cl{A \cap B} \subseteq \cl{A} \cap
+  \cl{B}$. Find subsets of $\R$ for which the inclusion is strict.
+  \item Determine the set of limit points of $\set{1/m + 1/n : m, n \in \N}$ in $\R$, and decide
+  whether this set is closed, compact or perfect.
+  \item Show that in $\R^k$ the closure of $N_r(p)$ equals the closed ball $B_r(p)$, and the
+  interior of $B_r(p)$ equals $N_r(p)$. Contrast with the remark following
+  \cref{prop:topology-closed-ball-closed}.
+  \item Prove that the union of finitely many compact sets is compact, and give an example of a
+  countable union of compact subsets of $\R$ that is not compact.
+  \item Let $K$ be compact and $F$ closed in a metric space $X$, with $K \cap F = \emptyset$. Show
+  that there is $r > 0$ such that $N_r(x) \cap F = \emptyset$ for every $x \in K$. Show by
+  example in $\R^2$ that compactness of $K$ cannot be replaced by closedness.
+  \item Give an example of closed sets $F_1 \supseteq F_2 \supseteq \cdots$ in $\R$, all nonempty,
+  with empty intersection. Show that this cannot happen if $F_1$ is bounded.
+  \item On $X = \N$ let $d(m, n) = \abs{1/m - 1/n}$. Show that $d$ is a metric, that $X$ is
+  bounded, that every subset of $X$ is closed, and that $X$ is not compact. Which subsets of $X$
+  are compact?
+  \item Modify the construction of \cref{ex:cantor-set} by removing from each interval the open
+  middle interval of half its length (so the two remaining pieces each have a quarter of its
+  length). Show that the resulting set is nonempty, compact, perfect and contains no interval of
+  positive length.
+  \item Show that the sum set $C + C = \set{x + y : x, y \in C}$ of the Cantor set contains
+  every point of $[0, 2]$. (Begin by showing $E_n + E_n = [0, 2]$ for each $n$.)
+  \item Let $E \subseteq \R^k$ be connected and let $a, b \in E$. Show that for every $\rho$ with
+  $0 < \rho < \abs{b - a}$, the set $E$ contains a point $x$ with $\abs{x - a} = \rho$. (Consider
+  the parts of $E$ inside and outside the sphere.) Deduce that a connected subset of $\R^k$ with
+  more than one point is uncountable.
+  \item Prove that if $E$ is connected and $E \subseteq F \subseteq \cl{E}$, then $F$ is
+  connected. Is the interior of a connected subset of $\R^2$ always connected?
+  \item Show that $\R^2 \setminus \Q^2$ is connected. (Join two of its points by a path made of
+  two segments.)
+\end{enumerate}
