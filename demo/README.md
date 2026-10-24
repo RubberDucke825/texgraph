@@ -1,7 +1,7 @@
 # Demo site
 
-The [live demo](https://rubberducke825.github.io/texgraph/) is a static export of three books:
-the bundled sample book and Jiří Lebl's *Basic Analysis: Introduction to Real Analysis*, Volumes I and II
+The [live demo](https://rubberducke825.github.io/texgraph/) is a static export of two books:
+Jiří Lebl's *Basic Analysis: Introduction to Real Analysis*, Volumes I and II
 ([jirka.org/ra](https://www.jirka.org/ra/), CC BY-SA 4.0 / CC BY-NC-SA 4.0).
 
 `.github/workflows/pages.yml` builds it on every push to `main`:

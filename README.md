@@ -10,7 +10,7 @@ depends on, all the way back to definitions, with statements on hover. Dependenc
 the explicit `\ref`/`\cref`/`\eqref`/… commands in a result's statement or proof; nothing is inferred.
 
 **Live demo:** https://rubberducke825.github.io/texgraph/ is a library with Jiří Lebl's
-*Basic Analysis: Introduction to Real Analysis*, Volumes I and II, plus the bundled sample book.
+*Basic Analysis: Introduction to Real Analysis*, Volumes I and II.
 Lebl's book ([jirka.org/ra](https://www.jirka.org/ra/)) is rendered from
 [github.com/jirilebl/ra](https://github.com/jirilebl/ra) at commit `e21ec52` under its CC BY-SA 4.0 license
 (it is dual-licensed CC BY-SA 4.0 / CC BY-NC-SA 4.0). How the site is built: [demo/README.md](demo/README.md).
