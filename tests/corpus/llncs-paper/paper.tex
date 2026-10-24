@@ -1,0 +1,82 @@
+% Corpus case: a conference paper whose theorem environments come from the class (llncs,
+% envcountsame), not from the source; xparse / mathtools macros; citations from a .bib;
+% figures, tables and conditionals.
+\documentclass[envcountsame]{llncs}
+\usepackage{amsmath,amssymb}
+\usepackage{mathtools,xparse,xspace,comment,natbib}
+\usepackage[capitalise,noabbrev]{cleveref}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\NewDocumentCommand{\norm}{O{2} m}{\lVert #2\rVert_{#1}}
+\newcommand{\R}{\ensuremath{\mathbb{R}}\xspace}
+\newcommand{\cO}{\mathcal{O}}
+\newif\ifjournal
+\journalfalse
+
+\title{Class-Provided Theorems}
+\author{Ann Alpha \and Bob Beta}
+\institute{Some University}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We prove things about \R.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Classical results \cite{knuth84} and \citet{ab}.
+
+\begin{definition}\label{def:norm}
+For $x \in \R^n$ let $\norm{x} = \abs*{x}$ and $\norm[p]{x}$ as usual; write $\widehat\cO$.
+\end{definition}
+
+\begin{lemma}\label{lem:tri}
+By \cref{def:norm}, $\abs{x+y} \le \abs{x} + \abs{y}$.
+\end{lemma}
+\begin{proof}
+Square both sides.
+\end{proof}
+
+\begin{remark}
+A remark-like class environment consumes a number but is not a result.
+\end{remark}
+
+\ifjournal
+\begin{theorem}\label{thm:journal} Only in the journal version. \end{theorem}
+\else
+\begin{theorem}\label{thm:main}
+Using \cref{lem:tri} and \cref{fig:plot}, every norm is continuous.
+\end{theorem}
+\fi
+\begin{proof}
+See \cref{tab:data} and \cref{lem:tri}.
+\end{proof}
+
+\begin{comment}
+\begin{lemma}\label{lem:hidden} Never rendered. \end{lemma}
+\end{comment}
+
+\begin{figure}
+\centering
+\caption{A plot.}\label{fig:plot}
+\end{figure}
+
+\begin{table}
+\caption{Some data.}\label{tab:data}
+\begin{tabular}{|l|c|r|}
+\hline
+a & b & c \\ \hline
+\multicolumn{2}{|c|}{wide} & z \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{claim}
+Claims are unnumbered in llncs.
+\end{claim}
+
+\begin{corollary}\label{cor:last}
+From \cref{thm:main}.
+\end{corollary}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

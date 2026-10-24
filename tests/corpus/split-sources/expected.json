@@ -1,0 +1,26 @@
+{
+  "nodes": 4,
+  "node_ids": ["bt:fund", "lem:inner", "bt:second", "lem:three"],
+  "numbers": {"bt:fund": "1.1", "lem:inner": "1.1", "bt:second": "1.2", "lem:three": "1.2"},
+  "types": {
+    "bigthm": {"display": "Big Theorem", "counter": "bigthm", "numbered": true},
+    "lemma": {"display": "Lemma", "counter": "lemma", "numbered": true}
+  },
+  "absent_types": ["bigthm*"],
+  "edges": [
+    ["bt:fund", "lem:inner", "statement"],
+    ["lem:inner", "bt:second", "statement"],
+    ["bt:second", "lem:three", "statement"]
+  ],
+  "edges_exact": true,
+  "name_tex": {"bt:fund": "Fundamental", "bt:second": ""},
+  "locations": {"bt:fund": "parts/one.tex", "lem:inner": "parts/deeper/inner.tex",
+                "bt:second": "sub/two.tex", "lem:three": "inc/three.tex"},
+  "source_files": ["main.tex", "parts/one.tex", "parts/deeper/inner.tex", "sub/two.tex", "inc/three.tex"],
+  "must_render": ["Unnumbered aside", "Not a node"],
+  "must_not_render": ["subfiles"],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "warnings_not_mention": ["not found", "unknown"],
+  "notes": "\\import{parts/}{one} then \\subimport{deeper/}{inner} relative to parts/; \\subfile strips the sub-document's preamble; \\input{three} is found via \\input@path. \\newtcbtheorem usage \\begin{bigthm}{title}{label} gives label bt:<label>; bigthm* is unnumbered."
+}

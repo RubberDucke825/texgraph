@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>a { color: var(--link); } a:hover { color: var(--link-hover); }</style>
+</helmet>
+<div class="app">
+  <header class="app-header">
+    <h1 class="app-title">texgraph</h1>
+    <div class="app-actions">
+      <button data-testid="theme-toggle" onClick="{{ toggleTheme }}">{{ themeLabel }}</button>
+    </div>
+  </header>
+  <main class="library">
+    <sc-if value="{{ hasBooks }}" hint-placeholder-val="{{ true }}">
+      <div class="library-inner">
+        <div class="library-head">
+          <h2>Library</h2>
+          <span class="library-count">4 cached books</span>
+        </div>
+        <ul class="book-list">
+          <li class="book-row">
+            <div class="book-main">
+              <h3 class="book-title">Stochastic Calculus for Quants</h3>
+              <span class="book-path">~/books/stoch-quant/main.tex</span>
+            </div>
+            <div class="book-meta">
+              <span class="book-stats">107 results · 210 edges</span>
+              <span>Parsed today, 14:02</span>
+            </div>
+            <a class="book-open" href="Reader.dc.html">Open</a>
+          </li>
+          <li class="book-row">
+            <div class="book-main">
+              <h3 class="book-title">Measure and Integration</h3>
+              <span class="book-path">~/books/mtp/book.tex</span>
+            </div>
+            <div class="book-meta">
+              <span class="book-stats">342 results · 811 edges</span>
+              <span>Parsed 21 Oct 2026, 09:47</span>
+            </div>
+            <a class="book-open" href="Reader.dc.html">Open</a>
+          </li>
+          <li class="book-row">
+            <div class="book-main">
+              <h3 class="book-title">Lineare Algebra II — Skript</h3>
+              <span class="book-path">~/uni/la2/skript/skript.tex</span>
+            </div>
+            <div class="book-meta">
+              <span class="book-stats">188 results · 402 edges</span>
+              <span>Parsed 2 Oct 2026, 18:15</span>
+            </div>
+            <a class="book-open" href="Reader.dc.html">Open</a>
+          </li>
+          <li class="book-row">
+            <div class="book-main">
+              <h3 class="book-title">Notes on Optimal Transport</h3>
+              <span class="book-path">~/notes/optimal-transport/ot.tex</span>
+            </div>
+            <div class="book-meta">
+              <span class="book-stats">64 results · 97 edges · <span class="bad">3 unresolved</span></span>
+              <span>Parsed 12 Sep 2026, 11:30</span>
+            </div>
+            <a class="book-open" href="Reader.dc.html">Open</a>
+          </li>
+        </ul>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div class="library-inner">
+        <div class="library-empty">
+          <h2>No books yet</h2>
+          <p>texgraph reads a LaTeX book, records every numbered result and the references between them, and caches the result here. Start the server with the book's main file:</p>
+          <pre><span class="prompt">$ </span>texgraph serve &lt;book&gt;</pre>
+          <p class="hint">For example <code>texgraph serve ~/books/stoch-quant/main.tex</code>. The book opens in the reader and appears in this list next time.</p>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;list&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;list&quot;,&quot;tsType&quot;:&quot;'list' | 'empty'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;system&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;system&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { theme: null };
+  param(k) { try { return new URLSearchParams(location.hash.slice(1)).get(k) ?? new URLSearchParams(location.search).get(k); } catch (e) { return null; } }
+  themeVal() { return this.state.theme ?? this.param('theme') ?? this.props.theme ?? 'system'; }
+  isDark() { const t = this.themeVal(); return t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); }
+  applyTheme() {
+    const t = this.themeVal(), r = document.documentElement;
+    if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+  }
+  componentDidMount() { this.applyTheme(); }
+  componentDidUpdate() { this.applyTheme(); }
+  renderVals() {
+    const empty = (this.param('state') ?? this.props.state ?? 'list') === 'empty';
+    return {
+      hasBooks: !empty,
+      isEmpty: empty,
+      themeLabel: this.isDark() ? 'Light' : 'Dark',
+      toggleTheme: () => this.setState({ theme: this.isDark() ? 'light' : 'dark' })
+    };
+  }
+}
+</script>
+</body>
+</html>

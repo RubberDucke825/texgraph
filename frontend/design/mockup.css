@@ -1,0 +1,28 @@
+/* Mockup-only: forced states, simulated injection and React Flow stand-ins. NOT for transplant. */
+.app { height: 100vh !important; }
+
+/* simulated per-book injection (custom types) */
+.book-root .result[data-type="claim"] { --result-color: oklch(var(--dyn-l) var(--dyn-c) 352); }
+
+/* forced hover on one header (?demo=1) */
+.book-root .result-header.demo-hover { background: var(--kind-tint); }
+.book-root .result-header.demo-hover::before { opacity: 1; }
+.book-root .demo-flash { background-color: var(--flash); box-shadow: 0 0 0 6px var(--flash); }
+
+/* React Flow stand-ins */
+.react-flow { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.react-flow__background { position: absolute; inset: 0; background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1.3px); background-size: 18px 18px; pointer-events: none; }
+.react-flow__viewport { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.react-flow__edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.react-flow__node { position: absolute; left: 0; top: 0; }
+.react-flow__panel { position: absolute; z-index: 5; }
+.react-flow__panel.top.right { top: 10px; right: 10px; }
+.react-flow__panel.bottom.right { bottom: 20px; right: 10px; }
+.react-flow__attribution { position: absolute; right: 4px; bottom: 2px; z-index: 5; }
+.is-dim { display: none; }
+.react-flow__node .dag-node { height: 70px; }
+.react-flow__minimap { position: relative; overflow: hidden; }
+.react-flow__minimap .dag-mm { position: absolute; background: var(--c); opacity: 0.75; border-radius: 1px; }
+.react-flow__minimap .dag-mm-root { background: var(--fg); opacity: 1; }
+.react-flow__minimap .dag-mm-view { position: absolute; border: 1px solid var(--fg-muted); border-radius: 2px; background: var(--minimap-mask); }
+.hue-95 { --dag-hue: 95; } .hue-352 { --dag-hue: 352; }

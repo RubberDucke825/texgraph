@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "texgraph/graph.schema.json",
+  "title": "texgraph graph.json",
+  "type": "object",
+  "required": ["schema_version", "book", "nodes", "edges"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "book": {
+      "type": "object",
+      "required": ["name", "path", "main_file", "title", "parsed_at", "source_files", "types"],
+      "properties": {
+        "name": {"type": "string"},
+        "path": {"type": "string"},
+        "main_file": {"type": "string"},
+        "title": {"type": "string"},
+        "parsed_at": {"type": "string"},
+        "source_files": {"type": "array", "items": {"type": "object", "required": ["path", "mtime"],
+          "properties": {"path": {"type": "string"}, "mtime": {"type": "number"}}}},
+        "macros": {"type": "object", "additionalProperties": {"type": "array", "prefixItems": [{"type": "string"}, {"type": "integer"}], "minItems": 2, "maxItems": 2}},
+        "math_output": {"type": "string"},
+        "types": {"type": "object", "additionalProperties": {"type": "object",
+          "required": ["display", "abbrev", "counter", "numbered"],
+          "properties": {"display": {"type": "string"}, "abbrev": {"type": "string"},
+            "counter": {"type": "string"}, "numbered": {"type": "boolean"}}}}
+      }
+    },
+    "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}}
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "number", "name_tex", "name_html", "name_text", "statement_tex",
+        "statement_html", "proof_tex", "proof_html", "labels", "unlabeled", "location"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "type": {"type": "string"},
+        "number": {"type": "string"},
+        "name_tex": {"type": "string"},
+        "name_html": {"type": "string"},
+        "name_text": {"type": "string"},
+        "statement_tex": {"type": "string"},
+        "statement_html": {"type": "string"},
+        "proof_tex": {"type": ["string", "null"]},
+        "proof_html": {"type": ["string", "null"]},
+        "labels": {"type": "array", "items": {"type": "string"}},
+        "unlabeled": {"type": "boolean"},
+        "location": {"type": "object", "required": ["file", "line", "chapter", "section", "section_title", "anchor"],
+          "properties": {"file": {"type": "string"}, "line": {"type": "integer"}, "chapter": {"type": "string"},
+            "section": {"type": "string"}, "section_title": {"type": "string"}, "anchor": {"type": "string"}}}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "source", "count"],
+      "properties": {
+        "from": {"type": "string"}, "to": {"type": "string"},
+        "source": {"enum": ["statement", "proof"]},
+        "count": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

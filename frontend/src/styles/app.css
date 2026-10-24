@@ -1,0 +1,24 @@
+/* texgraph — app.css (Agent B): app-side hooks the design stylesheets (reader.css, library.css) do not cover.
+   Load after reader.css. Keep this file small; visual decisions belong in the design files. */
+
+/* Header: "Library" link right after the title (single-book mode only). */
+.app-library-link {
+  flex: none; font: 500 var(--text-ui-sm)/1 var(--font-sans);
+  color: var(--fg-muted); text-decoration: none; white-space: nowrap;
+}
+.app-library-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Buttons do not inherit font-size, so the em offsets that put the chevron on the proof rule would use 13.33px
+   instead of the book size. Inherit it; the chevron's own sizes are in px. */
+.book-root .proof-toggle { font-size: inherit; }
+
+/* MathJax SVG output (--math svg) follows the text colour. */
+.book-root mjx-container svg { color: inherit; }
+
+/* Client-side math (--math client): span.math stays as the wrapper once typeset; drop the "raw TeX" look reader.css
+   gives untypeset spans. (Not display: contents: the span must keep a box for scrollIntoView / IntersectionObserver.) */
+.book-root span.math.typeset,
+.side-panel span.math.typeset,
+.dag-popover span.math.typeset { font: inherit; color: inherit; }
+/* the span is the equation's grid item; its display container must look like a bare one (reader.css) */
+.book-root .equation > span.math > mjx-container[display="true"] { margin: 0; overflow: visible; max-width: none; }

@@ -1,0 +1,383 @@
+import { memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { dataBase } from '../data/loadGraph'
+import { needsClientMath, typesetVisible } from '../math/typeset'
+import { useSession } from '../state/session'
+
+const FLASH_MS = 1500
+const XLINK = 'http://www.w3.org/1999/xlink'
+
+interface Props {
+  html: string
+  proofsCollapsed: boolean
+}
+
+/**
+ * The book. book.html is written into the DOM once per `html` value (imperatively, never by React
+ * reconciliation); everything afterwards is classes toggled on existing elements plus event delegation.
+ */
+export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const restoreNonce = useRef<number | null>(null)
+  const proofsRef = useRef(proofsCollapsed)
+  const settleRef = useRef<(() => void) | null>(null)
+
+  // Mount the fragment, inject proof toggles, then apply store state that arrived before mount.
+  useLayoutEffect(() => {
+    const root = rootRef.current!
+    root.innerHTML = rebaseData(html)
+    for (const header of root.querySelectorAll<HTMLElement>('.proof > .proof-header')) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'proof-toggle'
+      btn.dataset.testid = 'proof-toggle'
+      header.prepend(btn) // absolutely positioned on the proof rule by reader.css
+    }
+    // The header is the click target (reader.css styles :focus-visible): make it reachable by keyboard.
+    for (const header of root.querySelectorAll<HTMLElement>('.result > .result-header')) {
+      header.tabIndex = 0
+      header.setAttribute('role', 'button')
+      header.setAttribute('aria-label', `${header.textContent?.trim() ?? ''}: see dependencies`)
+    }
+    expandEnumLabels(root)
+    setAllProofs(root, proofsRef.current)
+    const s = useSession.getState()
+    markSelected(root, null, s.selectedId)
+    // Initial / URL-hash restore. Mid-exploration (node != origin) the store sets no scrollRestore, but
+    // originScrollTop is still the reading position, so restore that.
+    const top = s.scrollRestore?.top ?? s.originScrollTop
+    if (s.scrollRestore) restoreNonce.current = s.scrollRestore.nonce
+    if (top != null) settleRef.current = settleScroll(scrollRef.current!, top)
+    markScrollable(root)
+    // --math client: typeset lazily, viewport first; re-measure wide formulas in the blocks that changed.
+    const stopMath = needsClientMath(s.graph, root)
+      ? typesetVisible(scrollRef.current!, { onTypeset: (blocks) => { for (const b of blocks) markScrollable(root, b) } })
+      : null
+    return () => { settleRef.current?.(); stopMath?.() }
+  }, [html])
+
+  // Wide displays: mark the ones that overflow (fade + scrollbar) and track whether they are scrolled to the end.
+  useEffect(() => {
+    const scroller = scrollRef.current!
+    const root = rootRef.current!
+    let raf = 0
+    const remark = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => markScrollable(root)) }
+    const ro = new ResizeObserver(remark)
+    ro.observe(scroller)
+    document.fonts?.ready.then(remark)
+    const onScroll = (e: Event) => {
+      const el = e.target as Element
+      if (el !== scroller && el instanceof HTMLElement && el.classList.contains('is-scrollable')) markEnd(el)
+    }
+    scroller.addEventListener('scroll', onScroll, true) // capture: scroll does not bubble
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); scroller.removeEventListener('scroll', onScroll, true) }
+  }, [])
+
+  // Global "collapse all proofs" (also overrides per-proof toggles).
+  useLayoutEffect(() => {
+    if (proofsRef.current === proofsCollapsed) return
+    proofsRef.current = proofsCollapsed
+    setAllProofs(rootRef.current!, proofsCollapsed)
+  }, [proofsCollapsed])
+
+  // Store → DOM: jump requests, exact scroll restore, selection outline.
+  useEffect(() => {
+    return useSession.subscribe((s, prev) => {
+      const root = rootRef.current
+      const scroller = scrollRef.current
+      if (!root || !scroller) return
+      if (s.jumpRequest && s.jumpRequest !== prev.jumpRequest) jump(root, s.jumpRequest.id)
+      if (s.scrollRestore && s.scrollRestore !== prev.scrollRestore && s.scrollRestore.nonce !== restoreNonce.current) {
+        restoreNonce.current = s.scrollRestore.nonce
+        settleRef.current?.()
+        settleRef.current = settleScroll(scroller, s.scrollRestore.top)
+      }
+      if (s.selectedId !== prev.selectedId) markSelected(root, prev.selectedId, s.selectedId)
+    })
+  }, [])
+
+  // Reader → store: clicks, delegated on the scroll container.
+  useEffect(() => {
+    const scroller = scrollRef.current!
+    const root = rootRef.current!
+
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 && e.button !== 1) return
+      const target = e.target as Element | null
+      if (!target || !root.contains(target)) return
+
+      const toggle = target.closest<HTMLElement>('.proof-toggle')
+      if (toggle) {
+        if (e.button !== 0) return
+        const proof = toggle.closest<HTMLElement>('.proof')!
+        setProof(proof, !proof.classList.contains('collapsed'))
+        return
+      }
+
+      const link = target.closest('a')
+      if (link && root.contains(link)) {
+        handleLink(e, link, root, scroller)
+        return
+      }
+
+      if (e.button !== 0) return
+      const header = target.closest('.result-header')
+      if (header) {
+        const sel = window.getSelection()
+        if (sel && !sel.isCollapsed && header.contains(sel.anchorNode)) return // user is selecting text
+        const id = header.closest<HTMLElement>('.result')?.dataset.nodeId
+        if (id) useSession.getState().openFromReader(id, scroller.scrollTop)
+      }
+    }
+    // Middle click arrives as auxclick; stop the browser from opening "#id" in a new tab.
+    const onAux = (e: MouseEvent) => { if (e.button === 1) onClick(e) }
+    // Enter / Space on a focused result header = click.
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return
+      const header = e.target instanceof HTMLElement && e.target.matches('.result > .result-header') ? e.target : null
+      const id = header?.closest<HTMLElement>('.result')?.dataset.nodeId
+      if (!id || !root.contains(header)) return
+      e.preventDefault()
+      useSession.getState().openFromReader(id, scroller.scrollTop)
+    }
+    // Headers are tabIndex=0 for the keyboard, but a mouse press must not focus them: focusing a partly visible
+    // header scrolls it into view, and a focused header becomes Chrome's scroll anchor while the panel reflows
+    // the reader. Either moves scrollTop away from the position the click records. Not focusable during the press.
+    const onDown = (e: MouseEvent) => {
+      const header = e.target instanceof Element ? e.target.closest<HTMLElement>('.result > .result-header') : null
+      if (!header || !root.contains(header)) return
+      header.removeAttribute('tabindex')
+      window.setTimeout(() => { header.tabIndex = 0 })
+    }
+    scroller.addEventListener('mousedown', onDown, true)
+    scroller.addEventListener('click', onClick)
+    scroller.addEventListener('auxclick', onAux)
+    scroller.addEventListener('keydown', onKey)
+    return () => {
+      scroller.removeEventListener('mousedown', onDown, true)
+      scroller.removeEventListener('click', onClick)
+      scroller.removeEventListener('auxclick', onAux)
+      scroller.removeEventListener('keydown', onKey)
+    }
+  }, [])
+
+  return (
+    <div className="reader" data-testid="reader" ref={scrollRef}>
+      <div className="book-root" ref={rootRef} />
+    </div>
+  )
+})
+
+/**
+ * Set scrollTop to exactly `top`, and keep re-applying it while the book is still laying out (web fonts,
+ * MathJax CSS, images): every frame until scrollHeight has been stable for ~250 ms after document.fonts.ready,
+ * at most 3 s. Any user scroll input cancels it. Returns a cancel function.
+ */
+function settleScroll(scroller: HTMLElement, top: number): () => void {
+  const MAX_MS = 3000
+  const STABLE_FRAMES = 15
+  const start = performance.now()
+  let fontsReady = !document.fonts
+  let lastHeight = -1
+  let stable = 0
+  let raf = 0
+  let done = false
+  const apply = () => { if (scroller.scrollTop !== top) scroller.scrollTop = top }
+  const stop = () => {
+    if (done) return
+    done = true
+    cancelAnimationFrame(raf)
+    for (const ev of USER_SCROLL_EVENTS) scroller.removeEventListener(ev, stop)
+    window.removeEventListener('keydown', stop)
+  }
+  const tick = () => {
+    if (done) return
+    const h = scroller.scrollHeight
+    stable = h === lastHeight ? stable + 1 : 0
+    lastHeight = h
+    apply()
+    if ((fontsReady && stable >= STABLE_FRAMES) || performance.now() - start > MAX_MS) { stop(); return }
+    raf = requestAnimationFrame(tick)
+  }
+  for (const ev of USER_SCROLL_EVENTS) scroller.addEventListener(ev, stop, { passive: true })
+  window.addEventListener('keydown', stop)
+  document.fonts?.ready.then(() => { fontsReady = true; if (!done) apply() })
+  apply()
+  raf = requestAnimationFrame(tick)
+  return stop
+}
+
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'pointerdown'] as const
+
+// Display math directly in div.equation (or in its client-side span.math wrapper) scrolls with the equation.
+const SCROLLABLE_SEL =
+  ".equation, mjx-container[display='true']:not(.equation > mjx-container, .equation > span.math > mjx-container), mjx-container.is-wide-inline"
+
+/** Mark overflowing formulas in `scope` (default: the whole book). Widths are compared with the book column. */
+function markScrollable(root: HTMLElement, scope: Element = root) {
+  // Inline math cannot wrap: only formulas wider than the column get their own horizontal scroll.
+  const limit = root.clientWidth
+  const all = <T extends Element>(sel: string): T[] => {
+    const list = Array.from(scope.querySelectorAll<T>(sel))
+    if (scope !== root && scope.matches(sel)) list.unshift(scope as T)
+    return list
+  }
+  for (const el of all<HTMLElement>("mjx-container:not([display='true'])")) {
+    el.classList.remove('is-wide-inline') // measure at natural width (no-op for most)
+    if (el.offsetWidth > limit) el.classList.add('is-wide-inline')
+  }
+  for (const el of all<HTMLElement>(SCROLLABLE_SEL)) {
+    const over = el.scrollWidth > el.clientWidth + 1
+    el.classList.toggle('is-scrollable', over)
+    if (over) markEnd(el)
+    else el.classList.remove('at-end')
+  }
+}
+
+function markEnd(el: HTMLElement) {
+  el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
+}
+
+/**
+ * Fallback for old caches: lists with only a label template on the <ol> (e.g. "(*)" with type="i" start="5") get an
+ * exact data-label on every <li>, so they render like lists that already have per-item labels.
+ */
+function expandEnumLabels(root: HTMLElement) {
+  // Current parser output already has enum-labeled + per-item labels: never touched here.
+  const sel = 'ol.enum:not(.enum-labeled):is([data-label-template], [data-label])'
+  for (const ol of root.querySelectorAll<HTMLOListElement>(sel)) {
+    const tpl = ol.dataset.labelTemplate ?? ol.dataset.label ?? ''
+    if (!tpl.includes('*')) continue
+    const type = ol.getAttribute('type') ?? '1'
+    let n = Number(ol.getAttribute('start') ?? '1') || 1
+    for (const li of ol.children) {
+      if (!(li instanceof HTMLLIElement)) continue
+      if (!li.dataset.label) li.dataset.label = tpl.replace('*', formatCounter(n, type))
+      n++
+    }
+    ol.classList.add('enum-labeled')
+  }
+}
+
+function formatCounter(n: number, type: string): string {
+  switch (type) {
+    case 'a': return alpha(n)
+    case 'A': return alpha(n).toUpperCase()
+    case 'i': return roman(n)
+    case 'I': return roman(n).toUpperCase()
+    default: return String(n)
+  }
+}
+
+function alpha(n: number): string {
+  let s = ''
+  for (; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(97 + ((n - 1) % 26)) + s
+  return s
+}
+
+function roman(n: number): string {
+  const table: [number, string][] = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]
+  let s = ''
+  for (const [v, r] of table) while (n >= v) { s += r; n -= v }
+  return s
+}
+
+/** a.xref (HTML) or an <a href="#…"> produced by MathJax \href inside an mjx-container (SVG or HTML). */
+function handleLink(e: MouseEvent, link: Element, root: HTMLElement, scroller: HTMLElement) {
+  const isXref = link.classList.contains('xref')
+  const href = link.getAttribute('href') ?? link.getAttributeNS(XLINK, 'href') ?? ''
+  if (!isXref && !(link.closest('mjx-container') && href.startsWith('#'))) return // ordinary link: leave alone
+  e.preventDefault()
+  if (link.classList.contains('xref-unresolved')) return
+
+  const targetId = href.startsWith('#') ? safeDecode(href.slice(1)) : ''
+  const nodeId = isXref ? (link as HTMLElement).dataset.nodeId ?? '' : resolveNode(root, targetId)
+
+  if (!nodeId) {
+    if (targetId) jump(root, targetId) // section / equation / remark: in-text jump only
+    return
+  }
+  if (e.metaKey || e.ctrlKey || e.button === 1) {
+    jump(root, targetId && byId(root, targetId) ? targetId : nodeId)
+    return
+  }
+
+  // Plain click: re-root the DAG on the target, never scroll.
+  const s = useSession.getState()
+  const enclosing =
+    link.closest<HTMLElement>('.result')?.dataset.nodeId ?? link.closest<HTMLElement>('.proof')?.dataset.for ?? null
+  if (!s.panelOpen || enclosing !== s.originId) {
+    s.openFromReader(enclosing ?? nodeId, scroller.scrollTop)
+    if (enclosing && enclosing !== nodeId) useSession.getState().reroot(nodeId)
+  } else {
+    s.reroot(nodeId)
+  }
+}
+
+/** The node a #id inside math points at: the result block itself, or the result containing the anchor. */
+function resolveNode(root: HTMLElement, id: string): string {
+  if (!id) return ''
+  const el = byId(root, id)
+  return el?.closest<HTMLElement>('.result[data-node-id]')?.dataset.nodeId ?? ''
+}
+
+function byId(root: HTMLElement, id: string): HTMLElement | null {
+  const el = document.getElementById(id)
+  return el && root.contains(el) ? el : null
+}
+
+function blockFor(root: HTMLElement, id: string): HTMLElement | null {
+  return byId(root, id) ?? root.querySelector<HTMLElement>(`[data-node-id="${CSS.escape(id)}"]:not(a)`)
+}
+
+const flashTimers = new WeakMap<HTMLElement, number>()
+
+/** Scroll a block to the centre of the reader and flash it. No store change. */
+function jump(root: HTMLElement, id: string) {
+  const el = blockFor(root, id)
+  if (!el) return
+  // A collapsed proof would hide the target: open it first.
+  const proof = el.closest<HTMLElement>('.proof.collapsed')
+  if (proof && !el.classList.contains('proof')) setProof(proof, false)
+  el.scrollIntoView({ block: 'center', inline: 'nearest' })
+  el.classList.remove('flash')
+  void el.offsetWidth // restart the animation
+  el.classList.add('flash')
+  window.clearTimeout(flashTimers.get(el))
+  flashTimers.set(el, window.setTimeout(() => el.classList.remove('flash'), FLASH_MS))
+}
+
+function markSelected(root: HTMLElement, prev: string | null, next: string | null) {
+  if (prev) for (const el of root.querySelectorAll('.result.is-selected')) el.classList.remove('is-selected')
+  if (next) {
+    const el = root.querySelector(`.result[data-node-id="${CSS.escape(next)}"]`) ?? byId(root, next)
+    el?.classList.add('is-selected')
+  }
+}
+
+function setProof(proof: HTMLElement, collapsed: boolean) {
+  proof.classList.toggle('collapsed', collapsed)
+  const btn = proof.querySelector<HTMLButtonElement>(':scope > .proof-header > .proof-toggle')
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(!collapsed))
+    btn.setAttribute('aria-label', collapsed ? 'Expand proof' : 'Collapse proof')
+    btn.title = collapsed ? 'Expand proof' : 'Collapse proof'
+  }
+}
+
+function setAllProofs(root: HTMLElement, collapsed: boolean) {
+  for (const p of root.querySelectorAll<HTMLElement>('.proof')) setProof(p, collapsed)
+}
+
+/**
+ * book.html points at its images with absolute `/data/assets/…` URLs. Under `/book/<name>/` (library mode) those
+ * belong to that book's data dir instead; rewritten in the string so the browser never fetches the wrong URL.
+ */
+function rebaseData(html: string): string {
+  const base = dataBase()
+  return base === '/data' ? html : html.replace(/(\s(?:src|href|srcset|data)=["'])\/data\//g, `$1${base}/`)
+}
+
+function safeDecode(s: string): string {
+  try { return decodeURIComponent(s) } catch { return s }
+}

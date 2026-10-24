@@ -1,0 +1,20 @@
+node_modules/
+dist/
+# texgraph/_static is COMMITTED (built frontend shipped in the wheel); see CONTRACT §10
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+.DS_Store
+frontend/*.tsbuildinfo
+# Stacks Project corpus: fetched by tests/corpus/stacks/fetch.py (GFDL, not redistributed)
+tests/corpus/stacks/preamble.tex
+tests/corpus/stacks/categories-body.tex
+tests/corpus/stacks/main.tex
+texgraph/_static/data/
+# private working notes (never published)
+BOOK_SURVEY.md
+tasks/

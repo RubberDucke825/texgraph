@@ -1,0 +1,45 @@
+\documentclass{book}
+\usepackage{amsmath,amsthm}
+% no hyperref, no cleveref: plain \ref with hand-written names
+\newtheorem{thm}{Theorem}[chapter]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+
+\begin{document}
+\frontmatter
+\chapter*{Preface}
+Theorem~\ref{maintheorem} is the point of the book.
+\mainmatter
+\part{Basics}
+\chapter{Groups}\label{groups}
+\begin{defn}\label{group}
+A group is a set with an associative operation, an identity and inverses.
+\end{defn}
+\begin{lem}\label{uniqueid}
+The identity of a group (Definition \ref{group}) is unique.
+\end{lem}
+\begin{proof}
+If $e,e'$ are identities then $e = ee' = e'$.
+\end{proof}
+\chapter{Subgroups}
+\begin{prop}\label{subgrp}
+A nonempty subset closed under $ab^{-1}$ is a subgroup; compare Lemma~\ref{uniqueid}.
+\end{prop}
+\begin{proof}
+By Definition~\ref{group} and Lemma~\ref{uniqueid}, as in Chapter~\ref{groups}.
+\end{proof}
+\begin{thm}[Lagrange]\label{maintheorem}
+The order of a subgroup divides the order of the group:
+\begin{equation}\label{lagrange}
+  |G| = [G:H]\,|H|.
+\end{equation}
+\end{thm}
+\begin{proof}
+Cosets of a subgroup (Proposition \ref{subgrp}) partition $G$; this gives \eqref{lagrange}.
+\end{proof}
+\begin{lem}\label{order}
+The order of an element divides $|G|$ by (\ref{lagrange}).
+\end{lem}
+\end{document}

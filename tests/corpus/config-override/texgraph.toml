@@ -1,0 +1,21 @@
+# Book config override (CONTRACT §10). Top-level keys must come before the first [table].
+main = "book.tex"                       # alt.tex also has \documentclass, so detection alone is ambiguous
+exclude = ["drafts/*.tex"]              # drafts/old.tex is \input but must be skipped entirely
+macro_files = ["extra-macros.sty"]      # defines \R; the book never \usepackage's it
+ref_commands = ["uses"]                 # added to the built-in \ref/\cref/... commands
+ignore_envs = ["tikzpicture"]           # rendered as source, no warning
+
+[types.claim]                           # a plain \newenvironment in the book becomes a numbered result type
+display = "Claim"
+abbrev = "Clm"
+counter = "theorem"
+numbered = true
+
+[types.lemma]                           # overrides the book's \newtheorem{lemma}
+display = "Hilfssatz"
+abbrev = "HS"
+counter = "theorem"
+numbered = true
+
+[callouts]                              # a plain \newenvironment rendered as a callout, not a node
+insight = "Insight"

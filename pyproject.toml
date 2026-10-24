@@ -1,0 +1,65 @@
+[project]
+name = "texgraph"
+version = "0.1.0"
+description = "Theorem dependency explorer for LaTeX books: click a result, see the DAG of everything it depends on"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "RubberDucke825" }]
+requires-python = ">=3.12"
+keywords = ["latex", "mathematics", "theorem", "dependency-graph", "dag", "textbook", "mathjax", "reader"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Education",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Text Processing :: Markup :: LaTeX",
+]
+dependencies = [
+  "pylatexenc>=2.10",
+]
+
+[project.urls]
+Homepage = "https://github.com/RubberDucke825/texgraph"
+Repository = "https://github.com/RubberDucke825/texgraph"
+Issues = "https://github.com/RubberDucke825/texgraph/issues"
+
+[project.scripts]
+texgraph = "texgraph.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "jsonschema>=4"]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["texgraph"]
+# built assets are committed but listed explicitly so a .gitignore change can never drop them
+artifacts = [
+  "texgraph/_static/**",
+  "!texgraph/_static/data/**",      # the Vite dev mock copied from frontend/public; never served
+  "texgraph/prerender/*.mjs",
+  "texgraph/prerender/fonts/*.woff",
+]
+exclude = ["**/__pycache__", "**/*.pyc", "texgraph/_static/data"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# `texgraph demo` needs the sample book in an installed (non-editable) package
+"examples/sample-book" = "texgraph/_examples/sample-book"
+
+[tool.hatch.build.targets.sdist]
+include = ["texgraph", "examples/sample-book", "README.md", "LICENSE", "pyproject.toml"]
+exclude = ["**/__pycache__", "texgraph/_static/data"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/parser"]

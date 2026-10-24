@@ -1,0 +1,20 @@
+{
+  "nodes": 4,
+  "node_ids": ["def:d", "lem:a", "lem:b", "thm:c"],
+  "edges": [
+    ["def:d", "lem:a", "statement"],
+    ["lem:b", "lem:a", "proof"],
+    ["lem:a", "lem:b", "proof"],
+    ["lem:a", "thm:c", "proof"]
+  ],
+  "edges_exact": true,
+  "cycle_members": [["lem:a", "lem:b"]],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 0,
+  "self_refs_dropped": 0,
+  "cycles": 1,
+  "numbers": {"def:d": "1.1", "lem:a": "1.2", "lem:b": "1.3", "thm:c": "1.4"},
+  "must_render": ["A circular argument", "the first half"],
+  "notes": "lem:a and lem:b cite each other in their proofs (a forward ref). The parse must finish and report exactly one cycle whose node set is {lem:a, lem:b}; the rotation/closing repetition of the reported list is not checked."
+}

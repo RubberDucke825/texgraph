@@ -1,0 +1,24 @@
+{
+  "nodes": 5,
+  "node_ids": ["def:a", "thm:a", "lem:b", "thm:c", "prop:m"],
+  "edges": [
+    ["def:a", "thm:a", "statement"],
+    ["thm:a", "lem:b", "proof"],
+    ["lem:b", "thm:c", "proof"],
+    ["def:a", "thm:c", "proof"],
+    ["thm:c", "prop:m", "proof"]
+  ],
+  "edges_exact": true,
+  "locations": {"def:a": "ch/a.tex", "lem:b": "ch/b.tex", "thm:c": "ch/c.tex", "prop:m": "main.tex"},
+  "source_files": ["main.tex", "preamble.tex", "ch/a.tex", "ch/b.tex", "ch/c.tex"],
+  "warnings_mention": ["missing"],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 0,
+  "self_refs_dropped": 0,
+  "cycles": 0,
+  "numbers": {"def:a": "1.1", "thm:a": "1.2", "lem:b": "1.3", "thm:c": "2.1", "prop:m": "3.1"},
+  "must_render": ["Defined in ch/a.tex", "two levels deep", "pulled in with include", "Back in the main file"],
+  "verify_stub_files": ["ch/missing.tex"],
+  "notes": "main -> \\input{preamble.tex} (with extension) and \\input{ch/a} (without) -> \\input{ch/b.tex} -> \\include{ch/c}. Nested paths resolve against the main file's directory. \\includeonly and a nonexistent \\input are commented out and must be ignored. \\input{ch/missing} does not exist: the parse must succeed with a warning naming it (warnings_mention). location.file is relative to the book dir."
+}

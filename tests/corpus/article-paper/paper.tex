@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\numberwithin{equation}{section}
+% classic paper style: results share the equation counter
+\newtheorem{theorem}[equation]{Theorem}
+\newtheorem{lemma}[equation]{Lemma}
+\newtheorem{corollary}[equation]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[equation]{Definition}
+
+\title{A Short Paper}
+\author{Anonymous}
+\begin{document}
+\maketitle
+\begin{abstract}
+An article-class document whose main file is not called main.tex.
+\end{abstract}
+
+\section{Setup}\label{sec:setup}
+\begin{definition}\label{def:norm}
+A norm on a vector space is a map with the usual properties.
+\end{definition}
+A display between results takes the next number:
+\begin{equation}\label{eq:tri}
+  \|x+y\| \le \|x\| + \|y\|.
+\end{equation}
+\begin{lemma}\label{lem:rev}
+The reverse triangle inequality holds.
+\end{lemma}
+\begin{proof}
+Apply (\ref{eq:tri}) to $x = (x-y) + y$ and use Definition~\ref{def:norm}.
+\end{proof}
+
+\section{Main result}
+\begin{theorem}\label{thm:main}
+Every norm is continuous; in particular
+\begin{equation}\label{eq:lip}
+  \bigl|\|x\|-\|y\|\bigr| \le \|x-y\|.
+\end{equation}
+\end{theorem}
+\begin{proof}
+This is Lemma~\ref{lem:rev}; see also Section~\ref{sec:setup}.
+\end{proof}
+\begin{corollary}\label{cor:unif}
+Norms are uniformly continuous by (\ref{eq:lip}).
+\end{corollary}
+
+\appendix
+\section{Auxiliary facts}
+\begin{lemma}\label{lem:aux}
+An appendix lemma that uses Theorem~\ref{thm:main}.
+\end{lemma}
+\begin{proof}
+Immediate from Corollary~\ref{cor:unif}.
+\end{proof}
+\end{document}

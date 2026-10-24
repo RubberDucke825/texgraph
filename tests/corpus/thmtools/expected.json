@@ -1,0 +1,26 @@
+{
+  "nodes": 5,
+  "node_ids": ["d:a", "t:b", "l:c", "f:d", "t:e"],
+  "edges": [
+    ["d:a", "t:b", "statement"],
+    ["t:b", "l:c", "proof"],
+    ["l:c", "t:e", "proof"],
+    ["f:d", "t:e", "proof"]
+  ],
+  "edges_exact": true,
+  "types": {
+    "thm": {"display": "Theorem", "counter": "thm", "numbered": true},
+    "lem": {"display": "Lemma", "counter": "thm", "numbered": true},
+    "defn": {"display": "Definition", "counter": "thm", "numbered": true},
+    "fact": {"display": "Fact", "counter": "fact", "numbered": true}
+  },
+  "absent_types": ["rmk"],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 0,
+  "self_refs_dropped": 0,
+  "cycles": 0,
+  "numbers": {"d:a": "1.1", "t:b": "1.2", "l:c": "1.3", "f:d": "1", "t:e": "2.1"},
+  "must_render": ["A thmtools definition", "A fact with its own counter", "Remark"],
+  "notes": "thmtools \\declaretheorem with numberwithin=, sibling=, style=, numbered=no. Env names (thm, lem, defn, fact) are the type keys; display names come from name=. Less common than amsthm, so lower priority than the other cases."
+}

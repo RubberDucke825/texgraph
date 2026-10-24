@@ -1,0 +1,198 @@
+/* texgraph — design tokens.
+   Light on :root; dark under :root[data-theme="dark"] and, before/without JS, prefers-color-scheme.
+   Old names (--serif, --card, --dag-*) are aliased at the bottom so global.css/dag.css keep working during migration. */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- type ---------- */
+  --font-serif: "Iowan Old Style", "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --measure: 70ch;
+  --text-book: 17px;        /* reader body */
+  --leading-book: 1.62;
+  --text-statement: 15px;   /* popover + pinned statements */
+  --leading-statement: 1.55;
+  --text-ui: 13px;          /* chrome */
+  --text-ui-sm: 12px;
+  --text-ui-xs: 11px;
+
+  /* ---------- space / shape ---------- */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 3px; --radius: 5px; --radius-lg: 8px;
+  --header-h: 44px;
+  --control-h: 28px;
+  --control-h-sm: 24px;
+
+  /* ---------- neutrals (warm paper) ---------- */
+  --bg: #faf9f6;            /* reader paper */
+  --bg-sunk: #f2f1ec;       /* app header */
+  --surface: #ffffff;       /* cards, panel chrome */
+  --surface-2: #f4f3ef;     /* quiet fills, hover */
+  --surface-3: #ebe9e3;     /* pressed */
+  --canvas: #f3f2ee;        /* graph canvas */
+  --canvas-dot: #dcd9d1;
+  --fg: #1c1b19;
+  --fg-muted: #625f58;      /* 6.1:1 on --bg */
+  --fg-faint: #8f8b83;      /* decoration only, never body text */
+  --border: #e3e0d9;
+  --border-strong: #cdc9c0;
+  --rule: #e8e5de;
+
+  /* ---------- semantic ---------- */
+  --link: #1d5aa8;
+  --link-hover: #0f3a73;
+  --focus: #2b67c0;
+  --select: #1c1b19;        /* selection ring: ink, so it never competes with a type hue */
+  --accent: #34322d;        /* controls: slider thumb, checkbox, segmented "on" */
+  --bad: #b3261e;
+  --bad-tint: rgba(179, 38, 30, 0.07);
+  --warn-bg: #fbf0d0;
+  --warn-fg: #6e4a00;
+  --flash: rgba(250, 204, 21, 0.38);
+
+  /* ---------- result types ----------
+     One hue per type; text colour is derived (see --kind-text in reader.css / panel.css) so any injected hue passes 4.5:1. */
+  --c-definition: oklch(0.56 0.15 256);
+  --c-lemma: oklch(0.58 0.14 148);
+  --c-proposition: oklch(0.58 0.10 192);
+  --c-theorem: oklch(0.64 0.17 48);
+  --c-corollary: oklch(0.55 0.16 305);
+  --c-example: oklch(0.57 0.012 80);
+  --c-other: oklch(0.55 0.01 80);
+  /* custom types: inject  --result-color: oklch(var(--dyn-l) var(--dyn-c) <hue>)  (reader) or set --dag-hue (graph).
+     Constant OKLCH lightness keeps evenly spaced hues equally legible; the var() resolves per theme. */
+  --dyn-l: 0.58;
+  --dyn-c: 0.13;
+  --kind-ink: #000;         /* mixed into the hue for text */
+  --kind-ink-amount: 28%;   /* light: darken 28% -> >= 4.5:1 on --surface */
+  --kind-tint-amount: 7%;   /* hover tint behind a result header */
+
+  /* ---------- callouts ---------- */
+  --callout-intuition: oklch(0.55 0.12 250);
+  --callout-pitfall: oklch(0.55 0.16 27);
+  --callout-quant: oklch(0.56 0.12 150);
+  --callout-tint-amount: 8%;
+
+  /* ---------- graph ---------- */
+  --edge: #b2aea5;
+  --edge-strong: #3c3a35;   /* direct-dependency edges */
+  --halo-amount: 18%;
+  --minimap-bg: rgba(255, 255, 255, 0.82);
+  --minimap-mask: rgba(60, 58, 53, 0.10);
+
+  /* ---------- elevation (used sparingly: popover only) ---------- */
+  --shadow-pop: 0 1px 2px rgba(28, 27, 25, 0.06), 0 10px 28px -8px rgba(28, 27, 25, 0.22);
+  --shadow-control: 0 1px 1px rgba(28, 27, 25, 0.06);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1a1b;
+  --bg-sunk: #151516;
+  --surface: #212123;
+  --surface-2: #29292c;
+  --surface-3: #323236;
+  --canvas: #19191a;
+  --canvas-dot: #2c2c2f;
+  --fg: #e8e5df;
+  --fg-muted: #a39f97;
+  --fg-faint: #75726c;
+  --border: #323235;
+  --border-strong: #46464a;
+  --rule: #2e2e31;
+
+  --link: #8db5f2;
+  --link-hover: #b8d1f7;
+  --focus: #7ea8ec;
+  --select: #e8e5df;
+  --accent: #dcd8d0;
+  --bad: #f28b80;
+  --bad-tint: rgba(242, 139, 128, 0.10);
+  --warn-bg: #3a2f12;
+  --warn-fg: #f2cd6b;
+  --flash: rgba(242, 193, 78, 0.24);
+
+  --c-definition: oklch(0.74 0.12 256);
+  --c-lemma: oklch(0.76 0.14 148);
+  --c-proposition: oklch(0.77 0.10 192);
+  --c-theorem: oklch(0.76 0.14 55);
+  --c-corollary: oklch(0.74 0.13 305);
+  --c-example: oklch(0.72 0.012 80);
+  --c-other: oklch(0.70 0.01 80);
+  --dyn-l: 0.76;
+  --dyn-c: 0.12;
+  --kind-ink: #fff;
+  --kind-ink-amount: 10%;   /* dark: lift slightly so injected light-mode hues still read */
+  --kind-tint-amount: 10%;
+
+  --callout-intuition: oklch(0.72 0.11 250);
+  --callout-pitfall: oklch(0.72 0.13 27);
+  --callout-quant: oklch(0.74 0.12 150);
+  --callout-tint-amount: 11%;
+
+  --edge: #57565a;
+  --edge-strong: #d6d2ca;
+  --halo-amount: 22%;
+  --minimap-bg: rgba(33, 33, 35, 0.85);
+  --minimap-mask: rgba(0, 0, 0, 0.40);
+
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  --shadow-control: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1a1a1b; --bg-sunk: #151516; --surface: #212123; --surface-2: #29292c; --surface-3: #323236;
+    --canvas: #19191a; --canvas-dot: #2c2c2f;
+    --fg: #e8e5df; --fg-muted: #a39f97; --fg-faint: #75726c;
+    --border: #323235; --border-strong: #46464a; --rule: #2e2e31;
+    --link: #8db5f2; --link-hover: #b8d1f7; --focus: #7ea8ec; --select: #e8e5df; --accent: #dcd8d0;
+    --bad: #f28b80; --bad-tint: rgba(242, 139, 128, 0.10); --warn-bg: #3a2f12; --warn-fg: #f2cd6b;
+    --flash: rgba(242, 193, 78, 0.24);
+    --c-definition: oklch(0.74 0.12 256); --c-lemma: oklch(0.76 0.14 148); --c-proposition: oklch(0.77 0.10 192);
+    --c-theorem: oklch(0.76 0.14 55); --c-corollary: oklch(0.74 0.13 305); --c-example: oklch(0.72 0.012 80);
+    --c-other: oklch(0.70 0.01 80);
+    --dyn-l: 0.76; --dyn-c: 0.12;
+    --kind-ink: #fff; --kind-ink-amount: 10%; --kind-tint-amount: 10%;
+    --callout-intuition: oklch(0.72 0.11 250); --callout-pitfall: oklch(0.72 0.13 27); --callout-quant: oklch(0.74 0.12 150);
+    --callout-tint-amount: 11%;
+    --edge: #57565a; --edge-strong: #d6d2ca; --halo-amount: 22%;
+    --minimap-bg: rgba(33, 33, 35, 0.85); --minimap-mask: rgba(0, 0, 0, 0.40);
+    --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    --shadow-control: none;
+  }
+}
+
+/* ---------- migration aliases (old token names -> new) ---------- */
+:root {
+  --serif: var(--font-serif);
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+  --bg-elev: var(--surface);
+  --bg-header: var(--bg-sunk);
+  --card: var(--surface);
+  --card-hover: var(--surface-2);
+  --selected: var(--select);
+
+  --dag-bg: var(--canvas);
+  --dag-fg: var(--fg);
+  --dag-muted: var(--fg-muted);
+  --dag-border: var(--border);
+  --dag-surface: var(--surface);
+  --dag-surface-2: var(--surface-2);
+  --dag-edge: var(--edge);
+  --dag-dot: var(--canvas-dot);
+  --dag-shadow: var(--shadow-pop);
+  --dag-warn-bg: var(--warn-bg);
+  --dag-warn-fg: var(--warn-fg);
+  --dag-definition: var(--c-definition);
+  --dag-lemma: var(--c-lemma);
+  --dag-proposition: var(--c-proposition);
+  --dag-theorem: var(--c-theorem);
+  --dag-corollary: var(--c-corollary);
+  --dag-example: var(--c-example);
+  --dag-other: var(--c-other);
+}

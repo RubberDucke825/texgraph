@@ -1,0 +1,325 @@
+\chapter{The Real Numbers and Sequences}\label{ch:sequences}
+
+\section{Axioms for the real line}\label{sec:axioms}
+
+We take the real numbers as given by three axioms. Everything in this book is deduced from them.
+
+\begin{axiom}[Field axioms]\label{ax:field}
+The set $\R$ carries operations $+$ and $\cdot$ making it a field: both operations are associative
+and commutative, $\cdot$ distributes over $+$, there are identities $0 \ne 1$, every $x$ has an
+additive inverse $-x$, and every $x \ne 0$ has a multiplicative inverse $x^{-1}$.
+\end{axiom}
+
+\begin{axiom}[Order axioms]\label{ax:order}
+There is a total order $<$ on $\R$ such that for all $x, y, z \in \R$:
+if $x < y$ then $x + z < y + z$, and if $x < y$ and $0 < z$ then $xz < yz$.
+\end{axiom}
+
+\begin{definition}[Supremum]\label{def:sup}
+Let $A \subseteq \R$. A number $u$ is an \emph{upper bound} of $A$ if $a \le u$ for every
+$a \in A$, and $A$ is \emph{bounded above} if it has one. A number $s$ is the \emph{supremum} of
+$A$, written $s = \sup A$, if
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sup-ub} $s$ is an upper bound of $A$, and
+  \item\label{item:sup-least} $s \le u$ for every upper bound $u$ of $A$.
+\end{enumerate}
+\end{definition}
+
+\begin{axiom}[Completeness]\label{ax:completeness}
+Every nonempty subset of $\R$ that is bounded above has a supremum in the sense of
+\cref{def:sup}.
+\end{axiom}
+
+\begin{remark}
+\Cref{ax:field,ax:order} also hold for the rationals $\Q$. Completeness is what separates $\R$
+from $\Q$: the set $\{q \in \Q : q^2 < 2\}$ has no supremum in $\Q$.
+\end{remark}
+
+\begin{lemma}[Triangle inequality]\label{lem:triangle}
+Define $\abs{x} = x$ if $x \ge 0$ and $\abs{x} = -x$ otherwise. Then for all $x, y \in \R$,
+\begin{equation}\label{eq:triangle}
+  \abs{x + y} \le \abs{x} + \abs{y}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \cref{ax:order}, $-\abs{x} \le x \le \abs{x}$ and $-\abs{y} \le y \le \abs{y}$. Adding gives
+$-(\abs{x} + \abs{y}) \le x + y \le \abs{x} + \abs{y}$, which is the claim.
+\end{proof}
+
+\begin{proposition}[Approximating the supremum]\label{prop:sup-approx}
+Let $s$ be an upper bound of a nonempty set $A \subseteq \R$. Then $s = \sup A$ if and only if
+for every $\varepsilon > 0$ there is $a \in A$ with $s - \varepsilon < a$.
+\end{proposition}
+
+\begin{proof}
+Suppose $s = \sup A$ and $\varepsilon > 0$. Since $s - \varepsilon < s$, condition
+\ref{item:sup-least} of \cref{def:sup} shows $s - \varepsilon$ is not an upper bound, so some
+$a \in A$ exceeds it. Conversely, if $u < s$ is an upper bound, take $\varepsilon = s - u$ to get
+$a \in A$ with $a > u$, a contradiction; so every upper bound is at least $s$.
+\end{proof}
+
+\begin{theorem}[Archimedean property]\label{thm:archimedean}
+For every $x \in \R$ there is $n \in \N$ with $n > x$.
+\end{theorem}
+
+\begin{proof}
+If not, $\N$ is bounded above by $x$, so $s = \sup \N$ exists by \cref{ax:completeness}. By
+\cref{prop:sup-approx} with $\varepsilon = 1$ there is $n \in \N$ with $s - 1 < n$. Then
+$n + 1 \in \N$ and $n + 1 > s$, contradicting that $s$ is an upper bound.
+\end{proof}
+
+\begin{corollary}\label{cor:one-over-n}
+For every $\varepsilon > 0$ there is $N \in \N$ with $1/n < \varepsilon$ for all $n \ge N$.
+\end{corollary}
+
+\begin{proof}
+Apply \cref{thm:archimedean} to $x = 1/\varepsilon$ to get $N > 1/\varepsilon$; then
+$1/n \le 1/N < \varepsilon$ for $n \ge N$.
+\end{proof}
+
+\begin{example}\label{ex:sup-interval}
+The open interval $A = (0, 1)$ has $\sup A = 1$ although $1 \notin A$. Indeed $1$ is an upper
+bound, and given $0 < \varepsilon < 1$ the point $1 - \varepsilon/2$ lies in $A$ and exceeds
+$1 - \varepsilon$, so \cref{prop:sup-approx} applies.
+\end{example}
+
+\section{Sequences and limits}\label{sec:limits}
+
+\begin{definition}[Convergence]\label{def:convergence}
+A sequence $\seq{x}$ \emph{converges} to $L \in \R$, written $x_n \to L$, if
+\begin{equation}\label{eq:conv-def}
+  \forall \varepsilon > 0 \;\; \exists N \in \N \;\; \forall n \ge N : \quad \abs{x_n - L} < \varepsilon .
+\end{equation}
+\end{definition}
+
+\begin{example}\label{ex:one-over-n}
+The sequence $x_n = 1/n$ converges to $0$: given $\varepsilon > 0$, the $N$ of
+\cref{cor:one-over-n} works in \eqref{eq:conv-def}.
+\end{example}
+
+\begin{proposition}[Limits are unique]\label{prop:limit-unique}
+If $x_n \to L$ and $x_n \to M$ then $L = M$.
+\end{proposition}
+
+\begin{proof}
+Let $\varepsilon > 0$. By \cref{def:convergence}, for $n$ large both $\abs{x_n - L}$ and
+$\abs{x_n - M}$ are below $\varepsilon/2$, so by \eqref{eq:triangle}
+$\abs{L - M} \le \abs{L - x_n} + \abs{x_n - M} < \varepsilon$. As $\varepsilon$ was arbitrary,
+$L = M$.
+\end{proof}
+
+\begin{definition}\label{def:bounded}
+A sequence $\seq{x}$ is \emph{bounded} if there is $B$ with $\abs{x_n} \le B$ for all $n$.
+\end{definition}
+
+\begin{proposition}\label{prop:conv-bounded}
+Every convergent sequence is bounded.
+\end{proposition}
+
+\begin{proof}
+Let $x_n \to L$. Taking $\varepsilon = 1$ in \eqref{eq:conv-def} gives $N$ with
+$\abs{x_n} \le \abs{x_n - L} + \abs{L} < 1 + \abs{L}$ for $n \ge N$, using \cref{lem:triangle}.
+Then
+\[
+  B = \max\{\abs{x_1}, \dots, \abs{x_{N-1}}, 1 + \abs{L}\}
+\]
+works in \cref{def:bounded}.
+\end{proof}
+
+\begin{lemma}[Order limit]\label{lem:order-limit}
+If $x_n \to L$ and $x_n \le c$ for all $n$, then $L \le c$. Likewise $x_n \ge c$ for all $n$
+implies $L \ge c$.
+\end{lemma}
+
+\begin{proof}
+If $L > c$, take $\varepsilon = L - c$ in \cref{def:convergence}: for large $n$,
+$x_n > L - \varepsilon = c$, a contradiction. The second claim follows by applying the first to
+$-x_n$.
+\end{proof}
+
+\begin{theorem}[Algebraic limit theorem]\label{thm:algebraic-limits}
+Let $x_n \to a$ and $y_n \to b$. Then
+\begin{enumerate}[label=(\roman*)]
+  \item\label{item:alg-sum} $x_n + y_n \to a + b$;
+  \item\label{item:alg-product} $x_n y_n \to ab$;
+  \item\label{item:alg-quotient} $x_n / y_n \to a / b$, provided $b \ne 0$ and $y_n \ne 0$ for all $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For \ref{item:alg-sum}, choose $N$ so that $\abs{x_n - a}$ and $\abs{y_n - b}$ are below
+$\varepsilon/2$ for $n \ge N$ and apply \eqref{eq:triangle}. For \ref{item:alg-product}, let $B$
+bound $\abs{x_n}$ by \cref{prop:conv-bounded}; then
+\[
+  \abs{x_n y_n - ab} \le \abs{x_n}\,\abs{y_n - b} + \abs{b}\,\abs{x_n - a}
+  \le B \abs{y_n - b} + \abs{b}\,\abs{x_n - a},
+\]
+which is small for large $n$. For \ref{item:alg-quotient}, for large $n$ we have
+$\abs{y_n} > \abs{b}/2$, so $\abs{1/y_n - 1/b} \le 2\abs{b - y_n}/\abs{b}^2$; hence
+$1/y_n \to 1/b$, and \ref{item:alg-product} finishes the proof.
+\end{proof}
+
+A computation used below: multiplying out $(1 - r)(1 + r + \dots + r^n)$ shows that for
+every real $r \ne 1$ and $n \ge 0$,
+\begin{equation}\label{eq:geometric-sum}
+  \sum_{k=0}^{n} r^k = \frac{1 - r^{n+1}}{1 - r}.
+\end{equation}
+
+\section{Completeness and Cauchy sequences}\label{sec:completeness}
+
+\begin{definition}\label{def:monotone}
+A sequence $\seq{x}$ is \emph{increasing} if $x_n \le x_{n+1}$ for all $n$, \emph{decreasing} if
+$x_n \ge x_{n+1}$ for all $n$, and \emph{monotone} if it is either.
+\end{definition}
+
+\begin{theorem}[Monotone convergence theorem]\label{thm:monotone}
+A monotone sequence converges if and only if it is bounded.
+\end{theorem}
+
+\begin{proof}
+Convergent sequences are bounded by \cref{prop:conv-bounded}. Conversely let $\seq{x}$ be
+increasing and bounded. By \cref{ax:completeness}, $s = \sup\{x_n\}$ exists. Given
+$\varepsilon > 0$, \cref{prop:sup-approx} gives $N$ with $x_N > s - \varepsilon$, and then
+$s - \varepsilon < x_N \le x_n \le s$ for all $n \ge N$ by \cref{def:monotone}. So $x_n \to s$.
+The decreasing case follows by applying this to $-x_n$.
+\end{proof}
+
+\begin{definition}\label{def:subsequence}
+A \emph{subsequence} of $\seq{x}$ is a sequence $(x_{n_k})_{k \ge 1}$ where
+$n_1 < n_2 < n_3 < \cdots$.
+\end{definition}
+
+\begin{lemma}[Monotone subsequences]\label{lem:monotone-subseq}
+Every sequence has a monotone subsequence.
+\end{lemma}
+
+\begin{proof}
+Call $m$ a \emph{peak} if $x_m \ge x_n$ for all $n > m$. If there are infinitely many peaks
+$m_1 < m_2 < \cdots$, then $(x_{m_k})$ is decreasing. Otherwise let $n_1$ exceed every peak; since
+$n_1$ is not a peak there is $n_2 > n_1$ with $x_{n_2} > x_{n_1}$, and so on, giving an increasing
+subsequence in the sense of \cref{def:subsequence}.
+\end{proof}
+
+\begin{theorem}[Bolzano--Weierstrass]\label{thm:bw}
+Every bounded sequence has a convergent subsequence.
+\end{theorem}
+
+\begin{proof}
+A monotone subsequence exists and is bounded, so it converges by \cref{lem:monotone-subseq,thm:monotone}.
+\end{proof}
+
+\begin{definition}[Cauchy sequence]\label{def:cauchy}
+A sequence $\seq{x}$ is \emph{Cauchy} if for every $\varepsilon > 0$ there is $N$ such that
+$\abs{x_m - x_n} < \varepsilon$ for all $m, n \ge N$.
+\end{definition}
+
+\begin{proposition}\label{prop:cauchy-bounded}
+Every Cauchy sequence is bounded.
+\end{proposition}
+
+\begin{proof}
+With $\varepsilon = 1$ in \cref{def:cauchy}, $\abs{x_n} \le \abs{x_N} + 1$ for $n \ge N$ by
+\eqref{eq:triangle}; take the maximum with the finitely many earlier terms as in the proof of
+\cref{prop:conv-bounded}.
+\end{proof}
+
+\begin{lemma}\label{lem:cauchy-subseq}
+A Cauchy sequence with a subsequence converging to $L$ converges to $L$.
+\end{lemma}
+
+\begin{proof}
+Given $\varepsilon > 0$, pick $N$ from \cref{def:cauchy} for $\varepsilon/2$ and $k$ with
+$n_k \ge N$ and $\abs{x_{n_k} - L} < \varepsilon/2$. For $n \ge N$, \eqref{eq:triangle} gives
+$\abs{x_n - L} \le \abs{x_n - x_{n_k}} + \abs{x_{n_k} - L} < \varepsilon$.
+\end{proof}
+
+\begin{theorem}[Cauchy criterion]\label{thm:cauchy-criterion}
+A sequence of real numbers converges if and only if it is a Cauchy sequence.
+\end{theorem}
+
+\begin{intuition}{Why completeness matters}
+In $\Q$ the decimal truncations $1, 1.4, 1.41, 1.414, \dots$ of $\sqrt 2$ form a Cauchy sequence
+with no rational limit. \Cref{thm:cauchy-criterion} says this cannot happen in $\R$: completeness
+in the sense of suprema (\cref{ax:completeness}) is the same as completeness in the sense of Cauchy
+sequences.
+\end{intuition}
+
+The proof of the Cauchy criterion combines the three results just proved; we give it separately.
+
+\begin{proof}[Proof of \cref{thm:cauchy-criterion}]
+If $x_n \to L$, then for $m, n$ large both terms are within $\varepsilon/2$ of $L$, so
+$\abs{x_m - x_n} < \varepsilon$ by \eqref{eq:triangle}. Conversely, a Cauchy sequence is bounded by
+\cref{prop:cauchy-bounded}, so it has a convergent subsequence by \cref{thm:bw}, and therefore
+converges by \cref{lem:cauchy-subseq}.
+\end{proof}
+
+\section{Series}\label{sec:series}
+
+\begin{definition}\label{def:series}
+The series $\sum_{k=1}^\infty a_k$ \emph{converges} to $S$ if its partial sums
+$s_n = \sum_{k=1}^n a_k$ converge to $S$ in the sense of \cref{def:convergence}.
+\end{definition}
+
+\begin{proposition}[Geometric series]\label{prop:geometric}
+If $\abs{r} < 1$ then $\sum_{k=0}^\infty r^k = \dfrac{1}{1 - r}$.
+\end{proposition}
+
+\begin{proof}
+First $r^n \to 0$: the sequence $\abs{r}^n$ is decreasing and bounded below by $0$, so it has a
+limit $\ell$ by \cref{thm:monotone}; since $\abs{r}^{n+1} = \abs{r}\,\abs{r}^n$,
+\cref{thm:algebraic-limits}~\ref{item:alg-product} gives $\ell = \abs{r}\ell$, so $\ell = 0$.
+By \eqref{eq:geometric-sum} the partial sums are $(1 - r^{n+1})/(1 - r)$, which tend to $1/(1-r)$
+by \ref{item:alg-sum} and \ref{item:alg-product} of \cref{thm:algebraic-limits}.
+\end{proof}
+
+\begin{theorem}[Cauchy criterion for series]\label{thm:series-cauchy}
+$\sum a_k$ converges if and only if for every $\varepsilon > 0$ there is $N$ such that
+$\abs{a_{m+1} + \dots + a_n} < \varepsilon$ whenever $n > m \ge N$.
+\end{theorem}
+
+\begin{proof}
+The displayed sum is $s_n - s_m$, so the condition says the partial sums are Cauchy. Apply
+\cref{thm:cauchy-criterion} and \cref{def:series}.
+\end{proof}
+
+\begin{corollary}[Comparison test]\label{cor:comparison}
+If $\abs{a_k} \le b_k$ for all $k$ and $\sum b_k$ converges, then $\sum a_k$ converges.
+\end{corollary}
+
+\begin{proof}
+By repeated use of \eqref{eq:triangle},
+$\abs{a_{m+1} + \dots + a_n} \le b_{m+1} + \dots + b_n$, and the right side is small for large $m$
+by \cref{thm:series-cauchy} applied to $\sum b_k$. Apply \cref{thm:series-cauchy} again.
+\end{proof}
+
+\begin{corollary}\label{cor:absolute}
+If $\sum \abs{a_k}$ converges, so does $\sum a_k$.
+\end{corollary}
+
+\begin{proof}
+Take $b_k = \abs{a_k}$ in \cref{cor:comparison}.
+\end{proof}
+
+The following example is deliberately left without a label, so the parse report lists it as an
+unlabeled result.
+
+\begin{example}[The harmonic series]
+$\sum_{k=1}^\infty 1/k$ diverges. Grouping terms,
+$\frac{1}{2^j + 1} + \dots + \frac{1}{2^{j+1}} \ge 2^j \cdot \frac{1}{2^{j+1}} = \frac12$ for each
+$j$, so the condition of \cref{thm:series-cauchy} fails with $\varepsilon = \frac12$.
+\end{example}
+
+The table summarises the series met so far.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Series & Behaviour & Reason \\
+\hline
+$\sum r^k$, $\abs{r} < 1$ & converges to $1/(1-r)$ & \cref{prop:geometric} \\
+$\sum 1/k$ & diverges & harmonic series \\
+$\sum (-1)^k / 2^k$ & converges absolutely & \cref{cor:absolute} \\
+\hline
+\end{tabular}
+\end{center}

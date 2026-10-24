@@ -1,0 +1,20 @@
+{
+  "nodes": 3,
+  "node_ids": ["def:ind", "lem:m", "thm:e"],
+  "edges": [
+    ["def:ind", "thm:e", "proof"],
+    ["lem:m", "thm:e", "statement"]
+  ],
+  "edges_exact": true,
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 0,
+  "self_refs_dropped": 0,
+  "cycles": 0,
+  "numbers": {"def:ind": "1.1", "lem:m": "1.2", "thm:e": "1.3"},
+  "name_text_contains": {"def:ind": "of a", "thm:e": "property for"},
+  "must_render": ["The indicator", "of a set", "Tower", "property for", "This is important", "indicator"],
+  "must_not_render": ["\\term", "\\hl", "\\pair", "\\Ep", "\\argmax", "\\1"],
+  "no_math_errors": true,
+  "notes": "\\newcommand with [2][] default arg, nested macros (\\Ep uses \\E with an optional arg), \\def with #1#2, \\DeclareMathOperator(*), \\renewcommand\\P, \\providecommand, a digit-named \\1, a brace-less \\newcommand\\hl, text macros in theorem titles, \\cref inside \\text{} in a display (statement) and in align* (proof). lem:m is cited in the statement and the proof of thm:e: one edge, source statement. must_not_render is checked on visible text outside math; no_math_errors (no data-mjx-error, no red mtext from noundefined) applies only when MathJax ran."
+}

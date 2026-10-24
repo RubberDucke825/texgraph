@@ -1,0 +1,43 @@
+{
+  "main_file": "book.tex",
+  "nodes": 5,
+  "node_ids": ["def:set", "lem:a", "clm:x", "thm:main", "thm:two"],
+  "absent_node_ids": ["lem:old"],
+  "numbers": {
+    "def:set": "1.1",
+    "lem:a": "1.2",
+    "clm:x": "1.3",
+    "thm:main": "1.4",
+    "thm:two": "2.1"
+  },
+  "types": {
+    "claim": {"display": "Claim", "abbrev": "Clm", "counter": "theorem", "numbered": true},
+    "lemma": {"display": "Hilfssatz", "abbrev": "HS", "counter": "theorem", "numbered": true},
+    "definition": {"display": "Definition", "counter": "theorem", "numbered": true}
+  },
+  "absent_types": ["insight", "tikzpicture"],
+  "edges": [
+    ["def:set", "lem:a", "statement"],
+    ["lem:a", "clm:x", "statement"],
+    ["clm:x", "thm:main", "proof"],
+    ["lem:a", "thm:main", "proof"],
+    ["thm:main", "thm:two", "statement"]
+  ],
+  "edges_exact": true,
+  "xrefs": [
+    {"label": "def:set", "node_id": "def:set", "kind": "result"},
+    {"label": "lem:a", "node_id": "lem:a", "kind": "result"}
+  ],
+  "html_selectors_min": {"aside.callout.callout-insight": 1},
+  "must_render": ["Hilfssatz 1.2", "Claim 1.3", "Theorem 1.4", "Insight"],
+  "must_not_render": ["An old draft lemma", "Alternative front matter", "Note."],
+  "source_files": ["book.tex", "chapters/one.tex"],
+  "absent_source_files": ["drafts/old.tex", "alt.tex"],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "cycles": 0,
+  "warnings_not_mention": ["tikzpicture", "\\uses", "insight"],
+  "no_math_errors": true,
+  "verify": false,
+  "notes": "texgraph.toml overrides (CONTRACT 10). main = book.tex although alt.tex also has \\documentclass. exclude drops drafts/old.tex even though book.tex \\inputs it, so lem:old is absent and thm:main is 1.4, not 1.5. macro_files supplies \\R (MathJax must not flag it). ref_commands adds \\uses to the built-in reference commands (it extends, not replaces, the default list), so \\uses{lem:a} in thm:main's proof is an edge. [types.claim] turns the plain \\newenvironment{claim} into a numbered result type that shares (and steps) the theorem counter, so clm:x is 1.3. [types.lemma] overrides the book's lemma display/abbrev (header 'Hilfssatz 1.2'). [callouts] renders insight as aside.callout.callout-insight titled 'Insight' (the env's own \\newenvironment body, 'Note.', is not used); its \\cref{def:set} is a link, not an edge. ignore_envs: tikzpicture renders as source with no warning. Does not compile in LaTeX (\\uses, tikzpicture undefined), hence verify=false."
+}

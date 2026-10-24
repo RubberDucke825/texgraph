@@ -1,0 +1,50 @@
+/* texgraph — library.css: landing page listing cached books. Requires tokens.css + reader.css (shell, header, buttons). */
+
+.library { flex: 1; min-height: 0; overflow-y: auto; background: var(--bg); scrollbar-width: thin; }
+.library-inner { max-width: 920px; margin: 0 auto; padding: 56px var(--space-7) 96px; }
+.library-head { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-5); }
+.library-head h2 { margin: 0; font: 500 28px/1.2 var(--font-serif); letter-spacing: -0.01em; }
+.library-count { font: var(--text-ui-sm)/1 var(--font-sans); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+.book-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.book-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px var(--space-6);
+  padding: 18px var(--space-3); border-bottom: 1px solid var(--border);
+  transition: background-color .12s;
+}
+.book-row:hover { background: var(--surface); }
+.book-main { min-width: 0; }
+.book-title { margin: 0 0 4px; font: 600 18px/1.3 var(--font-serif); color: var(--fg); text-wrap: balance; }
+.book-path {
+  display: block; font: var(--text-ui-sm)/1.4 var(--font-mono); color: var(--fg-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.book-meta { display: grid; gap: 3px; justify-items: end; font: var(--text-ui-sm)/1.35 var(--font-sans); color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.book-stats { color: var(--fg); }
+.book-stats .bad { color: var(--bad); }
+.book-open {
+  display: inline-flex; align-items: center; height: var(--control-h); padding: 0 14px;
+  font: 600 var(--text-ui-sm)/1 var(--font-sans); color: var(--surface); background: var(--fg);
+  border: 1px solid var(--fg); border-radius: 6px; cursor: pointer; text-decoration: none;
+  transition: background-color .12s;
+}
+.book-open:hover { background: color-mix(in oklab, var(--fg) 85%, var(--surface)); }
+
+@media (max-width: 760px) {
+  .book-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .book-meta { grid-column: 1; justify-items: start; }
+  .book-open { grid-row: 1; grid-column: 2; }
+}
+
+/* empty state */
+.library-empty { max-width: 56ch; margin: 12vh auto 0; text-align: left; }
+.library-empty h2 { margin: 0 0 0.5em; font: 500 26px/1.25 var(--font-serif); }
+.library-empty p { margin: 0 0 1em; font: 17px/1.6 var(--font-serif); color: var(--fg); }
+.library-empty .hint { font: var(--text-ui)/1.5 var(--font-sans); color: var(--fg-muted); }
+.library-empty pre {
+  margin: 0 0 1.2em; padding: 12px 16px; overflow-x: auto;
+  font: 13px/1.6 var(--font-mono); color: var(--fg);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.library-empty pre .prompt { color: var(--fg-faint); user-select: none; }
+.library-empty code { font: 0.88em var(--font-mono); background: var(--surface-2); padding: 0.1em 0.3em; border-radius: var(--radius-sm); }

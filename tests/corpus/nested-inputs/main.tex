@@ -1,0 +1,16 @@
+\documentclass{book}
+\input{preamble.tex}
+% \includeonly{ch/a}
+% \input{ch/ghost}   (commented out and nonexistent: must be ignored)
+\begin{document}
+\chapter{One}\label{ch:one}
+\input{ch/a}
+\input{ch/missing}
+\chapter{Three}
+\begin{proposition}\label{prop:m}
+Back in the main file, after the includes.
+\end{proposition}
+\begin{proof}
+From \cref{thm:c}.
+\end{proof}
+\end{document}

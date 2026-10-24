@@ -1,0 +1,16 @@
+% Corpus case: book split with import / subfiles / \input@path, and tcolorbox theorems.
+\documentclass{book}
+\usepackage{amsmath,amsthm,import,subfiles}
+\usepackage{tcolorbox}\tcbuselibrary{theorems}
+\usepackage[capitalise,noabbrev]{cleveref}
+\newtcbtheorem[number within=chapter]{bigthm}{Big Theorem}{colback=white}{bt}
+\newtheorem{lemma}{Lemma}[chapter]
+\makeatletter
+\def\input@path{{inc/}}
+\makeatother
+\begin{document}
+\chapter{First}
+\import{parts/}{one}
+\subfile{sub/two}
+\input{three}
+\end{document}

@@ -1,0 +1,22 @@
+{
+  "nodes": 2,
+  "node_ids": ["thm:a", "lem:b"],
+  "edges": [["thm:a", "lem:b", "proof"]],
+  "edges_exact": true,
+  "labels": {"thm:a": ["thm:a", "item:a-iv"]},
+  "html_ids": ["item:a-iv"],
+  "html_selectors_min": {
+    "ol.enum[type=i][start=3]": 1,
+    "ol.enum[type=a]": 1,
+    "span.qed": 2
+  },
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 0,
+  "self_refs_dropped": 0,
+  "cycles": 0,
+  "numbers": {"thm:a": "1.1", "lem:b": "1.2"},
+  "must_render": ["The third item", "The fourth item, labeled", "second lettered", "Step one"],
+  "must_not_render": ["\\qedhere", "\\roman", "\\alph", "label=", "start=3"],
+  "notes": "enumitem options become <ol class=\"enum\" type=.. start=..> (CONTRACT 4). \\qedhere inside align*/equation* must disappear (each proof still ends with one span.qed). An \\item label inside a statement resolves to the result, so \\cref{item:a-iv} is an edge thm:a -> lem:b."
+}

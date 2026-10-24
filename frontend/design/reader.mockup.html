@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>a { color: var(--link); } a:hover { color: var(--link-hover); }</style>
+</helmet>
+<div class="app" ref="{{ appRef }}">
+  <header class="app-header">
+    <h1 class="app-title">Stochastic Calculus for Quants</h1>
+    <span class="parse-status">107 results · 210 edges · 0 unresolved</span>
+    <div class="app-actions">
+      <button data-testid="proofs-toggle" aria-pressed="{{ proofsCollapsed }}" onClick="{{ toggleProofs }}">{{ proofsLabel }}</button>
+      <button data-testid="theme-toggle" onClick="{{ toggleTheme }}">{{ themeLabel }}</button>
+    </div>
+  </header>
+  <div class="split">
+    <div class="split-left">
+      <main class="reader" data-testid="reader" ref="{{ readerRef }}">
+        <article class="book-root">
+          <h1 class="chapter" data-number="1">Probability foundations</h1>
+          <p>This chapter collects the measure-theoretic tools used throughout the book. Section 1.6 treats independence; Section 1.7 applies the machinery to the first passage times of Brownian motion.</p>
+
+          <h2 class="section" data-number="1.6">Independence</h2>
+          <p>Throughout, \((\Omega, \mathcal{F}, \mathbb{P})\) is a probability space. Independence is defined for σ-algebras first; independence of events and of random variables is the special case of the σ-algebras they generate.</p>
+
+          <h3 class="subsection" data-number="1.6.3">Characterizations of independence</h3>
+
+          <section class="result" data-type="definition" id="def-1-40">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Definition</span> <span class="result-number">1.40</span> <span class="result-name">(Independent σ-algebras)</span></div>
+            <div class="result-body">
+              <p>Sub-σ-algebras \(\mathcal{G}_1, \dots, \mathcal{G}_n \subseteq \mathcal{F}\) are <em>independent</em> if</p>
+              <div class="equation" id="eq-1-12">\[ \mathbb{P}(A_1 \cap \dots \cap A_n) = \prod_{k=1}^{n} \mathbb{P}(A_k) \qquad \text{for all } A_k \in \mathcal{G}_k. \]<span class="eqno">(1.12)</span></div>
+              <p>Random variables \(X_1, \dots, X_n\) are independent if \(\sigma(X_1), \dots, \sigma(X_n)\) are.</p>
+            </div>
+          </section>
+
+          <section class="result" data-type="theorem" id="thm-1-42">
+            <div class="result-header {{ demoHoverCls }}" role="button" tabIndex="0"><span class="result-kind">Theorem</span> <span class="result-number">1.42</span> <span class="result-name">(Characterizations of independence)</span></div>
+            <div class="result-body">
+              <p>For real random variables \(X_1, \dots, X_n\) the following are equivalent:</p>
+              <ol class="enum enum-labeled">
+                <li data-label="(i)">\(X_1, \dots, X_n\) are independent;</li>
+                <li data-label="(ii)">for all \(x_1, \dots, x_n \in \mathbb{R}\),
+                  <div class="equation" id="eq-1-13">\[ \mathbb{P}(X_1 \le x_1, \dots, X_n \le x_n) = \prod_{k=1}^{n} \mathbb{P}(X_k \le x_k); \]<span class="eqno">(1.13)</span></div>
+                </li>
+                <li data-label="(iii)">\(\mathbb{E}\big[\prod_{k} f_k(X_k)\big] = \prod_{k} \mathbb{E}\, f_k(X_k)\) for all bounded measurable \(f_1, \dots, f_n\).</li>
+              </ol>
+            </div>
+          </section>
+          <div class="proof">
+            <div class="proof-header"><button class="proof-toggle" data-testid="proof-toggle" aria-label="Toggle proof" aria-expanded="true"></button><span>Proof.</span></div>
+            <div class="proof-body">
+              <p>(i) ⇒ (ii) is <a class="xref" href="#eq-1-12">(1.12)</a> applied to \(A_k = \{X_k \le x_k\}\). For (ii) ⇒ (i), the half-lines \(\{X_1 \le x\}\) form a π-system generating \(\sigma(X_1)\), so by the Uniqueness Lemma (<a class="xref" href="#lem-1-37">Lemma 1.37</a>) the finite measures \(A \mapsto \mathbb{P}(A \cap B)\) and \(A \mapsto \mathbb{P}(A)\,\mathbb{P}(B)\) agree on \(\sigma(X_1)\). Repeating the argument in each coordinate gives</p>
+              <div class="equation">\[ \mathbb{P}\Big(\bigcap_{k=1}^{n} \{X_k \in B_k\}\Big) = \prod_{k=1}^{n} \mathbb{P}(X_k \in B_k) \qquad \text{for all Borel } B_k. \]</div>
+              <p>For (i) ⇒ (iii) approximate each \(f_k\) by simple functions and apply <a class="xref" href="#thm-1-38">Theorem 1.38</a>; (iii) ⇒ (ii) is the case \(f_k = \mathbf{1}_{(-\infty, x_k]}\). <span class="qed">□</span></p>
+            </div>
+          </div>
+
+          <div class="remark"><p><span class="remark-kind">Remark</span> <span class="remark-name">(Pairwise is not enough).</span> Independence of every pair \(X_i, X_j\) does not imply independence of \(X_1, \dots, X_n\); see <a class="xref" href="#ex-1-45">Example 1.45</a>.</p></div>
+
+          <aside class="callout callout-intuition">
+            <div class="callout-title">Intuition: Factorization on a generating family</div>
+            <p><a class="xref" href="#thm-1-42">Theorem 1.42</a> says independence can be checked on any π-system that generates each \(\sigma(X_k)\). For real random variables the half-lines \((-\infty, x]\) suffice, which is why a joint distribution function that factors, as in <a class="xref" href="#eq-1-13">(1.13)</a>, already settles the question.</p>
+          </aside>
+
+          <section class="result" data-type="lemma" id="lem-1-43">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Lemma</span> <span class="result-number">1.43</span> <span class="result-name">(Functions of independent variables)</span></div>
+            <div class="result-body"><p>If \(X_1, \dots, X_n\) are independent and \(g_1, \dots, g_n\) are Borel functions, then \(g_1(X_1), \dots, g_n(X_n)\) are independent.</p></div>
+          </section>
+          <div class="proof collapsed">
+            <div class="proof-header"><button class="proof-toggle" data-testid="proof-toggle" aria-label="Toggle proof" aria-expanded="false"></button><span>Proof.</span></div>
+            <div class="proof-body"><p>\(\sigma(g_k(X_k)) \subseteq \sigma(X_k)\), and <a class="xref" href="#eq-1-12">(1.12)</a> passes to sub-σ-algebras. <span class="qed">□</span></p></div>
+          </div>
+
+          <aside class="callout callout-pitfall">
+            <div class="callout-title">Pitfall: Uncorrelated is not independent</div>
+            <p>If \(X \sim N(0,1)\) and \(Y = X^2\), then \(\operatorname{Cov}(X, Y) = \mathbb{E}X^3 = 0\), yet \(Y\) is a function of \(X\). Condition (iii) of <a class="xref" href="#thm-1-42">Theorem 1.42</a> must hold for all bounded \(f_k\), not only for \(f_k(x) = x\).</p>
+          </aside>
+
+          <section class="result" data-type="corollary" id="cor-1-44">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Corollary</span> <span class="result-number">1.44</span> <span class="result-name">(Product of expectations)</span></div>
+            <div class="result-body"><p>If \(X, Y\) are independent and integrable, then \(XY\) is integrable and \(\mathbb{E}[XY] = \mathbb{E}X\,\mathbb{E}Y\).</p></div>
+          </section>
+
+          <section class="result" data-type="example" id="ex-1-45">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Example</span> <span class="result-number">1.45</span> <span class="result-name">(Pairwise but not mutually independent)</span></div>
+            <div class="result-body">
+              <p>Let \(\xi_1, \xi_2\) be independent fair signs and \(\xi_3 = \xi_1 \xi_2\). Each pair is independent, but</p>
+              <div class="equation" id="eq-1-14">\[ \mathbb{P}(\xi_1 = 1,\ \xi_2 = 1,\ \xi_3 = 1) = \mathbb{P}(\xi_1 = 1,\ \xi_2 = 1) = \tfrac14 \;\neq\; \tfrac18 = \mathbb{P}(\xi_1 = 1)\,\mathbb{P}(\xi_2 = 1)\,\mathbb{P}(\xi_3 = 1) = \prod_{k=1}^{3} \mathbb{P}(\xi_k = 1). \]<span class="eqno">(1.14)</span></div>
+            </div>
+          </section>
+
+          <section class="result {{ demoFlashCls }}" data-type="claim" id="claim-1-46">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Claim</span> <span class="result-number">1.46</span> <span class="result-name">(Nonnegative case)</span></div>
+            <div class="result-body"><p>For independent \(X, Y \ge 0\), \(\mathbb{E}[XY] = \mathbb{E}X\,\mathbb{E}Y\) in \([0, \infty]\), without any integrability assumption.</p></div>
+          </section>
+
+          <aside class="callout callout-quant">
+            <div class="callout-title">Quant Lens: Residuals in a factor model</div>
+            <p>In a one-factor model \(R_i = \beta_i F + \varepsilon_i\) the residuals are assumed independent of \(F\) and of each other. Condition (iii) of <a class="xref" href="#thm-1-42">Theorem 1.42</a> is what lets a basket payoff \(\prod_i f_i(\varepsilon_i)\) be priced as a product of single-name expectations.</p>
+          </aside>
+
+          <aside class="callout callout-history">
+            <div class="callout-title">Historical note</div>
+            <p>Defining independence by factorization over σ-algebras goes back to Kolmogorov's 1933 monograph; earlier treatments worked with events only.</p>
+          </aside>
+
+          <p>The extension to infinite families is treated in Section <a class="xref xref-unresolved" title="Unresolved: \ref{sec:kolmogorov-ext}">??</a>, together with the zero–one law <span class="tex-unknown">\zeroone{\mathcal{T}}</span>.</p>
+
+          <h2 class="section" data-number="1.7">First passage times of Brownian motion</h2>
+          <p>Let \(W\) be a standard Brownian motion (<a class="xref" href="#def-1-12">Definition 1.12</a>) and, for \(m \neq 0\), let \(\tau_m = \inf\{t \ge 0 : W(t) = m\}\) be its first passage time to level \(m\).</p>
+
+          <section class="result" data-type="theorem" id="thm-1-101">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Theorem</span> <span class="result-number">1.101</span> <span class="result-name">(Laplace transform of \(\tau_m\))</span></div>
+            <div class="result-body">
+              <p>For \(m \neq 0\),</p>
+              <div class="equation" id="eq-1-31">\[ \mathbb{E}\, e^{-\alpha \tau_m} = e^{-|m|\sqrt{2\alpha}} \qquad \text{for all } \alpha > 0. \]<span class="eqno">(1.31)</span></div>
+            </div>
+          </section>
+          <div class="proof">
+            <div class="proof-header"><button class="proof-toggle" data-testid="proof-toggle" aria-label="Toggle proof" aria-expanded="true"></button><span>Proof.</span></div>
+            <div class="proof-body">
+              <p><em>Step 1.</em> For \(\lambda > 0\) the process \(\exp\big(\lambda W(t) - \tfrac12 \lambda^2 t\big)\) is a martingale, and so is its stopped version at \(\tau_m\), which is bounded by \(e^{\lambda m}\) for \(m > 0\).</p>
+              <p><em>Step 2.</em> Letting \(t \to \infty\) by dominated convergence and using \(W(\tau_m) = m\) gives \(\mathbb{E}\, e^{-\lambda^2 \tau_m / 2} = e^{-\lambda m}\). Put \(\lambda = \sqrt{2\alpha}\); the case \(m &lt; 0\) follows by symmetry, so</p>
+              <div class="equation">\[ \mathbb{E}\, e^{-\alpha\tau_m} = e^{-|m|\sqrt{2\alpha}}. \]</div>
+              <span class="qed">□</span>
+            </div>
+          </div>
+
+          <aside class="callout callout-intuition">
+            <div class="callout-title">Intuition: Certain to arrive, but not on average</div>
+            <p>Brownian motion reaches every level with probability one, yet the expected waiting time is infinite. The reason is a heavy tail: most paths reach \(m\) reasonably fast, but the paths that first wander away in the wrong direction can take extremely long to come back. The density of \(\tau_m\) found below decays like \(t^{-3/2}\), which is integrable, so \(\tau_m\) is finite, but \(t \cdot t^{-3/2} = t^{-1/2}\) is not integrable at infinity, so \(\mathbb{E}\tau_m = \infty\).</p>
+          </aside>
+
+          <section class="result" data-type="theorem" id="thm-1-103">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Theorem</span> <span class="result-number">1.103</span> <span class="result-name">(Density of the first passage time)</span></div>
+            <div class="result-body">
+              <p>For \(m \neq 0\), \(\tau_m\) has the density</p>
+              <div class="equation">\[ f_{\tau_m}(t) = \frac{|m|}{t\sqrt{2\pi t}} \exp\Big(-\frac{m^2}{2t}\Big), \qquad t > 0. \]</div>
+            </div>
+          </section>
+          <p>The density could in principle be read off from <a class="xref" href="#thm-1-101">Theorem 1.101</a> by inverting the Laplace transform, but that inversion is not elementary. We derive the density directly from the reflection principle instead: the proof is given in <a class="xref" href="#thm-1-105">Theorem 1.105</a> below. The two descriptions of \(\tau_m\) look different, and the remark after that theorem explains why they agree.</p>
+
+          <section class="result" data-type="theorem" id="thm-1-104">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Theorem</span> <span class="result-number">1.104</span> <span class="result-name">(Reflection equality)</span></div>
+            <div class="result-body">
+              <p>Let \(m > 0\) and \(M(t) = \max_{s \le t} W(s)\). For every \(t > 0\) and \(a \le m\),</p>
+              <div class="equation" id="eq-1-33">\[ \mathbb{P}\big(M(t) \ge m,\ W(t) \le a\big) = \mathbb{P}\big(W(t) \ge 2m - a\big). \]<span class="eqno">(1.33)</span></div>
+              <p>In particular \(\mathbb{P}(M(t) \ge m) = 2\,\mathbb{P}(W(t) \ge m)\).</p>
+            </div>
+          </section>
+          <div class="proof collapsed">
+            <div class="proof-header"><button class="proof-toggle" data-testid="proof-toggle" aria-label="Toggle proof" aria-expanded="false"></button><span>Proof.</span></div>
+            <div class="proof-body"><p>Apply the strong Markov property (<a class="xref" href="#prop-1-88">Proposition 1.88</a>) at \(\tau_m\) and reflect the path after \(\tau_m\) about level \(m\). <span class="qed">□</span></p></div>
+          </div>
+
+          <section class="result" data-type="theorem" id="thm-1-106">
+            <div class="result-header" role="button" tabIndex="0"><span class="result-kind">Theorem</span> <span class="result-number">1.106</span> <span class="result-name">(Joint density of the maximum and the endpoint)</span></div>
+            <div class="result-body">
+              <p>For \(t > 0\) the pair \((M(t), W(t))\) has the density</p>
+              <div class="equation">\[ f(m, w) = \frac{2(2m - w)}{t\sqrt{2\pi t}} \exp\Big(-\frac{(2m - w)^2}{2t}\Big), \qquad m > 0,\ w \le m. \]</div>
+            </div>
+          </section>
+        </article>
+      </main>
+    </div>
+
+    <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="divider" data-testid="divider" role="separator" aria-orientation="vertical"></div>
+      <aside class="side-panel" style="{{ panelStyle }}">
+        <button class="panel-close" aria-label="Close panel" onClick="{{ closePanel }}">×</button>
+        <div class="dag-root" data-testid="dag-panel">
+          <div class="dag-topbar">
+            <div class="dag-row">
+              <div class="dag-where">
+                <button class="dag-back" data-testid="back-to-origin" disabled="{{ backDisabled }}">← Back to Thm 1.106</button>
+                <nav class="dag-crumbs" aria-label="Visited results" ref="{{ crumbsRef }}">
+                  <span class="dag-crumb-wrap"><button class="dag-crumb" data-testid="crumb">Thm 1.106</button><span class="dag-crumb-sep">›</span></span>
+                  <span class="dag-crumb-wrap"><button class="dag-crumb" data-testid="crumb">Thm 1.105</button><span class="dag-crumb-sep">›</span></span>
+                  <span class="dag-crumb-wrap"><button class="dag-crumb dag-crumb-current" data-testid="crumb" aria-current="page">{{ currentCrumb }}</button></span>
+                </nav>
+              </div>
+            </div>
+            <div class="dag-row dag-controls">
+              <button class="dag-mode" data-testid="mode-toggle" onClick="{{ toggleMode }}"><span class="{{ modeDepsCls }}">Depends on</span><span class="{{ modeUsedCls }}">Used by</span></button>
+              <label class="dag-depth">Depth <input type="range" min="1" max="3" step="1" value="{{ depth }}" onChange="{{ onDepth }}" data-testid="depth-slider"><span class="dag-depth-val">{{ depthLabel }}</span></label>
+              <label class="dag-check"><input type="checkbox" checked="{{ directOnly }}" onChange="{{ onDirect }}" data-testid="direct-only">Direct only</label>
+              <sc-if value="{{ isCycle }}" hint-placeholder-val="{{ false }}"><span class="dag-cycle" title="The dependency graph contains a cycle">cycle detected</span></sc-if>
+            </div>
+          </div>
+
+          <sc-if value="{{ isUnknown }}" hint-placeholder-val="{{ false }}">
+            <div class="dag-message"><strong>Unknown result</strong>The reference <code>thm:first-pasage</code> does not match any result in this book.</div>
+          </sc-if>
+
+          <sc-if value="{{ hasGraph }}" hint-placeholder-val="{{ true }}">
+            <div class="dag-canvas" data-testid="dag-canvas" data-lod="{{ lod }}" ref="{{ canvasRef }}">
+              <div class="react-flow">
+                <div class="react-flow__background"></div>
+                <div class="react-flow__viewport" style="{{ viewportStyle }}">
+                  <sc-for list="{{ edges }}" as="e" hint-placeholder-count="0">
+                    <svg class="react-flow__edges" width="1" height="1"><g class="{{ e.cls }}" data-testid="dag-edge"><path class="react-flow__edge-path" d="{{ e.d }}"></path><path class="{{ e.arrowCls }}" d="{{ e.arrow }}"></path></g></svg>
+                  </sc-for>
+                  <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="0">
+                    <div class="{{ n.wrapCls }}" style="{{ n.pos }}" data-id="{{ n.id }}">
+                      <div class="{{ n.cls }}" data-testid="dag-node">
+                        <div class="dag-node-label">{{ n.label }}</div>
+                        <div class="dag-node-name">{{ n.name }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div class="react-flow__panel top right dag-canvas-tools">
+                  <button aria-label="Zoom in" onClick="{{ zoomIn }}">+</button>
+                  <button aria-label="Zoom out" onClick="{{ zoomOut }}">−</button>
+                  <button data-testid="fit-view" aria-label="Fit view" onClick="{{ fitView }}">FIT</button>
+                </div>
+                <div class="react-flow__panel bottom right dag-mapdock">
+                  <button data-testid="minimap-toggle" onClick="{{ toggleMap }}">{{ mapLabel }}</button>
+                  <sc-if value="{{ mapShown }}" hint-placeholder-val="{{ true }}">
+                    <div class="react-flow__minimap">
+                      <sc-for list="{{ mm }}" as="m" hint-placeholder-count="0"><span class="{{ m.cls }}" style="{{ m.style }}"></span></sc-for>
+                      <span class="dag-mm-view" style="{{ mmView }}"></span>
+                    </div>
+                  </sc-if>
+                </div>
+                <div class="react-flow__attribution"><a href="https://reactflow.dev" target="_blank" rel="noreferrer">React Flow</a></div>
+              </div>
+              <sc-if value="{{ isRoot }}" hint-placeholder-val="{{ false }}"><div class="dag-note">No dependencies: this is a root result</div></sc-if>
+            </div>
+
+            <div class="dag-legend">
+              <span class="dag-legend-item"><svg width="18" height="6"><line x1="0" y1="3" x2="18" y2="3" class="dag-legend-line"></line></svg>in statement</span>
+              <span class="dag-legend-item"><svg width="18" height="6"><line x1="0" y1="3" x2="18" y2="3" class="dag-legend-line dashed"></line></svg>in proof</span>
+              <span class="dag-legend-sep"></span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-theorem"></span>Theorem</span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-proposition"></span>Proposition</span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-lemma"></span>Lemma</span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-corollary"></span>Corollary</span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-definition"></span>Definition</span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-example"></span>Example</span>
+              <span class="dag-legend-sep"></span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-dyn hue-352"></span>Claim</span>
+              <span class="dag-legend-item"><span class="dag-swatch dag-type-dyn hue-95"></span>Fact</span>
+            </div>
+
+            <sc-if value="{{ pinnedShown }}" hint-placeholder-val="{{ true }}">
+              <section class="dag-pinned dag-type-theorem" data-testid="pinned">
+                <div class="dag-pinned-head">
+                  <span class="dag-pinned-label">Theorem 1.101</span>
+                  <span class="dag-pinned-name">(Laplace transform of \(\tau_m\))</span>
+                  <div class="dag-pinned-actions">
+                    <button data-testid="reroot">Re-root here</button>
+                    <button data-testid="jump-to-text">Jump to in text</button>
+                    <button data-testid="unpin" onClick="{{ unpin }}">Unpin</button>
+                  </div>
+                </div>
+                <div class="dag-pinned-body dag-statement">
+                  <p>For \(m \neq 0\),</p>
+                  <div class="equation">\[ \mathbb{E}\, e^{-\alpha \tau_m} = e^{-|m|\sqrt{2\alpha}} \qquad \text{for all } \alpha > 0. \]<span class="eqno">(1.31)</span></div>
+                  <details class="dag-proof"><summary>Show proof</summary><div><p>For \(\lambda > 0\) the stopped process \(\exp\big(\lambda W(t \wedge \tau_m) - \tfrac12 \lambda^2 (t \wedge \tau_m)\big)\) is a bounded martingale when \(m > 0\). Letting \(t \to \infty\) by dominated convergence gives \(\mathbb{E}\, e^{-\lambda^2 \tau_m / 2} = e^{-\lambda m}\); put \(\lambda = \sqrt{2\alpha}\) and use symmetry for \(m &lt; 0\). <span class="qed">□</span></p></div></details>
+                </div>
+              </section>
+            </sc-if>
+          </sc-if>
+        </div>
+      </aside>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ showPopover }}" hint-placeholder-val="{{ false }}">
+    <div class="dag-popover dag-type-theorem" data-testid="popover" style="{{ popoverStyle }}">
+      <div class="dag-popover-head"><span class="dag-popover-label">Theorem 1.104</span><span class="dag-popover-name">(Reflection equality)</span></div>
+      <div class="dag-statement">
+        <p>Let \(m > 0\) and \(M(t) = \max_{s \le t} W(s)\). For every \(t > 0\) and \(a \le m\),</p>
+        <div class="equation">\[ \mathbb{P}\big(M(t) \ge m,\ W(t) \le a\big) = \mathbb{P}\big(W(t) \ge 2m - a\big). \]<span class="eqno">(1.33)</span></div>
+        <p>In particular \(\mathbb{P}(M(t) \ge m) = 2\,\mathbb{P}(W(t) \ge m)\), so \(M(t)\) has the same law as \(|W(t)|\).</p>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;panel&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;closed&quot;,&quot;open&quot;],&quot;default&quot;:&quot;closed&quot;,&quot;tsType&quot;:&quot;'closed' | 'open'&quot;,&quot;section&quot;:&quot;State&quot;},&quot;panelWidth&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;38%&quot;,&quot;440px&quot;],&quot;default&quot;:&quot;38%&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;},&quot;panelState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normal&quot;,&quot;root&quot;,&quot;unknown&quot;,&quot;cycle&quot;],&quot;default&quot;:&quot;normal&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;State&quot;},&quot;popover&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;State&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;system&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;system&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;demoStates&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Look&quot;}}">
+class Component extends DCLogic {
+  state = { panelOpen: null, theme: null, proofsCollapsed: false, mode: 'deps', depth: 3, directOnly: false, view: null, cv: null, mapHidden: false, pinned: true };
+  appRef = React.createRef();
+  readerRef = React.createRef();
+  canvasRef = React.createRef();
+  crumbsRef = React.createRef();
+
+  NH = 70;
+  NODES = [
+    { id: 'C', label: 'Fact 1.8', name: 'Dynkin\u2019s \\(\\pi\\)\u2013\\(\\lambda\\) theorem', type: 'dyn', hue: 95, x: 0, y: 0, d: 3 },
+    { id: 'A', label: 'Def 1.12', name: 'Brownian motion', type: 'definition', x: 354, y: 0, d: 3 },
+    { id: 'F', label: 'Lem 1.37', name: 'Uniqueness Lemma', type: 'lemma', x: 0, y: 132, d: 2 },
+    { id: 'D', label: 'Prop 1.88', name: 'Strong Markov property', type: 'proposition', x: 236, y: 132, d: 2 },
+    { id: 'E', label: 'Def 1.94', name: 'First passage time \\(\\tau_m\\)', type: 'definition', x: 472, y: 132, d: 2 },
+    { id: 'H', label: 'Thm 1.104', name: 'Reflection equality', type: 'theorem', x: 0, y: 264, d: 1, direct: true },
+    { id: 'G', label: 'Thm 1.101', name: 'Laplace transform of \\(\\tau_m\\)', type: 'theorem', x: 236, y: 264, d: 1, direct: true },
+    { id: 'B', label: 'Thm 1.29', name: 'Monotone Convergence, MCT', type: 'theorem', x: 472, y: 264, d: 1, direct: true },
+    { id: 'R', label: 'Thm 1.103', name: 'Density of the first passage time', type: 'theorem', x: 236, y: 396, d: 0, root: true }
+  ];
+  EDGES = [['C', 'F', 's'], ['A', 'D', 's'], ['A', 'E', 's'], ['F', 'H', 'p'], ['D', 'H', 'p'], ['E', 'H', 's'], ['D', 'G', 'p'], ['E', 'G', 's'], ['H', 'R', 'p'], ['G', 'R', 's'], ['B', 'R', 'p']];
+
+  param(k) { try { return new URLSearchParams(location.hash.slice(1)).get(k) ?? new URLSearchParams(location.search).get(k); } catch (e) { return null; } }
+  pick(k, prop, dflt) { return this.param(k) ?? this.props[prop] ?? dflt; }
+  isOpen() { return this.state.panelOpen ?? (this.pick('panel', 'panel', 'closed') === 'open'); }
+  pstate() { return this.pick('state', 'panelState', 'normal'); }
+  themeVal() { return this.state.theme ?? this.pick('theme', 'theme', 'system'); }
+  isDark() { const t = this.themeVal(); return t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); }
+  dEff() { return this.state.directOnly ? 1 : this.state.depth; }
+  graph() {
+    if (this.pstate() === 'root') return { nodes: [{ id: 'A', label: 'Def 1.12', name: 'Brownian motion', type: 'definition', x: 0, y: 0, d: 0, root: true }], edges: [] };
+    return { nodes: this.NODES, edges: this.EDGES };
+  }
+
+  applyTheme() {
+    const t = this.themeVal(), r = document.documentElement;
+    if (t === 'light' || t === 'dark') { if (r.getAttribute('data-theme') !== t) r.setAttribute('data-theme', t); }
+    else r.removeAttribute('data-theme');
+  }
+
+  componentDidMount() { this.update(); }
+  componentDidUpdate() { this.update(); }
+  update() {
+    this.applyTheme();
+    const app = this.appRef.current;
+    this._gen = this._gen || 0;
+    if (app && app !== this._app) { this._app = app; this._gen++; app.addEventListener('click', this.onAppClick); }
+    const rd = this.readerRef.current;
+    if (rd && rd !== this._rd) {
+      this._rd = rd; this._gen++; this._scrolled = false;
+      if (this._rro) this._rro.disconnect();
+      this._rro = new ResizeObserver(() => this.markScrollables()); this._rro.observe(rd);
+    }
+    const sig = [this._gen, this.isOpen(), this.state.pinned, !!this._popShown, !!this.canvasRef.current].join();
+    if (sig !== this._sig) { this._sig = sig; this.scheduleTypeset(); }
+    this.ensureCanvas();
+    this.syncSelection();
+  }
+  scheduleTypeset() {
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => {
+      const app = this.appRef.current;
+      if (!app || !window.tg) { this.scheduleTypeset(); return; }
+      window.tg.typeset(app).then(() => this.afterTypeset());
+    }, 40);
+  }
+  componentWillUnmount() {
+    clearTimeout(this._tt);
+    if (this._ro) this._ro.disconnect();
+    if (this._rro) this._rro.disconnect();
+  }
+
+  afterTypeset() {
+    this.markScrollables();
+    this.syncSelection();
+    const rd = this.readerRef.current;
+    if (!this._scrolled && rd) {
+      this._scrolled = true;
+      const sp = this.param('scroll');
+      const target = this.isOpen() ? rd.querySelector('#thm-1-103') : (sp ? rd.querySelector('#' + sp) : null);
+      if (target) {
+        const off = target.getBoundingClientRect().top - rd.getBoundingClientRect().top + rd.scrollTop;
+        rd.scrollTop = this.isOpen() ? off - rd.clientHeight * 0.42 : off - 24;
+      }
+    }
+    const cr = this.crumbsRef.current;
+    if (cr) cr.scrollLeft = cr.scrollWidth;
+    if (this._fitted !== this.canvasRef.current) { this._fitted = this.canvasRef.current; this.fit(); }
+  }
+
+  markScrollables() {
+    const rd = this.readerRef.current;
+    if (!rd) return;
+    rd.querySelectorAll('.equation, mjx-container[display="true"]').forEach(el => {
+      if (el.parentElement && el.parentElement.classList.contains('equation')) return;
+      const upd = () => {
+        const sc = el.scrollWidth > el.clientWidth + 1;
+        el.classList.toggle('is-scrollable', sc);
+        el.classList.toggle('at-end', !sc || el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
+      };
+      upd();
+      if (!el._tg) { el._tg = 1; el.addEventListener('scroll', upd); }
+    });
+  }
+
+  syncSelection() {
+    const rd = this.readerRef.current;
+    if (!rd) return;
+    if (this.isOpen()) {
+      if (!rd.querySelector('.result.is-selected')) {
+        const el = rd.querySelector('#' + (this._sel || 'thm-1-103'));
+        if (el) el.classList.add('is-selected');
+      }
+    } else rd.querySelectorAll('.result.is-selected').forEach(e => e.classList.remove('is-selected'));
+  }
+
+  jumpTo(el) {
+    const rd = this.readerRef.current;
+    const off = el.getBoundingClientRect().top - rd.getBoundingClientRect().top + rd.scrollTop;
+    rd.scrollTo({ top: off - rd.clientHeight * 0.25, behavior: 'smooth' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    clearTimeout(el._ft); el._ft = setTimeout(() => el.classList.remove('flash'), 1500);
+  }
+
+  onAppClick = (e) => {
+    const t = e.target;
+    const rd = this.readerRef.current;
+    const hdr = t.closest('.result-header');
+    if (hdr && rd && rd.contains(hdr)) {
+      const res = hdr.closest('.result');
+      rd.querySelectorAll('.result.is-selected').forEach(x => x.classList.remove('is-selected'));
+      res.classList.add('is-selected');
+      this._sel = res.id;
+      if (!this.isOpen()) this.setState({ panelOpen: true });
+      return;
+    }
+    const pt = t.closest('.proof-toggle');
+    if (pt) { const p = pt.closest('.proof'); const c = p.classList.toggle('collapsed'); pt.setAttribute('aria-expanded', String(!c)); return; }
+    const x = t.closest('a.xref');
+    if (x) {
+      e.preventDefault();
+      if (x.classList.contains('xref-unresolved')) return;
+      const id = (x.getAttribute('href') || '').slice(1);
+      const el = id && rd && rd.querySelector('#' + CSS.escape(id));
+      if (el) this.jumpTo(el);
+      return;
+    }
+    if (t.closest('[data-testid="jump-to-text"]')) { const el = rd && rd.querySelector('#thm-1-101'); if (el) this.jumpTo(el); return; }
+    const nd = t.closest('.react-flow__node');
+    if (nd && !this._dragged && nd.getAttribute('data-id') === 'G' && !this.state.pinned) this.setState({ pinned: true });
+  };
+
+  ensureCanvas() {
+    const cv = this.canvasRef.current;
+    if (cv === this._cv) return;
+    if (this._ro) this._ro.disconnect();
+    this._cv = cv;
+    if (!cv) return;
+    this._ro = new ResizeObserver(() => this.fit());
+    this._ro.observe(cv);
+    cv.addEventListener('wheel', this.onWheel, { passive: false });
+    cv.addEventListener('pointerdown', this.onDown);
+  }
+
+  fit = () => {
+    const cv = this.canvasRef.current;
+    if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dE = this.dEff();
+    const vis = this.graph().nodes.filter(n => n.d <= dE);
+    const minX = Math.min(...vis.map(n => n.x)), maxX = Math.max(...vis.map(n => n.x + 200));
+    const minY = Math.min(...vis.map(n => n.y)), maxY = Math.max(...vis.map(n => n.y + this.NH));
+    const pl = 28, pr = 52, pt = 30, pb = 30;
+    const gw = maxX - minX, gh = maxY - minY;
+    const k = Math.max(0.2, Math.min((r.width - pl - pr) / gw, (r.height - pt - pb) / gh, 1.1));
+    const x = pl + ((r.width - pl - pr) - gw * k) / 2 - minX * k;
+    const y = pt + ((r.height - pt - pb) - gh * k) / 2 - minY * k;
+    this.setState({ view: { x, y, k }, cv: { left: r.left, top: r.top, w: r.width, h: r.height } });
+  };
+
+  zoom = (f, px, py) => {
+    const v = this.state.view, c = this.state.cv;
+    if (!v || !c) return;
+    if (px == null) { px = c.w / 2; py = c.h / 2; }
+    const k = Math.min(2, Math.max(0.2, v.k * f));
+    this.setState({ view: { k, x: px - (px - v.x) * k / v.k, y: py - (py - v.y) * k / v.k } });
+  };
+  onWheel = (e) => {
+    e.preventDefault();
+    const r = this.canvasRef.current.getBoundingClientRect();
+    this.zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  };
+  onDown = (e) => {
+    if (e.target.closest('button, .react-flow__panel, a')) return;
+    const v0 = this.state.view;
+    if (!v0) return;
+    const sx = e.clientX, sy = e.clientY;
+    this._dragged = false;
+    const mv = (ev) => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) this._dragged = true;
+      this.setState({ view: { k: v0.k, x: v0.x + dx, y: v0.y + dy } });
+    };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); setTimeout(() => { this._dragged = false; }, 0); };
+    window.addEventListener('pointermove', mv);
+    window.addEventListener('pointerup', up);
+  };
+
+  renderVals() {
+    const open = this.isOpen();
+    const st = this.pstate();
+    const { nodes, edges } = this.graph();
+    const dE = this.dEff();
+    const vis = new Set(nodes.filter(n => n.d <= dE).map(n => n.id));
+    const byId = {};
+    nodes.forEach(n => { byId[n.id] = n; });
+    const NH = this.NH;
+    const pinnedShown = this.state.pinned && st === 'normal';
+
+    const nodesV = nodes.map(n => ({
+      id: n.id, label: n.label, name: n.name,
+      wrapCls: 'react-flow__node' + (vis.has(n.id) ? '' : ' is-dim'),
+      pos: { transform: 'translate(' + n.x + 'px,' + n.y + 'px)' },
+      cls: ['dag-node', 'dag-type-' + n.type, n.hue ? 'hue-' + n.hue : '', n.direct ? 'dag-node-direct' : '', n.root ? 'dag-node-root' : '', (n.id === 'G' && pinnedShown) ? 'dag-node-pinned' : ''].filter(Boolean).join(' ')
+    }));
+
+    const edgesV = edges.map(([s, t, kind]) => {
+      const a = byId[s], b = byId[t];
+      const direct = !!b.root;
+      const sx = a.x + 100, sy = a.y + NH, tx = b.x + 100, ty = b.y - (b.root ? 5 : 1);
+      const L = direct ? 10 : 8, W = direct ? 5.5 : 4.5;
+      const ey = ty - L + 2, c = (ey - sy) / 2;
+      return {
+        cls: ['dag-edge', kind === 'p' ? 'dag-edge-proof' : '', direct ? 'dag-edge-direct' : '', (vis.has(s) && vis.has(t)) ? '' : 'is-dim'].filter(Boolean).join(' '),
+        d: 'M' + sx + ',' + sy + ' C' + sx + ',' + (sy + c) + ' ' + tx + ',' + (ey - c) + ' ' + tx + ',' + ey,
+        arrow: 'M' + (tx - W) + ',' + (ty - L) + ' L' + tx + ',' + ty + ' L' + (tx + W) + ',' + (ty - L) + ' Z',
+        arrowCls: direct ? 'dag-arrow-path-accent' : 'dag-arrow-path'
+      };
+    });
+
+    const v = this.state.view || { x: 24, y: 24, k: 0.7 };
+    const c = this.state.cv;
+
+    const gx0 = Math.min(...nodes.map(n => n.x)), gx1 = Math.max(...nodes.map(n => n.x + 200));
+    const gy0 = Math.min(...nodes.map(n => n.y)), gy1 = Math.max(...nodes.map(n => n.y + NH));
+    const ms = Math.min(96 / (gx1 - gx0), 60 / (gy1 - gy0));
+    const mox = (112 - (gx1 - gx0) * ms) / 2, moy = (76 - (gy1 - gy0) * ms) / 2;
+    const mm = nodes.filter(n => vis.has(n.id)).map(n => ({
+      cls: 'dag-mm dag-type-' + n.type + (n.hue ? ' hue-' + n.hue : '') + (n.root ? ' dag-mm-root' : ''),
+      style: { left: mox + (n.x - gx0) * ms, top: moy + (n.y - gy0) * ms, width: 200 * ms, height: NH * ms }
+    }));
+    const mmView = c ? { left: mox + (-v.x / v.k - gx0) * ms, top: moy + (-v.y / v.k - gy0) * ms, width: (c.w / v.k) * ms, height: (c.h / v.k) * ms } : { display: 'none' };
+
+    let popoverStyle = { display: 'none' };
+    const H = byId.H;
+    if (c && H) {
+      const w = 440;
+      const hl = c.left + v.x + H.x * v.k, ht = c.top + v.y + H.y * v.k;
+      popoverStyle = { left: Math.max(8, hl - 12 - w), top: Math.max(8, ht - 24), width: w };
+    }
+    const wantPop = (this.param('pop') ?? (this.props.popover === false ? '0' : '1')) !== '0';
+    const wp = this.pick('w', 'panelWidth', '38%');
+    this._popShown = open && st === 'normal' && wantPop && !!c && vis.has('H');
+
+    return {
+      appRef: this.appRef, readerRef: this.readerRef, canvasRef: this.canvasRef, crumbsRef: this.crumbsRef,
+      panelOpen: open,
+      panelStyle: { width: (wp === '440' || wp === '440px') ? '440px' : '38%' },
+      proofsCollapsed: this.state.proofsCollapsed,
+      proofsLabel: this.state.proofsCollapsed ? 'Expand proofs' : 'Collapse proofs',
+      toggleProofs: () => {
+        const col = !this.state.proofsCollapsed;
+        this.appRef.current.querySelectorAll('.book-root .proof').forEach(p => {
+          p.classList.toggle('collapsed', col);
+          const b = p.querySelector('.proof-toggle');
+          if (b) b.setAttribute('aria-expanded', String(!col));
+        });
+        this.setState({ proofsCollapsed: col });
+      },
+      themeLabel: this.isDark() ? 'Light' : 'Dark',
+      toggleTheme: () => this.setState({ theme: this.isDark() ? 'light' : 'dark' }),
+      demoHoverCls: (this.pick('demo', 'demoStates', '') + '') === '1' || this.props.demoStates === true ? 'demo-hover' : '',
+      demoFlashCls: (this.pick('demo', 'demoStates', '') + '') === '1' || this.props.demoStates === true ? 'demo-flash' : '',
+      closePanel: () => this.setState({ panelOpen: false }),
+      backDisabled: st === 'root' ? false : false,
+      currentCrumb: st === 'root' ? 'Def 1.12' : 'Thm 1.103',
+      modeDepsCls: this.state.mode === 'deps' ? 'on' : '',
+      modeUsedCls: this.state.mode === 'used' ? 'on' : '',
+      toggleMode: () => this.setState(s => ({ mode: s.mode === 'deps' ? 'used' : 'deps' })),
+      depth: this.state.depth,
+      depthLabel: dE + '/3',
+      onDepth: (e) => this.setState({ depth: +e.target.value }),
+      directOnly: this.state.directOnly,
+      onDirect: (e) => this.setState({ directOnly: e.target.checked }),
+      isCycle: st === 'cycle',
+      isUnknown: st === 'unknown',
+      hasGraph: st !== 'unknown',
+      isRoot: st === 'root',
+      lod: v.k < 0.6 ? 'far' : 'near',
+      viewportStyle: { transform: 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.k + ')' },
+      edges: edgesV,
+      nodes: nodesV,
+      zoomIn: () => this.zoom(1.2),
+      zoomOut: () => this.zoom(1 / 1.2),
+      fitView: () => this.fit(),
+      mapShown: !this.state.mapHidden,
+      mapLabel: this.state.mapHidden ? 'Show map' : 'Hide map',
+      toggleMap: () => this.setState(s => ({ mapHidden: !s.mapHidden })),
+      mm, mmView,
+      pinnedShown,
+      unpin: () => this.setState({ pinned: false }),
+      showPopover: this._popShown,
+      popoverStyle
+    };
+  }
+}
+</script>
+</body>
+</html>

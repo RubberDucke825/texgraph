@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\theoremstyle{definition}
+\newtheorem{axiom}{Axiom}
+\newtheorem{hypothesis}{Hypothesis}[section]
+\newtheorem{assumption}{Assumption}
+\renewcommand{\theassumption}{A\arabic{assumption}}
+\theoremstyle{plain}
+\newtheorem{claim}{Claim}[section]
+\newtheorem{conjecture}[claim]{Conjecture}
+\newtheorem{principle}{Principle of Choice}
+\crefname{axiom}{Axiom}{Axioms}
+\crefname{hypothesis}{Hypothesis}{Hypotheses}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{claim}{Claim}{Claims}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{principle}{Principle}{Principles}
+
+\begin{document}
+\section{Foundations}
+\begin{axiom}[Extensionality]\label{ax:ext}
+Sets with the same elements are equal.
+\end{axiom}
+\begin{axiom}[Pairing]\label{ax:pair}
+For all $a,b$ there is a set $\{a,b\}$.
+\end{axiom}
+\begin{assumption}\label{as:fin}
+All sets considered are finite.
+\end{assumption}
+\begin{claim}\label{cl:single}
+Singletons exist, by \cref{ax:pair} under \cref{as:fin}.
+\end{claim}
+\begin{proof}
+Take $a=b$ in \cref{ax:pair}; uniqueness is \cref{ax:ext}.
+\end{proof}
+
+\section{Speculation}
+\begin{hypothesis}\label{hy:one}
+A working hypothesis.
+\end{hypothesis}
+\begin{assumption}\label{as:dec}
+Membership is decidable.
+\end{assumption}
+\begin{conjecture}\label{cj:big}
+Assuming \cref{hy:one,as:dec}, every claim is provable.
+\end{conjecture}
+\begin{claim}\label{cl:two}
+A second claim, shared counter with conjectures.
+\end{claim}
+\begin{proof}
+From \cref{cl:single} and \cref{cj:big}.
+\end{proof}
+\begin{principle}\label{pr:choice}
+A principle with a multi-word display name, using \cref{cl:two}.
+\end{principle}
+\end{document}

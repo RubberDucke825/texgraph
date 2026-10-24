@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.13"   # for the e2e job; the python job runs every supported version
+  NODE_VERSION: "22"
+
+jobs:
+  python:
+    name: Parser and acceptance tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]   # pyproject: requires-python >= 3.12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Public-tree check (built-in patterns)
+        run: sh tools/check_public.sh
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      # node runs the committed MathJax prerender bundle during `texgraph parse`
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: uv sync
+      - name: Fetch the Stacks Project corpus (pinned commit, SHA-256 checked)
+        run: uv run python tests/corpus/stacks/fetch.py
+      # TEXGRAPH_QUANTBOOK is unset, so the private-book tests skip
+      - run: uv run pytest tests/parser tests/acceptance -q -rs
+
+  frontend:
+    name: Frontend typecheck and committed build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Committed build is up to date
+        working-directory: .
+        run: |
+          changes=$(git status --porcelain -- texgraph/_static texgraph/prerender)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::texgraph/_static or texgraph/prerender differs from a fresh build. Run 'cd frontend && npm run build' and commit the result."
+            exit 1
+          fi
+
+  e2e:
+    name: Playwright end-to-end
+    needs: [python, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: uv sync
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Start servers
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs" "$RUNNER_TEMP/empty-home"
+          # single-book mode on the sample book (also serves /library and /api/books)
+          uv run texgraph serve examples/sample-book --no-open --port 9000 > "$RUNNER_TEMP/logs/serve.log" 2>&1 &
+          # the same book with --math client, cached separately
+          uv run texgraph serve examples/sample-book --math client --out "$RUNNER_TEMP/client-cache" \
+            --no-open --port 9001 > "$RUNNER_TEMP/logs/client.log" 2>&1 &
+          # library mode with an empty cache (TEXGRAPH_HOME is the cache root, default ~/.texgraph)
+          TEXGRAPH_HOME="$RUNNER_TEMP/empty-home" uv run texgraph serve --no-open --port 9002 \
+            > "$RUNNER_TEMP/logs/empty.log" 2>&1 &
+          for url in http://127.0.0.1:9000/data/graph.json http://127.0.0.1:9001/data/graph.json \
+                     http://127.0.0.1:9002/api/books; do
+            for i in $(seq 1 120); do curl -sf "$url" > /dev/null && break; sleep 1; done
+            curl -sf "$url" > /dev/null || { echo "::error::$url did not come up"; cat "$RUNNER_TEMP"/logs/*.log; exit 1; }
+          done
+      - name: Run Playwright
+        working-directory: e2e
+        env:
+          BASE_URL: http://127.0.0.1:9000
+          CLIENT_MATH_BASE_URL: http://127.0.0.1:9001
+          EMPTY_LIBRARY_BASE_URL: http://127.0.0.1:9002
+        run: npx playwright test
+      - name: Server logs
+        if: failure()
+        run: cat "$RUNNER_TEMP"/logs/*.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 14

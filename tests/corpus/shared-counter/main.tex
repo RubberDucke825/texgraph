@@ -1,0 +1,79 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}{Conjecture}   % own counter, never reset
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem*{mainthm}{Main Theorem}   % unnumbered: not a node
+\theoremstyle{remark}
+\newtheorem{note}[theorem]{Note}      % numbered but remark style: not a node, still steps the counter
+\newtheorem*{remark}{Remark}
+
+\begin{document}
+\section{First}\label{sec:first}
+
+\begin{definition}[Base object]\label{def:a}
+A base object is a set $A$ with $A \neq \emptyset$.
+\end{definition}
+
+\begin{theorem}[Built on the base]\label{thm:b}
+Every base object of \cref{def:a} has an element.
+\end{theorem}
+\begin{proof}
+Pick $a \in A$.
+\end{proof}
+
+\begin{conjecture}\label{conj:c}
+Shared counters never confuse a parser.
+\end{conjecture}
+
+\begin{note}\label{note:d}
+This note follows \cref{thm:b} and takes the number after it.
+\end{note}
+
+\begin{lemma}\label{lem:e}
+The lemma after the note.
+\end{lemma}
+\begin{proof}
+Combine \cref{thm:b} with \cref{note:d}.
+\end{proof}
+
+\begin{mainthm}\label{main:f}
+An unnumbered statement that cites \cref{lem:e} but is not a node.
+\end{mainthm}
+
+\begin{remark}
+A remark citing \cref{def:a}; no edge comes from here.
+\end{remark}
+
+\section{Second}
+Before going on, recall \cref{main:f}.
+
+\begin{proposition}\label{prop:g}
+Numbering restarts with the section.
+\end{proposition}
+\begin{proof}
+By \cref{lem:e} and \cref{conj:c}.
+\end{proof}
+
+\begin{conjecture}\label{conj:h}
+The second conjecture keeps counting.
+\end{conjecture}
+
+\begin{theorem}\label{thm:i}
+Assume \cref{conj:h}. Then the claim holds.
+\end{theorem}
+\begin{proof}
+Apply \cref{prop:g}.
+\end{proof}
+
+\begin{lemma}\label{lem:j}
+A lonely lemma.
+\end{lemma}
+\end{document}

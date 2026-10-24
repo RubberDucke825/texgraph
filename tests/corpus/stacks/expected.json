@@ -1,0 +1,64 @@
+{
+  "nodes": 237,
+  "node_ids": [
+    "definition-category",
+    "definition-isomorphism",
+    "example-group-groupoid",
+    "lemma-colimit-constant-connected-fibers",
+    "theorem-adjoint-functor",
+    "definition-fibre-category",
+    "lemma-cat-dotted-arrows-composition"
+  ],
+  "edges_min": 150,
+  "type_counts_min": {
+    "lemma": 136,
+    "definition": 83,
+    "example": 17,
+    "theorem": 1
+  },
+  "types": {
+    "lemma": {
+      "display": "Lemma",
+      "counter": "subsection",
+      "numbered": true
+    },
+    "definition": {
+      "display": "Definition",
+      "counter": "subsection",
+      "numbered": true
+    }
+  },
+  "absent_types": [
+    "remark",
+    "remarks"
+  ],
+  "numbers": {
+    "definition-category": "2.1",
+    "definition-isomorphism": "2.4",
+    "example-group-groupoid": "2.6",
+    "lemma-colimit-constant-connected-fibers": "17.5",
+    "theorem-adjoint-functor": "25.3",
+    "definition-fibre-category": "32.2",
+    "lemma-cat-dotted-arrows-composition": "44.3"
+  },
+  "unresolved": 6,
+  "unresolved_labels": [
+    "dpa-section-divided-power-rings",
+    "sets-section-sets-everything",
+    "stacks-more-morphisms-section-formally-smooth",
+    "stacks-morphisms-section-valuative",
+    "topology-definition-connected-components",
+    "topology-lemma-limits"
+  ],
+  "unresolved_have_location": true,
+  "unlabeled": 0,
+  "cycles": 0,
+  "must_render": [
+    "Categories",
+    "Definition",
+    "Lemma",
+    "Theorem 25.3"
+  ],
+  "timeout_s": 600,
+  "notes": "Real-world generality check (Stacks Project, Categories chapter, see README.md). 237 numbered results (136 lemmas, 83 definitions, 17 examples, 1 theorem; every one labeled), remark/remarks are remark-style and not nodes. Results share the subsection counter (\\newtheorem{lemma}[subsection]), so they are numbered section.subsection; the 7 numbers listed were read from LaTeX's .aux (tectonic, 2026-10-23). Exactly 6 \\ref targets point into other chapters (externaldocument prefixes) and must be reported unresolved with file+line. A regex count gives ~167 edges; edges_min is 150 to allow for refs inside the reference/slogan/history comment environments, which should be ignored. must_render 'Theorem 25.3' expects the env name and number in the result header."
+}

@@ -1,0 +1,29 @@
+{
+  "main_file": "paper.tex",
+  "nodes": 5,
+  "node_ids": ["def:norm", "lem:rev", "thm:main", "cor:unif", "lem:aux"],
+  "edges": [
+    ["def:norm", "lem:rev", "proof"],
+    ["lem:rev", "thm:main", "proof"],
+    ["thm:main", "cor:unif", "statement"],
+    ["thm:main", "lem:aux", "statement"],
+    ["cor:unif", "lem:aux", "proof"]
+  ],
+  "edges_exact": true,
+  "numbers": {"def:norm": "1.1", "lem:rev": "1.3", "thm:main": "2.1", "cor:unif": "2.3", "lem:aux": "A.1"},
+  "equation_numbers": {"eq:tri": "(1.2)", "eq:lip": "(2.2)"},
+  "types": {"theorem": {"counter": "equation", "numbered": true}, "definition": {"counter": "equation", "numbered": true}},
+  "labels": {"thm:main": ["thm:main", "eq:lip"]},
+  "xrefs": [
+    {"label": "eq:lip", "node_id": "thm:main", "kind": "equation"},
+    {"label": "eq:tri", "node_id": "", "kind": "equation"},
+    {"label": "sec:setup", "node_id": "", "kind": "section"}
+  ],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 2,
+  "self_refs_dropped": 0,
+  "cycles": 0,
+  "must_render": ["A Short Paper", "Auxiliary facts", "whose main file is not called main.tex", "This is Lemma 1.3"],
+  "notes": "article class, no chapters: results numbered within section. All results share the equation counter with \\numberwithin{equation}{section}, so a body display between two results takes a number (1.2) and the theorem's own display is (2.2). \\appendix switches section numbers to letters (A.1). The only .tex file is paper.tex (main-file detection: the single .tex with \\documentclass). No hyperref/cleveref: refs are Definition~\\ref, (\\ref{eq}) and Section~\\ref. (\\ref{eq:lip}) in cor:unif's statement resolves to thm:main. Non-result refs: eq:tri and sec:setup."
+}

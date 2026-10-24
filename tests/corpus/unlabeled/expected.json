@@ -1,0 +1,19 @@
+{
+  "nodes": 5,
+  "node_ids": ["definition-1.1", "thm:a", "theorem-1.3", "lemma-1.4", "corollary-2.1"],
+  "edges": [
+    ["thm:a", "theorem-1.3", "proof"],
+    ["thm:a", "lemma-1.4", "statement"],
+    ["thm:a", "corollary-2.1", "proof"]
+  ],
+  "edges_exact": true,
+  "unresolved": 0,
+  "unlabeled": 4,
+  "unlabeled_ids": ["definition-1.1", "theorem-1.3", "lemma-1.4", "corollary-2.1"],
+  "non_result_refs": 0,
+  "self_refs_dropped": 0,
+  "cycles": 0,
+  "numbers": {"definition-1.1": "1.1", "thm:a": "1.2", "theorem-1.3": "1.3", "lemma-1.4": "1.4", "corollary-2.1": "2.1"},
+  "must_render": ["Information up to a stopping time", "An unlabeled corollary in a new section"],
+  "notes": "Results without \\label get id <type>-<number> (DECISIONS 8) and unlabeled=true; they still receive edges and anchors (location.anchor == id, so book.html must carry id=\"theorem-1.3\")."
+}

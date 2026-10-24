@@ -1,0 +1,203 @@
+\chapter{Continuous Functions}\label{ch:continuity}
+
+\section{Continuity}\label{sec:continuity}
+
+Throughout, $I \subseteq \R$ is an interval and $f \colon I \to \R$.
+
+\begin{definition}[Continuity]\label{def:continuous}
+$f$ is \emph{continuous at} $c \in I$ if for every $\varepsilon > 0$ there is $\delta > 0$ such
+that $\abs{f(x) - f(c)} < \varepsilon$ for all $x \in I$ with $\abs{x - c} < \delta$. It is
+\emph{continuous} if it is continuous at every point of $I$.
+\end{definition}
+
+\begin{theorem}[Sequential characterisation]\label{thm:sequential-continuity}
+$f$ is continuous at $c$ if and only if $f(x_n) \to f(c)$ for every sequence $\seq{x}$ in $I$ with
+$x_n \to c$.
+\end{theorem}
+
+\begin{proof}
+If $f$ is continuous at $c$ and $x_n \to c$, take $\delta$ from \cref{def:continuous}; by
+\cref{def:convergence} eventually $\abs{x_n - c} < \delta$, hence $\abs{f(x_n) - f(c)} < \varepsilon$.
+Conversely, if continuity fails there is $\varepsilon > 0$ and, for each $n$, a point $x_n$ with
+$\abs{x_n - c} < 1/n$ but $\abs{f(x_n) - f(c)} \ge \varepsilon$. Then $x_n \to c$ by
+\cref{cor:one-over-n}, while $f(x_n) \not\to f(c)$.
+\end{proof}
+
+\begin{proposition}\label{prop:continuous-algebra}
+If $f$ and $g$ are continuous at $c$, so are $f + g$ and $fg$.
+\end{proposition}
+
+\begin{proof}
+Combine \cref{thm:sequential-continuity} with \cref{item:alg-sum,item:alg-product} of
+\cref{thm:algebraic-limits}.
+\end{proof}
+
+\begin{example}\label{ex:polynomials}
+Constant functions and $x \mapsto x$ are continuous (take $\delta = \varepsilon$). By
+\cref{prop:continuous-algebra} and induction, every polynomial is continuous on $\R$.
+\end{example}
+
+\begin{remark}
+Continuity is a local property, but the theorems of the next two sections are global: they need
+the domain to be a closed bounded interval, and they fail on $(0, 1)$ or on $\Q$.
+\end{remark}
+
+\section{The intermediate value theorem}\label{sec:ivt}
+
+\begin{lemma}[Sign preservation]\label{lem:sign-preserving}
+If $f$ is continuous at $c$ and $f(c) > 0$, then there is $\delta > 0$ with $f(x) > 0$ for all
+$x \in I$ with $\abs{x - c} < \delta$. The same holds with both inequalities reversed.
+\end{lemma}
+
+\begin{proof}
+Apply \cref{def:continuous} with $\varepsilon = \abs{f(c)}$.
+\end{proof}
+
+\begin{theorem}[Intermediate value theorem]\label{thm:ivt}
+Let $f \colon [a, b] \to \R$ be continuous with $f(a) < 0 < f(b)$. Then $f(c) = 0$ for some
+$c \in (a, b)$.
+\end{theorem}
+
+\begin{proof}
+The set $A = \{x \in [a, b] : f(x) < 0\}$ contains $a$ and is bounded above by $b$, so
+$c = \sup A$ exists by \cref{ax:completeness}, and $a \le c \le b$. If $f(c) < 0$ then $c < b$,
+and \cref{lem:sign-preserving} gives points of $A$ beyond $c$, contradicting that $c$ is an upper
+bound. If $f(c) > 0$ then $c > a$, and \cref{lem:sign-preserving} gives $\delta > 0$ with $f > 0$
+on $(c - \delta, c]$; by \cref{prop:sup-approx} some $x \in A$ lies in $(c - \delta, c]$, which is
+impossible. Hence $f(c) = 0$, and $c \ne a, b$.
+\end{proof}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/ivt}
+  \caption{The intermediate value theorem for $f(x) = x^3 - x - 1$ on $[1, 2]$: since
+    $f(1) < 0 < f(2)$, the graph must cross the axis at some $c \in (1, 2)$.}
+  \label{fig:ivt}
+\end{figure}
+
+\Cref{fig:ivt} illustrates \cref{thm:ivt}. Applying the theorem to $f - y$ shows that a
+continuous function on $[a, b]$ takes every value between $f(a)$ and $f(b)$.
+
+\begin{corollary}[Square roots]\label{cor:sqrt}
+For every $y > 0$ there is a unique $x > 0$ with $x^2 = y$.
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:archimedean} choose $n > y$ with $n \ge 1$, so that $n^2 \ge n > y$. The polynomial
+$p(x) = x^2 - y$ is continuous by \cref{ex:polynomials}, with $p(0) < 0 < p(n)$, so it has a root in
+$(0, n)$ by \cref{thm:ivt}. If $0 < x_1 < x_2$ then $x_1^2 < x_2^2$, so the root is unique.
+\end{proof}
+
+\begin{corollary}\label{cor:odd-root}
+Every polynomial of odd degree has a real root.
+\end{corollary}
+
+\begin{proof}
+For $p(x) = x^d + \dots$ with $d$ odd, $p(x)$ has the sign of $x^d$ for $\abs{x}$ large, so there
+are $a < b$ with $p(a) < 0 < p(b)$. Apply \cref{thm:ivt}, using \cref{ex:polynomials}.
+\end{proof}
+
+\section{Compactness and extreme values}\label{sec:compactness}
+
+\begin{definition}\label{def:compact}
+A set $K \subseteq \R$ is \emph{sequentially compact} if every sequence in $K$ has a subsequence
+converging to a point of $K$.
+\end{definition}
+
+\begin{theorem}\label{thm:interval-compact}
+Every closed bounded interval $[a, b]$ is sequentially compact.
+\end{theorem}
+
+\begin{proof}
+A sequence in $[a, b]$ is bounded, so by \cref{thm:bw} it has a convergent subsequence; its limit
+lies in $[a, b]$ by \cref{lem:order-limit}. This is \cref{def:compact}.
+\end{proof}
+
+\begin{lemma}\label{lem:bounded-on-compact}
+A continuous function on $[a, b]$ is bounded.
+\end{lemma}
+
+\begin{proof}
+If not, pick $x_n \in [a, b]$ with $\abs{f(x_n)} > n$. By \cref{thm:interval-compact} a subsequence
+$x_{n_k} \to c \in [a, b]$, and then $f(x_{n_k}) \to f(c)$ by \cref{thm:sequential-continuity}. A
+convergent sequence is bounded (\cref{prop:conv-bounded}), but $\abs{f(x_{n_k})} > n_k$.
+\end{proof}
+
+\begin{theorem}[Extreme value theorem]\label{thm:evt}
+A continuous function $f \colon [a, b] \to \R$ attains a maximum and a minimum.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:bounded-on-compact,ax:completeness}, $M = \sup f([a, b])$ exists. By
+\cref{prop:sup-approx} there are $x_n$ with $f(x_n) > M - 1/n$. A subsequence converges to some
+$c \in [a, b]$ by \cref{thm:interval-compact}, so $f(x_{n_k}) \to f(c)$ by
+\cref{thm:sequential-continuity}. Since $M - 1/n_k < f(x_{n_k}) \le M$, also $f(x_{n_k}) \to M$, and
+$f(c) = M$ by \cref{prop:limit-unique}. Apply this to $-f$ for the minimum.
+\end{proof}
+
+\begin{definition}[Uniform continuity]\label{def:uniform}
+$f$ is \emph{uniformly continuous} on $I$ if for every $\varepsilon > 0$ there is $\delta > 0$ such
+that $\abs{f(x) - f(y)} < \varepsilon$ for all $x, y \in I$ with $\abs{x - y} < \delta$.
+\end{definition}
+
+\begin{theorem}[Heine--Cantor]\label{thm:heine-cantor}
+A continuous function on $[a, b]$ is uniformly continuous.
+\end{theorem}
+
+\begin{proof}
+If not, there are $\varepsilon > 0$ and $x_n, y_n \in [a, b]$ with $\abs{x_n - y_n} < 1/n$ but
+$\abs{f(x_n) - f(y_n)} \ge \varepsilon$. By \cref{thm:interval-compact} some $x_{n_k} \to c$; then
+$y_{n_k} \to c$ as well, by \eqref{eq:triangle}. By \cref{thm:sequential-continuity} both
+$f(x_{n_k})$ and $f(y_{n_k})$ tend to $f(c)$, so their difference tends to $0$, contradicting
+$\abs{f(x_n) - f(y_n)} \ge \varepsilon$. Hence $f$ satisfies \cref{def:uniform}.
+\end{proof}
+
+\section{Contractions and fixed points}\label{sec:fixed-points}
+
+\begin{definition}[Contraction]\label{def:contraction}
+A map $T \colon [a, b] \to [a, b]$ is a \emph{contraction} if there is $q \in [0, 1)$ with
+\begin{equation}\label{eq:contraction}
+  \abs{T(x) - T(y)} \le q \abs{x - y} \qquad \text{for all } x, y \in [a, b].
+\end{equation}
+\end{definition}
+
+\begin{lemma}\label{lem:contraction-uc}
+A contraction is uniformly continuous, hence continuous.
+\end{lemma}
+
+\begin{proof}
+Given $\varepsilon > 0$, take $\delta = \varepsilon$ in \cref{def:uniform}: by \eqref{eq:contraction},
+$\abs{x - y} < \delta$ implies $\abs{T(x) - T(y)} \le q\abs{x - y} < \varepsilon$.
+\end{proof}
+
+\begin{theorem}[Contraction mapping theorem]\label{thm:banach}
+A contraction $T \colon [a, b] \to [a, b]$ has exactly one fixed point $x^*$, and for every
+$x_0 \in [a, b]$ the iterates $x_{n+1} = T(x_n)$ converge to $x^*$.
+\end{theorem}
+
+\begin{proof}
+By induction on \eqref{eq:contraction},
+\begin{equation}\label{eq:banach-step}
+  \abs{x_{n+1} - x_n} \le q^n \abs{x_1 - x_0}.
+\end{equation}
+The series $\sum q^n \abs{x_1 - x_0}$ converges by \cref{prop:geometric}, so
+$\sum (x_{n+1} - x_n)$ converges by \cref{cor:comparison} (or \cref{cor:absolute}). Its partial sums
+are $x_n - x_0$, so $x_n$ converges to some $x^*$, which lies in $[a, b]$ by
+\cref{lem:order-limit}. By \cref{lem:contraction-uc,thm:sequential-continuity},
+$T(x_n) \to T(x^*)$; but $T(x_n) = x_{n+1} \to x^*$, so $T(x^*) = x^*$ by \cref{prop:limit-unique}.
+If also $T(y) = y$, then $\abs{x^* - y} \le q \abs{x^* - y}$ by \eqref{eq:contraction}, forcing
+$y = x^*$.
+\end{proof}
+
+\begin{example}[The Babylonian method]\label{ex:babylonian}
+Let $T(x) = \dfrac{x}{2} + \dfrac{1}{x}$ on $[1, 2]$. For $x \in [1, 2]$ we have
+$T(x) - 1 = \bigl((x - 1)^2 + 1\bigr)/(2x) > 0$ and $T(x) \le 1 + 1 = 2$, so $T$ maps $[1, 2]$ into
+itself. Moreover
+\[
+  T(x) - T(y) = (x - y)\Bigl(\frac12 - \frac{1}{xy}\Bigr), \qquad
+  -\frac12 \le \frac12 - \frac{1}{xy} \le \frac14,
+\]
+since $1 \le xy \le 4$. So \eqref{eq:contraction} holds with $q = \frac12$, and by
+\cref{thm:banach} the iterates $1, \frac32, \frac{17}{12}, \frac{577}{408}, \dots$ converge to the unique
+fixed point, which satisfies $x = x/2 + 1/x$, that is $x^2 = 2$. By \cref{cor:sqrt} it is $\sqrt 2$.
+\end{example}

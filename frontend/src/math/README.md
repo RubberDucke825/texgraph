@@ -1,0 +1,60 @@
+# src/math — client-side MathJax (`--math client`)
+
+Books parsed with `--math client` (CONTRACT §10) keep their math as TeX:
+`<span class="math">\(…\)</span>` / `<span class="math">\[…\]</span>` in `book.html` and in every node's
+`statement_html` / `proof_html` / `name_html`. The browser typesets it with the bundled `mathjax-full`
+(MathJax 3, CHTML output, no CDN). Everything MathJax lives in `engine.ts`, which is only reached through a dynamic
+import, so it is a separate chunk and the main bundle does not grow.
+
+## API (`typeset.ts`)
+
+```ts
+ensureMathJax(macros?: Record<string, [string, number]>): Promise<void>
+typesetMath(root: Element): Promise<void>
+typesetVisible(reader: HTMLElement, opts?: { onTypeset?(blocks: Element[]): void }): () => void
+needsClientMath(graph: GraphIndex | null, root: ParentNode): boolean
+```
+
+- `ensureMathJax` loads the engine once. `macros` defaults to the current book's `graph.raw.book.macros` from the
+  session store, so callers normally pass nothing. Only the first call's macros count. If MathJax rejects the
+  macros, it falls back to none and warns in the console.
+- `typesetMath(el)` typesets every `span.math` under `el`, including `el` itself. Each span keeps its place in the
+  DOM, gets the `<mjx-container>` as its only child, the class `typeset`, and `data-tex` holding the TeX. A span that
+  throws gets `math-error` and keeps its source. Calling it again on the same element is cheap: typeset spans are
+  skipped. It resolves once the content is in the DOM and the CHTML stylesheet is updated.
+  **For the DAG panel:** call `typesetMath(el)` after you put `statement_html` or `name_html` into the popover,
+  the pinned pane, or a node label. You can call it unconditionally, because it does nothing when the element has
+  no `span.math`, and MathJax is only loaded when there is something to typeset.
+- `typesetVisible(readerScroller)` is what the Reader uses. Every top-level block of `article.book` that contains
+  math is observed with an IntersectionObserver whose root margin is one viewport. Blocks are typeset in
+  roughly 12 ms slices, visible ones first. About 1.5 s after the last visible work, the remaining blocks are
+  typeset in document order during idle time, so the layout converges. It returns a stop function.
+  It also wraps bare `\[…\]` text in `div.equation`, as `--math none` writes it, into a `span.math`.
+- `needsClientMath` is true when `book.math_output === 'client'`. It is also true for a book with unknown
+  `math_output` that still contains untypeset `span.math`, such as an old cache whose prerender failed.
+  It is false for `math_output === 'none'`, which means the user asked for raw TeX.
+
+## Styling
+
+`src/styles/app.css` resets the raw-TeX look of `span.math.typeset` (the span keeps its box).
+This applies in the reader, in `.side-panel` and in `.dag-popover`. Inside `div.equation` the span is the grid
+item and its display `<mjx-container>` gets the same margins as a bare one. Untypeset `span.math` keeps the muted monospace look
+from `reader.css`.
+
+## Fonts
+
+The MathJax woff files are copied to `frontend/public/mathjax-fonts/`, which Vite copies to
+`texgraph/_static/mathjax-fonts/`. The engine's `fontURL` is the app root plus `mathjax-fonts`. That gives
+`/mathjax-fonts` in single-book mode and `/book/<name>/mathjax-fonts` in library mode, so the server must
+serve `_static` under both prefixes.
+
+## Notes
+
+- `mathjax-full/js/components/version.js` reads the version through `eval('require')` unless a global
+  `PACKAGE_VERSION` exists. `ensureMathJax` sets that global before importing the engine, so no Vite `define`
+  is needed.
+- The engine uses `em: 16, ex: 8, containerWidth: 1280`, the same metrics as `texgraph/prerender`, so client and
+  pre-rendered output look the same.
+- Scroll restore in client mode: `scrollTop` values are exact only once the blocks above them are typeset. The
+  background pass converges the layout, and Chrome's scroll anchoring keeps the visible text still while blocks
+  above it are typeset. A position recorded before convergence can be off by the height those blocks gained.

@@ -1,0 +1,37 @@
+{
+  "main_file": "paper.tex",
+  "nodes": 4,
+  "node_ids": ["def:norm", "lem:tri", "thm:main", "cor:last"],
+  "absent_node_ids": ["thm:journal", "lem:hidden"],
+  "numbers": {"def:norm": "1", "lem:tri": "2", "thm:main": "4", "cor:last": "5"},
+  "types": {
+    "definition": {"display": "Definition", "counter": "theorem", "numbered": true},
+    "lemma": {"display": "Lemma", "counter": "theorem", "numbered": true},
+    "theorem": {"display": "Theorem", "counter": "theorem", "numbered": true}
+  },
+  "absent_types": ["remark", "claim"],
+  "edges": [
+    ["def:norm", "lem:tri", "statement"],
+    ["lem:tri", "thm:main", "statement"],
+    ["thm:main", "cor:last", "statement"]
+  ],
+  "edges_exact": true,
+  "xrefs": [
+    {"label": "fig:plot", "node_id": "", "kind": "other"},
+    {"label": "tab:data", "node_id": "", "kind": "other"}
+  ],
+  "html_selectors_min": {
+    "section.abstract": 1, "section.bibliography": 1, "td[colspan=2]": 1, "tr.rule-above": 2,
+    "figcaption": 2, "header.maketitle": 1, "div.affiliation": 1
+  },
+  "must_render": ["[Knuth 1984]", "Alpha and Beta (2001)", "The TeXbook", "Figure 1", "Table 1",
+                  "Remark", "Claim", "Ann Alpha, Bob Beta"],
+  "must_not_render": ["Never Cited", "Only in the journal version", "Never rendered", "ensuremath", "xspace"],
+  "source_files": ["paper.tex", "refs.bib"],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "cycles": 0,
+  "warnings_not_mention": ["unknown"],
+  "no_math_errors": true,
+  "notes": "llncs defines theorem/lemma/definition/remark/claim/... itself; with envcountsame they share the theorem counter, so the remark takes number 3 (thm:main is 4) but is not a node, and claim is unnumbered. \\ifjournal (\\newif, set false) keeps the \\else branch; the comment environment hides lem:hidden. \\abs* / \\norm[p] / \\widehat\\cO must typeset without MathJax errors. Citations come from refs.bib without running BibTeX; only cited entries are listed."
+}

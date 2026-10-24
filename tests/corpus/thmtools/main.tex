@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{thmtools}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\declaretheorem[name=Theorem,numberwithin=section]{thm}
+\declaretheorem[name=Lemma,sibling=thm]{lem}
+\declaretheorem[name=Definition,style=definition,sibling=thm]{defn}
+\declaretheorem[name=Remark,style=remark,numbered=no]{rmk}
+\declaretheorem[name=Fact]{fact}
+
+\begin{document}
+\section{One}
+
+\begin{defn}\label{d:a}
+A thmtools definition.
+\end{defn}
+
+\begin{thm}\label{t:b}
+A theorem using \cref{d:a}.
+\end{thm}
+
+\begin{rmk}
+An unnumbered remark citing \cref{t:b}.
+\end{rmk}
+
+\begin{lem}\label{l:c}
+A sibling lemma.
+\end{lem}
+\begin{proof}
+By \cref{t:b}.
+\end{proof}
+
+\begin{fact}\label{f:d}
+A fact with its own counter.
+\end{fact}
+
+\section{Two}
+
+\begin{thm}\label{t:e}
+A theorem in section two.
+\end{thm}
+\begin{proof}
+By \cref{l:c} and \cref{f:d}.
+\end{proof}
+\end{document}

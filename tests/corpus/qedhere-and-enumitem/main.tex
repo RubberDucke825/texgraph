@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+\section{Lists and qed placement}
+
+\begin{theorem}[Enumerated]\label{thm:a}
+The following hold.
+\begin{enumerate}[label=(\roman*),start=3]
+  \item The third item.
+  \item\label{item:a-iv} The fourth item, labeled.
+\end{enumerate}
+Moreover:
+\begin{enumerate}[label=(\alph*)]
+  \item first lettered;
+  \item second lettered.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\begin{enumerate}[label=(\arabic*)]
+  \item Step one.
+\end{enumerate}
+\begin{align*}
+  x &= y \\
+    &= z. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}\label{lem:b}
+A lemma using one item of the theorem.
+\end{lemma}
+\begin{proof}
+By \cref{item:a-iv},
+\begin{equation*}
+  a = b. \qedhere
+\end{equation*}
+\end{proof}
+\end{document}

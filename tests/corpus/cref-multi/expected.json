@@ -1,0 +1,36 @@
+{
+  "nodes": 9,
+  "node_ids": ["def:a", "def:b", "def:c", "lem:p", "thm:q", "lem:r", "lem:s", "lem:t", "cor:u"],
+  "edges": [
+    ["def:a", "lem:p", "proof"],
+    ["def:b", "lem:p", "proof"],
+    ["def:c", "lem:p", "proof"],
+    ["def:a", "thm:q", "statement"],
+    ["lem:p", "thm:q", "proof"],
+    ["def:b", "thm:q", "proof"],
+    ["def:c", "thm:q", "proof"],
+    ["lem:r", "cor:u", "proof"],
+    ["lem:s", "cor:u", "proof"],
+    ["lem:t", "cor:u", "proof"]
+  ],
+  "edges_exact": true,
+  "edge_counts": {"lem:p->thm:q": 3, "def:a->thm:q": 2},
+  "labels": {"lem:p": ["lem:p", "eq:p-stmt", "eq:p-proof"], "thm:q": ["thm:q", "eq:q-stmt"]},
+  "xrefs": [
+    {"label": "eq:p-stmt", "node_id": "lem:p", "kind": "equation"},
+    {"label": "eq:body", "node_id": "", "kind": "equation"},
+    {"label": "sec:refs", "node_id": "", "kind": "section"},
+    {"label": "def:b", "node_id": "def:b", "kind": "result"}
+  ],
+  "html_ids": ["eq:p-stmt", "eq:p-proof", "eq:body", "eq:q-stmt", "sec:refs"],
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 2,
+  "self_refs_dropped": 1,
+  "cycles": 0,
+  "numbers": {"def:a": "1.1", "def:b": "1.2", "def:c": "1.3", "lem:p": "1.4", "thm:q": "1.5",
+              "lem:r": "1.6", "lem:s": "1.7", "lem:t": "1.8", "cor:u": "1.9"},
+  "must_render": ["the third definition", "for the main results"],
+  "optional": ["edge_counts"],
+  "notes": "Every ref form: multi-label \\cref, \\Cref, \\eqref, \\ref, \\autoref, \\hyperref[..]{..}, \\crefrange, a \\cref inside \\text{} inside align*. Equation labels inside a statement (eq:p-stmt) and inside a proof (eq:p-proof) resolve to lem:p. eq:body and sec:refs are the 2 non-result refs. thm:q's proof cites its own eq:q-stmt: 1 self-ref dropped. def:a is cited in both statement and proof of thm:q: ONE edge with source=statement (assumption, see CONTRACT 3.3), count 2. \\crefrange{lem:r}{lem:t} plus an explicit \\cref{lem:s} makes the expected edge set independent of whether the parser expands ranges. edge_counts is optional (the count of a \\crefrange is ambiguous)."
+}

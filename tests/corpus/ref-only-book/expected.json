@@ -1,0 +1,95 @@
+{
+  "nodes": 5,
+  "node_ids": [
+    "group",
+    "uniqueid",
+    "subgrp",
+    "maintheorem",
+    "order"
+  ],
+  "edges": [
+    [
+      "group",
+      "uniqueid",
+      "statement"
+    ],
+    [
+      "uniqueid",
+      "subgrp",
+      "statement"
+    ],
+    [
+      "group",
+      "subgrp",
+      "proof"
+    ],
+    [
+      "subgrp",
+      "maintheorem",
+      "proof"
+    ],
+    [
+      "maintheorem",
+      "order",
+      "statement"
+    ]
+  ],
+  "edges_exact": true,
+  "numbers": {
+    "group": "1.1",
+    "uniqueid": "1.2",
+    "subgrp": "2.1",
+    "maintheorem": "2.2",
+    "order": "2.3"
+  },
+  "types": {
+    "thm": {
+      "display": "Theorem",
+      "counter": "thm",
+      "numbered": true
+    },
+    "lem": {
+      "display": "Lemma",
+      "counter": "thm",
+      "numbered": true
+    },
+    "defn": {
+      "display": "Definition",
+      "counter": "thm",
+      "numbered": true
+    }
+  },
+  "labels": {
+    "maintheorem": [
+      "maintheorem",
+      "lagrange"
+    ]
+  },
+  "xrefs": [
+    {
+      "label": "maintheorem",
+      "node_id": "maintheorem",
+      "kind": "result"
+    },
+    {
+      "label": "lagrange",
+      "node_id": "maintheorem",
+      "kind": "equation"
+    }
+  ],
+  "name_tex": {
+    "maintheorem": "Lagrange"
+  },
+  "unresolved": 0,
+  "unlabeled": 0,
+  "non_result_refs": 1,
+  "self_refs_dropped": 1,
+  "cycles": 0,
+  "must_render": [
+    "is the point of the book",
+    "Theorem 2.2",
+    "Lemma 1.2",
+    "Lagrange"
+  ],
+  "notes": "book class with \\frontmatter, \\chapter* preface, \\part and short env names (thm, lem, prop, defn) as type keys. No hyperref or cleveref: refs are bare \\ref with the name typed by hand (Theorem~\\ref{..}, Lemma \\ref{..}) plus \\eqref and (\\ref{eq}). Labels have no prefix (group, maintheorem), so the label kind must come from where the label sits, not from its spelling. The preface ref to maintheorem is body text (no edge); Chapter~\\ref{groups} is the 1 non-result ref; maintheorem's proof cites its own equation (1 self-ref). In the rendered text the hand-written name and the \\ref number read \"Theorem 2.2\"."
+}

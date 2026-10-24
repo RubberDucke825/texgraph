@@ -1,0 +1,83 @@
+{
+ "counts": {
+  "nodes": 49,
+  "edges": 86,
+  "refs_total": 113,
+  "refs_to_nodes": 110,
+  "refs_resolved_pct": 97.3
+ },
+ "unresolved_refs": [],
+ "unlabeled_results": [
+  {
+   "id": "example-1.28",
+   "type": "example",
+   "file": "chapters/sequences.tex",
+   "line": 307
+  }
+ ],
+ "non_result_refs": [
+  {
+   "label": "ch:continuity",
+   "kind": "section",
+   "file": "preface.tex",
+   "line": 15,
+   "in_node": null
+  },
+  {
+   "label": "eq:geometric-sum",
+   "kind": "equation",
+   "file": "chapters/sequences.tex",
+   "line": 272,
+   "in_node": "prop:geometric"
+  },
+  {
+   "label": "fig:ivt",
+   "kind": "other",
+   "file": "chapters/continuity.tex",
+   "line": 78,
+   "in_node": null
+  }
+ ],
+ "self_refs_dropped": [
+  {
+   "node": "thm:algebraic-limits",
+   "label": "item:alg-sum",
+   "file": "chapters/sequences.tex",
+   "line": 151
+  },
+  {
+   "node": "thm:algebraic-limits",
+   "label": "item:alg-product",
+   "file": "chapters/sequences.tex",
+   "line": 152
+  },
+  {
+   "node": "thm:algebraic-limits",
+   "label": "item:alg-quotient",
+   "file": "chapters/sequences.tex",
+   "line": 158
+  },
+  {
+   "node": "thm:algebraic-limits",
+   "label": "item:alg-product",
+   "file": "chapters/sequences.tex",
+   "line": 160
+  }
+ ],
+ "cycles": [],
+ "warnings": [],
+ "math_output": "chtml",
+ "config_used": {
+  "path": null,
+  "main": null,
+  "exclude": [],
+  "macro_files": [],
+  "ref_commands": [],
+  "types": {},
+  "callouts": {},
+  "ignore_envs": [],
+  "tikz": {
+   "enabled": true
+  }
+ }
+}

@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\begin{document}
+\section{References}\label{sec:refs}
+
+\begin{definition}\label{def:a} First. \end{definition}
+\begin{definition}\label{def:b} Second. \end{definition}
+\begin{definition}\label{def:c} Third. \end{definition}
+
+\begin{lemma}\label{lem:p}
+For all $x$,
+\begin{equation}\label{eq:p-stmt}
+  f(x) = g(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By \cref{def:a,def:b,def:c},
+\begin{equation}\label{eq:p-proof}
+  f = h.
+\end{equation}
+\end{proof}
+
+A display in running text:
+\begin{equation}\label{eq:body}
+  a + b = c.
+\end{equation}
+
+\begin{theorem}\label{thm:q}
+Under \Cref{def:a} and \eqref{eq:body},
+\begin{equation}\label{eq:q-stmt}
+  u = v.
+\end{equation}
+\end{theorem}
+\begin{proof}
+From \eqref{eq:p-stmt} and \ref{eq:p-proof}, using \autoref{def:b} and
+\hyperref[def:c]{the third definition}; see also \cref{sec:refs} and \cref{def:a}.
+\begin{align*}
+  u &= f(x) && \text{by \cref{lem:p}} \\
+    &= v    && \text{which is \eqref{eq:q-stmt}.}
+\end{align*}
+\end{proof}
+
+\begin{lemma}\label{lem:r} R. \end{lemma}
+\begin{lemma}\label{lem:s} S. \end{lemma}
+\begin{lemma}\label{lem:t} T. \end{lemma}
+
+\begin{corollary}\label{cor:u}
+A corollary.
+\end{corollary}
+\begin{proof}
+Apply \crefrange{lem:r}{lem:t}; the middle one, \cref{lem:s}, is the key.
+\end{proof}
+
+See \cref{thm:q,cor:u} for the main results.
+\end{document}

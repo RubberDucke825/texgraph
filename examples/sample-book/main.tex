@@ -1,0 +1,54 @@
+% A Short Course in Real Analysis -- the texgraph sample book.
+% Copyright (c) 2026 the texgraph authors. Released under the MIT License (see LICENSE in the
+% repository root). Written for texgraph's demo, tests and screenshots.
+\documentclass[11pt]{book}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{axiom}{Axiom}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\crefname{axiom}{Axiom}{Axioms}
+\numberwithin{equation}{chapter}
+
+\newtcolorbox{intuition}[1]{colback=blue!3!white, colframe=blue!45!black, fonttitle=\bfseries,
+  title={Intuition: #1}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\seq}[1]{(#1_n)_{n \ge 1}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title{A Short Course in Real Analysis}
+\author{The texgraph authors}
+\date{}
+
+\begin{document}
+\frontmatter
+\maketitle
+\input{preface}
+
+\mainmatter
+\input{chapters/sequences}
+\input{chapters/continuity}
+
+\backmatter
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

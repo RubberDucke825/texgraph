@@ -1,0 +1,17 @@
+\chapter*{Preface}
+
+This little book develops the first ideas of real analysis, from the completeness of the real
+line to the fixed-point theorem for contractions, in about fifty numbered results. It exists to
+show what \emph{texgraph} does: click the header of any result and a panel shows every earlier
+result it depends on, all the way back to the axioms.
+
+Dependencies are read only from explicit cross-references such as \verb|\ref|, \verb|\cref| and
+\verb|\eqref| in a statement or its proof. A proof that cites nothing contributes no edges, so the
+graph is exactly as honest as the book's references.\footnote{Every proof here cites the results
+it uses, which is a good habit in any case.}
+
+The material follows a well-trodden path; for fuller treatments see
+\cite{abbott2015,rudin1976}. Linear algebra, which we do not need, is beautifully done in
+\cite{axler2015}. Try opening \cref{thm:banach} near the end of \cref{ch:continuity}: its
+dependency graph reaches back through the Cauchy criterion and the Bolzano--Weierstrass theorem to
+\cref{ax:completeness}.

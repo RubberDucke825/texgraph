@@ -1,0 +1,264 @@
+\documentclass{book}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\begin{document}
+\chapter{A long chain}
+\section{Links 1 to 10}
+\begin{lemma}[Link 1]\label{lem:chain-01}
+Statement of link 1 with $x_{1} \le x_{2}$.
+\end{lemma}
+\begin{proof}
+Immediate.
+\end{proof}
+
+\begin{lemma}[Link 2]\label{lem:chain-02}
+Statement of link 2 with $x_{2} \le x_{3}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-01}.
+\end{proof}
+
+\begin{lemma}[Link 3]\label{lem:chain-03}
+Statement of link 3 with $x_{3} \le x_{4}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-02}.
+\end{proof}
+
+\begin{lemma}[Link 4]\label{lem:chain-04}
+Statement of link 4 with $x_{4} \le x_{5}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-03}.
+\end{proof}
+
+\begin{lemma}[Link 5]\label{lem:chain-05}
+Statement of link 5 with $x_{5} \le x_{6}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-04}.
+\end{proof}
+
+\begin{lemma}[Link 6]\label{lem:chain-06}
+Statement of link 6 with $x_{6} \le x_{7}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-05}.
+\end{proof}
+
+\begin{lemma}[Link 7]\label{lem:chain-07}
+Statement of link 7 with $x_{7} \le x_{8}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-06}.
+\end{proof}
+
+\begin{lemma}[Link 8]\label{lem:chain-08}
+Statement of link 8 with $x_{8} \le x_{9}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-07}.
+\end{proof}
+
+\begin{lemma}[Link 9]\label{lem:chain-09}
+Statement of link 9 with $x_{9} \le x_{10}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-08}.
+\end{proof}
+
+\begin{lemma}[Link 10]\label{lem:chain-10}
+Statement of link 10 with $x_{10} \le x_{11}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-09}.
+\end{proof}
+
+\section{Links 11 to 20}
+\begin{lemma}[Link 11]\label{lem:chain-11}
+Statement of link 11 with $x_{11} \le x_{12}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-10}.
+\end{proof}
+
+\begin{lemma}[Link 12]\label{lem:chain-12}
+Statement of link 12 with $x_{12} \le x_{13}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-11}.
+\end{proof}
+
+\begin{lemma}[Link 13]\label{lem:chain-13}
+Statement of link 13 with $x_{13} \le x_{14}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-12}.
+\end{proof}
+
+\begin{lemma}[Link 14]\label{lem:chain-14}
+Statement of link 14 with $x_{14} \le x_{15}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-13}.
+\end{proof}
+
+\begin{lemma}[Link 15]\label{lem:chain-15}
+Statement of link 15 with $x_{15} \le x_{16}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-14}.
+\end{proof}
+
+\begin{lemma}[Link 16]\label{lem:chain-16}
+Statement of link 16 with $x_{16} \le x_{17}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-15}.
+\end{proof}
+
+\begin{lemma}[Link 17]\label{lem:chain-17}
+Statement of link 17 with $x_{17} \le x_{18}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-16}.
+\end{proof}
+
+\begin{lemma}[Link 18]\label{lem:chain-18}
+Statement of link 18 with $x_{18} \le x_{19}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-17}.
+\end{proof}
+
+\begin{lemma}[Link 19]\label{lem:chain-19}
+Statement of link 19 with $x_{19} \le x_{20}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-18}.
+\end{proof}
+
+\begin{lemma}[Link 20]\label{lem:chain-20}
+Statement of link 20 with $x_{20} \le x_{21}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-19}.
+\end{proof}
+
+\section{Links 21 to 30}
+\begin{lemma}[Link 21]\label{lem:chain-21}
+Statement of link 21 with $x_{21} \le x_{22}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-20}.
+\end{proof}
+
+\begin{lemma}[Link 22]\label{lem:chain-22}
+Statement of link 22 with $x_{22} \le x_{23}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-21}.
+\end{proof}
+
+\begin{lemma}[Link 23]\label{lem:chain-23}
+Statement of link 23 with $x_{23} \le x_{24}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-22}.
+\end{proof}
+
+\begin{lemma}[Link 24]\label{lem:chain-24}
+Statement of link 24 with $x_{24} \le x_{25}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-23}.
+\end{proof}
+
+\begin{lemma}[Link 25]\label{lem:chain-25}
+Statement of link 25 with $x_{25} \le x_{26}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-24}.
+\end{proof}
+
+\begin{lemma}[Link 26]\label{lem:chain-26}
+Statement of link 26 with $x_{26} \le x_{27}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-25}.
+\end{proof}
+
+\begin{lemma}[Link 27]\label{lem:chain-27}
+Statement of link 27 with $x_{27} \le x_{28}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-26}.
+\end{proof}
+
+\begin{lemma}[Link 28]\label{lem:chain-28}
+Statement of link 28 with $x_{28} \le x_{29}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-27}.
+\end{proof}
+
+\begin{lemma}[Link 29]\label{lem:chain-29}
+Statement of link 29 with $x_{29} \le x_{30}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-28}.
+\end{proof}
+
+\begin{lemma}[Link 30]\label{lem:chain-30}
+Statement of link 30 with $x_{30} \le x_{31}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-29}.
+\end{proof}
+
+\section{Links 31 to 35}
+\begin{lemma}[Link 31]\label{lem:chain-31}
+Statement of link 31 with $x_{31} \le x_{32}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-30}.
+\end{proof}
+
+\begin{lemma}[Link 32]\label{lem:chain-32}
+Statement of link 32 with $x_{32} \le x_{33}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-31}.
+\end{proof}
+
+\begin{lemma}[Link 33]\label{lem:chain-33}
+Statement of link 33 with $x_{33} \le x_{34}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-32}.
+\end{proof}
+
+\begin{lemma}[Link 34]\label{lem:chain-34}
+Statement of link 34 with $x_{34} \le x_{35}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-33}.
+\end{proof}
+
+\begin{lemma}[Link 35]\label{lem:chain-35}
+Statement of link 35 with $x_{35} \le x_{36}$.
+\end{lemma}
+\begin{proof}
+By \cref{lem:chain-34}.
+\end{proof}
+
+\end{document}
