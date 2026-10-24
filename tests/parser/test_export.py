@@ -219,13 +219,62 @@ def test_pdf_figures_become_svg(tmp_path):
     assert len(srcs) == 3 and len(set(srcs)) == 2           # square + over (twice: direct and in combo)
     assert all(p.generated[s].lstrip().startswith(b"<?xml") or b"<svg" in p.generated[s][:400] for s in srcs)
     assert "f(x) = y" in text_of(p.book_html)                 # non-xfig .pdf_t is rendered as TeX
-    msgs = [w["message"] for w in p.report["warnings"]]
-    assert msgs == ["2 xfig .pdf_t overlay(s): the drawing is shown, its text labels are not rendered"], msgs
+    assert p.report["warnings"] == []
+    assert p.book_html.count('<span class="xfig"') == 2 and p.book_html.count('class="xfig-label"') == 2
     assert {"figures/over.pdf_t", "figures/combo.pdf_t"} <= {f["path"] for f in p.meta["source_files"]}
     assert sorted(x.name for x in cache.iterdir()) == sorted({Path(s).name for s in srcs})
     mtimes = {x.name: x.stat().st_mtime_ns for x in cache.iterdir()}
     parse_book(book, output="none", asset_cache=cache)        # cached by content hash: no re-conversion
     assert {x.name: x.stat().st_mtime_ns for x in cache.iterdir()} == mtimes
+
+
+XFIG_LEBL = r"""\begin{picture}(0,0)%
+\includegraphics{over.pdf}%
+\end{picture}%
+\setlength{\unitlength}{4144sp}%
+\begingroup\makeatletter\ifx\SetFigFont\undefined%
+\gdef\SetFigFont#1#2#3#4#5{%
+  \reset@font\fontsize{#1}{#2pt}%
+  \fontfamily{#3}\fontseries{#4}\fontshape{#5}%
+  \selectfont}%
+\fi\endgroup%
+\begin{picture}(200,100)(50,-20)
+\put(150,30){\makebox(0,0)[lb]{\smash{{\SetFigFont{12}{14.4}{\familydefault}{\mddefault}{\updefault}{\color[rgb]{0,0,0}$x$}%
+}}}}
+\put(250,80){\makebox(0,0)[rb]{\smash{{\SetFigFont{12}{14.4}{\familydefault}{\mddefault}{\updefault}{\color[rgb]{1,0,0}$B(x,\delta)$}%
+}}}}
+\put(100,-20){\makebox(0,0)[b]{\smash{\fontsize{12}{14.4}\normalfont {\color[rgb]{0,0,0}apex}%
+}}}
+\put(50,55){\rotatebox{90.0}{\makebox(0,0)[lb]{\smash{{\SetFigFont{12}{14.4}{\familydefault}{\mddefault}{\updefault}{\color[rgb]{0,0,0}$=$}%
+}}}}}
+\end{picture}%
+"""
+
+
+def test_xfig_labels_positioned_over_drawing(tmp_path):
+    """xfig .pdf_t: every \\put label over the drawing at ((x-x0)/W, (y-y0)/H), baseline on the point."""
+    body = r"\begin{figure}\myincludepdft{over}{alt}\caption{C}\end{figure} Text \myincludepdft{over}{alt}."
+    book = make_book(tmp_path / "xf", body, FIG_PREAMBLE, files={"figures/over.pdf_t": XFIG_LEBL})
+    (book / "figures" / "over.pdf").write_bytes(_tiny_pdf())
+    p = parse_book(book, output="none")
+    assert p.report["warnings"] == [], p.report["warnings"]
+    fig = re.search(r'<span class="xfig" style="([^"]*)">', p.book_html)
+    assert fig and fig.group(1) == "--w:12.65pt;--h:6.32pt"           # 200 x 100 units of 4144sp
+    labels = re.findall(r'<span class="xfig-label" data-align="([a-z]+)" style="([^"]*)">'
+                        r'<span class="xfig-strut" style="display:inline-block;height:10em"></span>(.*?)</span>',
+                        p.book_html)
+    assert len(labels) == 8                                          # 4 labels, figure used twice
+    (a1, s1, h1), (a2, s2, h2), (a3, s3, h3), (a4, s4, _) = labels[:4]
+    assert (a1, s1) == ("lb", "left:50.00%;top:calc(50.00% - 10em)")   # black: no colour
+    assert "\\(x\\)" in h1 and "SetFigFont" not in h1 and "color" not in h1
+    assert (a2, s2) == ("rb", ("left:100.00%;top:calc(0.00% - 10em);transform:translateX(-100%);"
+                               "color:rgb(255,0,0)"))
+    assert "B(x,\\delta)" in h2
+    assert (a3, s3, h3) == ("b", "left:25.00%;top:calc(100.00% - 10em);transform:translateX(-50%)", "apex")
+    assert (a4, s4) == ("lb", ("left:0.00%;top:calc(25.00% - 10em);transform-origin:0 10em;"
+                               "transform:rotate(-90deg) translateX(0)"))
+    # inline in running text: not a block element, so the paragraph stays one <p>
+    assert re.search(r'<p>Text <span class="xfig"', p.book_html)
 
 
 def test_pdf_figures_without_poppler(tmp_path, monkeypatch):

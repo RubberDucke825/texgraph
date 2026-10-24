@@ -87,10 +87,15 @@ def test_math_typeset_everywhere(qb):
         pytest.skip("node not installed")
     assert p.output in ("svg", "chtml")
     assert "tex-unknown" not in p.book_html
+    # node fragments carry math as TeX in span.math (typeset in the browser), book.html is pre-rendered
+    assert p.graph["book"]["fragments_math"] == "client" and p.graph["book"]["macros"]
     for n in p.graph["nodes"]:
         assert n["statement_html"].strip() not in ("", '<div class="statement"></div>')
         for field in ("statement_html", "proof_html", "name_html"):
-            assert "\\(" not in (n[field] or "") and "\\[" not in (n[field] or ""), (n["id"], field)
+            frag = n[field] or ""
+            assert "mjx-container" not in frag, (n["id"], field)
+            bare = re.sub(r'<span class="math">[^<]*</span>', "", frag)
+            assert "\\(" not in bare and "\\[" not in bare, (n["id"], field)
     assert "\\(" not in p.book_html
     assert len(p.book_html.encode()) < 15 * 2**20
 

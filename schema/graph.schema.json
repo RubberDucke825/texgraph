@@ -19,6 +19,7 @@
           "properties": {"path": {"type": "string"}, "mtime": {"type": "number"}}}},
         "macros": {"type": "object", "additionalProperties": {"type": "array", "prefixItems": [{"type": "string"}, {"type": "integer"}], "minItems": 2, "maxItems": 2}},
         "math_output": {"type": "string"},
+        "fragments_math": {"type": "string"},
         "types": {"type": "object", "additionalProperties": {"type": "object",
           "required": ["display", "abbrev", "counter", "numbered"],
           "properties": {"display": {"type": "string"}, "abbrev": {"type": "string"},

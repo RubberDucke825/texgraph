@@ -195,6 +195,7 @@ class Ctx:
     enum_depth: int = 0
     float_kind: str | None = None
     expanded: bool = False                 # nodes come from a macro expansion already
+    in_hyperref: str | None = None         # label of the enclosing \hyperref[..]{text}
 
 
 @dataclass
@@ -337,8 +338,6 @@ class Walker:
         self.images: list[str] = []
         self.pdf_figures: list[str] = []      # PDF images (book-relative), converted to SVG by build
         self._pdf_index: dict[str, int] = {}
-        self.pdft_first: Token | None = None  # first xfig .pdf_t overlay (labels are not rendered)
-        self.pdft_count = 0
         self._pdft_depth = 0
         self.extra_files: list[str] = []      # files read at render time (staleness)
         self.emitted_ids: set[str] = set()
@@ -737,8 +736,8 @@ class Walker:
 
     def _pdf_t(self, nodes: list, i: int, ctx: Ctx, out: Out) -> int | None:
         """\\input{x.pdf_t} / \\subimport*{dir/}{x.pdf_t}, left to render time by the loader. An xfig
-        overlay (picture with \\put labels over a PDF) renders as its PDF drawing, labels dropped (one
-        warning per book); any other .pdf_t is TeX (several drawings, tikzcd, math) and is rendered."""
+        overlay (picture with \\put labels over a PDF) renders as its PDF drawing with the labels placed
+        over it (_xfig); any other .pdf_t is TeX (several drawings, tikzcd, math) and is rendered."""
         t: Token = nodes[i]
         j = i + 1
         d_arg = None
@@ -761,11 +760,9 @@ class Walker:
         if rel not in self.extra_files:
             self.extra_files.append(rel)
         if re.search(r"\\begin\{picture\}\(0,0\)", text):      # xfig: drawing, then \\put labels
-            if "\\put" in text:
-                self.pdft_count += 1
-                self.pdft_first = self.pdft_first or t
-            for m in re.finditer(r"\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", text):
-                out.text(self._image(str(Path(rel).parent / m.group(1).strip()), t))
+            imgs = "".join(self._image(str(Path(rel).parent / m.group(1).strip()), t) for m in
+                           re.finditer(r"\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", text))
+            out.text(self._xfig(text, imgs, rel, ctx))
             return j
         if self._pdft_depth > 4:
             return j
@@ -775,6 +772,67 @@ class Walker:
         finally:
             self._pdft_depth -= 1
         return j
+
+    def _xfig(self, text: str, imgs: str, rel: str, ctx: Ctx) -> str:
+        """xfig's pdf_t: the PDF drawing under a picture (W,H)(x0,y0) of \\put labels. The PDF's page is
+        the picture box, so each label sits at ((x-x0)/W, (y-y0)/H) of the image, its \\makebox
+        alignment applied by a translate. A span (not <figure>): xfig drawings sit inside paragraphs
+        and \\parbox spans, where a block element would break the HTML."""
+        text = re.sub(r"(?<!\\)%[^\n]*", "", text)
+        box = re.search(r"\\begin\{picture\}\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)"
+                        r"\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)", text)
+        if box is None:
+            return imgs
+        w, h, x0, y0 = (float(g) for g in box.groups())
+        unit = re.search(r"\\setlength\{\\unitlength\}\{\s*([\d.]+)\s*sp\s*\}", text)
+        pt = float(unit.group(1)) / 65536 if unit else 1.0
+
+        def group(t: str, k: int) -> str:   # the balanced {...} whose "{" is at t[k-1]
+            depth, start = 1, k
+            while k < len(t) and depth:
+                depth += {"{": 1, "}": -1}.get(t[k], 0) if t[k - 1] != "\\" else 0
+                k += 1
+            return t[start:k - 1]
+
+        labels = []
+        for m in re.finditer(r"\\put\s*\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*\{", text[box.end():]):
+            body = group(text, box.end() + m.end())
+            angle = 0.0
+            if rm := re.match(r"\s*\\rotatebox\s*(?:\[[^\]]*\])?\s*\{\s*([-\d.]+)\s*\}\s*\{", body):
+                angle, body = float(rm.group(1)), group(body, rm.end())
+            align = ""
+            if mb := re.match(r"\s*\\makebox\s*\([^)]*\)\s*(?:\[([a-z]*)\])?\s*\{", body):
+                align, body = mb.group(1) or "", group(body, mb.end())
+            color = ""
+            cm = re.search(r"\\color\s*(?:\[rgb\]\s*\{([^}]*)\}|\{([A-Za-z]+)\})", body)
+            if cm:
+                body = body[:cm.start()] + body[cm.end():]
+                if cm.group(1):
+                    rgb = [float(v) for v in cm.group(1).split(",")]
+                    if any(rgb):
+                        color = "rgb({})".format(",".join(str(round(255 * v)) for v in rgb))
+                elif cm.group(2) != "black":
+                    color = cm.group(2)
+            body = re.sub(r"\\SetFigFont(?:\s*\{[^{}]*\}){5}|\\fontsize\s*\{[^{}]*\}\s*\{[^{}]*\}"
+                          r"|\\(?:smash|normalfont|selectfont)(?![A-Za-z])", "", body)
+            html_ = self.inline(T.build(tokenize(body, rel), self.warnings), ctx)
+            # Baseline on the point (xfig \smash'es every label, so [t]/[b]/[c] all mean the baseline):
+            # a 10em strut fixes the baseline 10em below the label's top, whatever the math's depth.
+            left = (float(m.group(1)) - x0) / w * 100
+            top = 100 - (float(m.group(2)) - y0) / h * 100
+            tx = "-100%" if "r" in align else "0" if "l" in align else "-50%"
+            style = f"left:{left:.2f}%;top:calc({top:.2f}% - 10em)"
+            if angle:   # \rotatebox turns counterclockwise about the reference point
+                style += f";transform-origin:0 10em;transform:rotate({-angle:g}deg) translateX({tx})"
+            elif tx != "0":
+                style += f";transform:translateX({tx})"
+            if color:
+                style += f";color:{color}"
+            labels.append(f'<span class="xfig-label" data-align="{attr(align or "c")}" style="{style}">'
+                          f'<span class="xfig-strut" style="display:inline-block;height:10em"></span>'
+                          f'{html_}</span>')
+        return (f'<span class="xfig" style="--w:{w * pt:.2f}pt;--h:{h * pt:.2f}pt">'
+                f'{imgs}{"".join(labels)}</span>')
 
     def _skip_overlay(self, nodes: list, j: int) -> int:
         """beamer overlay specification <2-> after a command."""
@@ -974,8 +1032,11 @@ class Walker:
             raw = src(a)
             labels = [x.strip() for x in raw.split(",")] if name in self.multi_ref else [raw]
             labels = [x for x in labels if x]
+        # the text first: refs nested in it (\ref*) must be numbered before this one
+        text_html_ = (self.inline(text_nodes, replace(ctx, in_hyperref=labels[0] if labels else ""))
+                      if text_nodes is not None else None)
         ref = Ref(len(self.refs), name, labels, t.file, t.line, ctx.where, ctx.owner, star,
-                  self.inline(text_nodes, ctx) if text_nodes is not None else None)
+                  text_html_, nested_in=ctx.in_hyperref)
         self.refs.append(ref)
         out.text(ph("R", ref.idx))
         return j
@@ -1617,7 +1678,7 @@ class Walker:
                     opt, j = read_optional(toks, j)
                     txt, j = read_argument(toks, j)
                     labels = [join(opt or []).strip()]
-                    text_html_ = join(txt or [])
+                    text_html_ = join(self._math_refs(txt or [], replace(ctx, in_hyperref=labels[0])))
                 elif t.value in ("crefrange", "Crefrange"):
                     a, j = read_argument(toks, j)
                     b, j = read_argument(toks, j)
@@ -1627,7 +1688,9 @@ class Walker:
                     raw = join(a or []).strip()
                     labels = [x.strip() for x in raw.split(",") if x.strip()] if t.value in self.multi_ref else [raw]
                 ref = Ref(len(self.refs), t.value, labels, t.file, t.line, ctx.where, ctx.owner, star,
-                          text_html_, in_math=True, math_text_mode=bool(text_depths))
+                          text_html_, in_math=True,
+                          math_text_mode=bool(text_depths) or ctx.in_hyperref is not None,
+                          nested_in=ctx.in_hyperref)
                 self.refs.append(ref)
                 p = ph("Q", ref.idx)
                 out.append(Token(TEXT, p, p, t.file, t.line))

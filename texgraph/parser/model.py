@@ -78,6 +78,7 @@ class Ref:
     text_html: str | None = None      # \hyperref[..]{text}
     in_math: bool = False
     math_text_mode: bool = False      # ref sits inside \text{} in math
+    nested_in: str | None = None      # label of the \hyperref whose text holds this ref: no link
 
     @property
     def node(self) -> Result | None:

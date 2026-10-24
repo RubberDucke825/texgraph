@@ -326,3 +326,14 @@ root = library (`index.html` + assets, `api/books`, `api/site`, `.nojekyll`), ea
 copy of the app, `data/`, and `api/`; single-book exports put `data/` and `api/` at the root and add `library.html`.
 PDF figures are converted to SVG with `pdftocairo` when available. `.github/workflows/pages.yml` builds the demo
 (Lebl's *Basic Analysis* I and II, fetched at a pinned commit, plus the sample book) and deploys it to GitHub Pages.
+
+## 12. Fragments and figures (2026-10-24)
+
+- Node `statement_html`, `proof_html`, `name_html` carry CLIENT math (`<span class="math">\(…\)</span>`, cross-refs inside
+  math as `\href{#id}{…}`); `book.fragments_math = "client"` and `book.macros` are set (except `--math none`). The
+  frontend typesets popover, pinned and node-name fragments on demand. book.html stays pre-rendered.
+- `\hyperref[lab]{TEXT}` → one `<a class="xref">` to lab; refs nested in TEXT render as bare text; `\ref*` →
+  `<span class="xref-nolink">`.
+- xfig figures: `span.xfig` (style `--w`/`--h` in pt) > `img.graphic` + `span.xfig-label[data-align]` with inline
+  `left`, `top:calc(…% − 10em)`, optional `transform`/`color`, and a 10em `span.xfig-strut` baseline strut. CSS must
+  not set top/bottom/transform on `.xfig-label`.

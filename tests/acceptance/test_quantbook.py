@@ -227,10 +227,13 @@ def test_math_readable(qb):
     _mathjax_or_skip(qb)
     errs = [m.group(0) for m in MATH_ERROR.finditer(qb.html_raw)]
     assert not errs, f"{len(errs)} MathJax errors/undefined macros, e.g. {errs[:5]}"
+    # graph.json fragments keep math as TeX in span.math for the browser (book.fragments_math = "client")
+    assert qb.graph["book"].get("fragments_math") == "client"
     for nid, n in qb.nodes.items():
-        assert not MATH_ERROR.search(n["statement_html"]), nid
-        if 'class="math"' in n["statement_html"]:
-            pytest.fail(f"{nid}: statement_html still has un-typeset <span class=\"math\">")
+        assert "mjx-container" not in n["statement_html"], nid
+        bare = re.sub(r'<span class="math">[^<]*</span>', "", n["statement_html"])
+        if "\\(" in bare or "\\[" in bare:
+            pytest.fail(f"{nid}: statement_html has math outside <span class=\"math\">")
 
 
 def test_no_unknown_commands(qb):

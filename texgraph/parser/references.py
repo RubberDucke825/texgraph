@@ -159,8 +159,8 @@ def _link_attrs(lab: str, rec: Label | None) -> tuple[str, str, str]:
 def render_ref_html(ref: Ref, labels: dict[str, Label], namer: Namer) -> str:
     out = []
     for text, lab in ref_segments(ref, labels, namer):
-        if lab is None:
-            out.append(esc(text))
+        if lab is None or ref.nested_in is not None:   # inside \hyperref text: the link is the hyperref's
+            out.append(text if ref.cmd == "hyperref" else esc(text))
             continue
         rec = labels.get(lab)
         anchor, node_id, kind = _link_attrs(lab, rec)
@@ -185,7 +185,7 @@ def render_ref_tex(ref: Ref, labels: dict[str, Label], namer: Namer) -> str:
     for text, lab in ref_segments(ref, labels, namer):
         t = text if ref.cmd == "hyperref" else _tex_escape(text)
         rec = labels.get(lab) if lab else None
-        if rec is None or ref.star or rec.kind == "external":
+        if rec is None or ref.star or rec.kind == "external" or ref.nested_in is not None:
             parts.append(t)
         else:
             parts.append(f"\\href{{#{rec.anchor}}}{{{t}}}")
@@ -228,6 +228,8 @@ def finalize(results: list[Result], labels: dict[str, Label], refs: list[Ref], p
         rs.ref_tex[ref.idx] = render_ref_tex(ref, labels, namer)
         user = ref.node
         for lab in ref.labels:
+            if lab == ref.nested_in:   # \hyperref[lab]{... \ref*{lab}}: one occurrence, the hyperref's
+                continue
             rs.refs_total += 1
             rec = labels.get(lab)
             in_node = user.id if user is not None else None

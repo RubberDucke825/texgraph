@@ -171,11 +171,6 @@ def parse_book(target: Path, output: str = "chtml", config: Path | None = None,
     body_html = walker.render_document(nodes)
     tikz_html, tikz_warnings = tikz.render_all(walker.tikz_items, decl)
     fig_html, generated, fig_warnings = pdfsvg.render_all(loaded.root, walker.pdf_figures, asset_cache)
-    if walker.pdft_first is not None:
-        t = walker.pdft_first
-        fig_warnings.append({"file": t.file, "line": t.line,
-                             "message": f"{walker.pdft_count} xfig .pdf_t overlay(s): the drawing is shown, "
-                                        "its text labels are not rendered"})
     warnings += walker.warnings + walker.bib.warnings + tikz_warnings + fig_warnings
     if _external and decl.external_docs:
         _external_labels(loaded.root, loaded, decl, walker, warnings)
@@ -210,7 +205,10 @@ def parse_book(target: Path, output: str = "chtml", config: Path | None = None,
     warnings += ts.warnings
     t2 = time.perf_counter()
 
-    table = {**base_table, "M": ts.html}
+    # node fragments keep math as TeX (span.math, typeset by the browser): a second pre-rendered copy of
+    # every statement and proof made graph.json as big as book.html
+    fragments_math = "none" if ts.output == "none" else "client"
+    table = {**base_table, "M": ts.html if fragments_math == "none" else client_html(walker.math)}
     raw_table = {**base_table, "M": [m.raw for m in walker.math]}
     book_title = plain(fill(walker.inline(T.build(decl.title), Ctx()), raw_table)) if decl.title else ""
 
@@ -260,8 +258,9 @@ def parse_book(target: Path, output: str = "chtml", config: Path | None = None,
         "math_output": ts.output,
         "config_used": cfg.as_report(),
     }
-    if ts.output == "client":
+    if fragments_math == "client":
         graph["book"]["macros"] = decl.macros.client_macros()
+        graph["book"]["fragments_math"] = "client"
     meta = {"parser_version": PARSER_VERSION, "book": root.name, "path": str(root),
             "main_file": graph["book"]["main_file"], "parsed_at": parsed_at,
             "source_files": src_files, "math_output": ts.output}
