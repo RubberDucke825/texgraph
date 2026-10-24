@@ -58,13 +58,42 @@ export function buildIndex(raw: GraphJson): GraphIndex {
 }
 
 /**
- * Base URL of the data files for the book this page shows.
- * Single-book mode serves the book at `/` (data at `/data`); library mode serves each book at
- * `/book/<name>/` (data at `/book/<name>/data`). Hash state is unaffected.
+ * Directory of the current page, as an absolute path ending in '/'. Every URL the app fetches is resolved against it,
+ * so the same build works at `/`, `/book/<name>/`, and under a subpath such as `/texgraph/book/<name>/` (GitHub Pages).
+ * `…/library`, `…/library/` → its parent; `…/` → itself; `…/index.html` → its directory; any other last segment is a
+ * directory served without its trailing slash (`/texgraph/book/x` → `/texgraph/book/x/`). Hash state is unaffected.
  */
+export function pageDir(pathname = location.pathname): string {
+  const lib = pathname.match(/^(.*\/)library\/?$/)
+  if (lib) return lib[1]
+  if (pathname.endsWith('/')) return pathname
+  if (pathname.endsWith('index.html')) return pathname.slice(0, pathname.lastIndexOf('/') + 1)
+  return pathname + '/'
+}
+
+/** `…/book/<name>/` → name; null for a single-book or library root. */
+export function bookName(pathname = location.pathname): string | null {
+  const m = pageDir(pathname).match(/\/book\/([^/]+)\/$/)
+  return m ? safeDecode(m[1]) : null
+}
+
+/** The data directory next to the page: `/data`, `/book/<name>/data`, `/texgraph/book/<name>/data`, … (no trailing slash). */
 export function dataBase(pathname = location.pathname): string {
-  const m = pathname.match(/^\/book\/([^/]+)\/?/)
-  return m ? `/book/${m[1]}/data` : '/data'
+  return pageDir(pathname) + 'data'
+}
+
+/** The api directory next to the page (`/api`, `/book/<name>/api`, `/texgraph/api`, …; no trailing slash). */
+export function apiBase(pathname = location.pathname): string {
+  return pageDir(pathname) + 'api'
+}
+
+/** Root of the site: the page directory with a trailing `book/<name>/` removed. */
+export function siteRoot(pathname = location.pathname): string {
+  return pageDir(pathname).replace(/book\/[^/]+\/$/, '')
+}
+
+function safeDecode(s: string): string {
+  try { return decodeURIComponent(s) } catch { return s }
 }
 
 export async function loadGraph(base = dataBase()): Promise<GraphIndex> {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiBase, pageDir } from '../data/loadGraph'
 
 /** One row of GET /api/books (CONTRACT §10). */
 export interface BookEntry {
@@ -8,7 +9,38 @@ export interface BookEntry {
   /** ISO 8601 string (CONTRACT); an epoch number in seconds or ms is tolerated. */
   parsed_at: string | number
   counts: { nodes: number; edges: number; unresolved: number }
+  /** relative to the library page (`book/<name>/`, static sites) or absolute (`/book/<name>/`, older servers) */
   url: string
+}
+
+/** GET <api>/site: optional site metadata written by `texgraph export` (and mirrored by the server). */
+export interface SiteInfo {
+  title?: string
+  /** trusted HTML from the site owner, shown under the list */
+  notice_html?: string
+  generated_at?: string
+  generator?: string
+}
+
+const json = { headers: { Accept: 'application/json' } }
+
+/** <api>/site, or null when absent (404, network error, non-JSON). */
+async function loadSite(): Promise<SiteInfo | null> {
+  try {
+    const r = await fetch(`${apiBase()}/site`, json)
+    if (!r.ok) return null
+    const v: unknown = await r.json()
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as SiteInfo) : null
+  } catch { return null }
+}
+
+/**
+ * A row's url resolved against the library page's directory (the site root). Kept verbatim when the browser would
+ * resolve it the same way (always for absolute urls); otherwise (e.g. a page at `…/library/`) the resolved path.
+ */
+function bookHref(url: string): string {
+  const resolved = new URL(url, new URL(pageDir(), location.href))
+  return resolved.href === new URL(url, location.href).href ? url : resolved.pathname + resolved.search + resolved.hash
 }
 
 type State = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; books: BookEntry[] }
@@ -16,19 +48,24 @@ type State = { state: 'loading' } | { state: 'error'; message: string } | { stat
 /** Landing page listing the cached books (library mode, or `/library` in single-book mode). */
 export function Library() {
   const [s, setS] = useState<State>({ state: 'loading' })
+  const [site, setSite] = useState<SiteInfo | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/books', { headers: { Accept: 'application/json' } })
+    fetch(`${apiBase()}/books`, json)
       .then(async (r) => {
-        if (!r.ok) throw new Error(`/api/books: ${r.status}`)
+        if (!r.ok) throw new Error(`api/books: ${r.status}`)
         const books = (await r.json()) as BookEntry[]
-        if (!Array.isArray(books)) throw new Error('/api/books: not a list')
+        if (!Array.isArray(books)) throw new Error('api/books: not a list')
         if (!cancelled) setS({ state: 'ready', books })
       })
       .catch((e) => { if (!cancelled) setS({ state: 'error', message: e instanceof Error ? e.message : String(e) }) })
+    loadSite().then((v) => { if (!cancelled) setSite(v) })
     return () => { cancelled = true }
   }, [])
+
+  const heading = site?.title?.trim() || 'Library'
+  useEffect(() => { if (site?.title?.trim()) document.title = `${site.title.trim()} · texgraph` }, [site])
 
   return (
     <main className="library" data-testid="library">
@@ -41,18 +78,21 @@ export function Library() {
             <ServeSnippet />
           </div>
         )}
-        {s.state === 'ready' && (s.books.length ? <BookList books={s.books} /> : <Empty />)}
+        {s.state === 'ready' && (s.books.length ? <BookList books={s.books} heading={heading} /> : <Empty />)}
+        {site?.notice_html && (
+          <footer className="library-notice" data-testid="library-notice" dangerouslySetInnerHTML={{ __html: site.notice_html }} />
+        )}
       </div>
     </main>
   )
 }
 
-function BookList({ books }: { books: BookEntry[] }) {
+function BookList({ books, heading }: { books: BookEntry[]; heading: string }) {
   const sorted = [...books].sort((a, b) => toTime(b.parsed_at) - toTime(a.parsed_at))
   return (
     <>
       <div className="library-head">
-        <h2>Library</h2>
+        <h2>{heading}</h2>
         <span className="library-count">{books.length} cached {books.length === 1 ? 'book' : 'books'}</span>
       </div>
       <ul className="book-list">
@@ -71,7 +111,7 @@ function BookList({ books }: { books: BookEntry[] }) {
                 <time dateTime={new Date(toTime(b.parsed_at)).toISOString()}>Parsed {formatParsed(b.parsed_at)}</time>
               )}
             </div>
-            <a className="book-open" href={b.url}>Open</a>
+            <a className="book-open" href={bookHref(b.url)}>Open</a>
           </li>
         ))}
       </ul>

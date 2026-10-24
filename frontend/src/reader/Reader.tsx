@@ -381,12 +381,12 @@ function setAllProofs(root: HTMLElement, collapsed: boolean) {
 }
 
 /**
- * book.html points at its images with absolute `/data/assets/…` URLs. Under `/book/<name>/` (library mode) those
- * belong to that book's data dir instead; rewritten in the string so the browser never fetches the wrong URL.
+ * book.html points at its images with relative `data/assets/…` URLs (legacy caches: absolute `/data/assets/…`). Both
+ * are rewritten to this page's data dir, so they resolve correctly under `/book/<name>/`, a subpath, or a page URL
+ * without its trailing slash; done in the string so the browser never fetches the wrong URL.
  */
 function rebaseData(html: string): string {
-  const base = dataBase()
-  return base === '/data' ? html : html.replace(/(\s(?:src|href|srcset|data)=["'])\/data\//g, `$1${base}/`)
+  return html.replace(/(\s(?:src|href|srcset|data)=["'])\/?data\//g, `$1${dataBase()}/`)
 }
 
 function safeDecode(s: string): string {

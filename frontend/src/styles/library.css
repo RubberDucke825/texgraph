@@ -48,3 +48,13 @@
 }
 .library-empty pre .prompt { color: var(--fg-faint); user-select: none; }
 .library-empty code { font: 0.88em var(--font-mono); background: var(--surface-2); padding: 0.1em 0.3em; border-radius: var(--radius-sm); }
+
+/* site notice (api/site notice_html, trusted HTML from the site owner) */
+.library-notice {
+  margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--border);
+  font: var(--text-ui-sm)/1.55 var(--font-sans); color: var(--fg-muted);
+}
+.library-notice p { margin: 0 0 0.5em; }
+.library-notice p:last-child { margin-bottom: 0; }
+.library-notice a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.library-notice code { font: 0.92em var(--font-mono); }

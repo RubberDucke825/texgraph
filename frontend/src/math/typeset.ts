@@ -1,5 +1,5 @@
 // Client-side MathJax for books parsed with `--math client` (CONTRACT §10). See README.md in this folder.
-import { dataBase } from '../data/loadGraph'
+import { pageDir } from '../data/loadGraph'
 import { useSession } from '../state/session'
 import type { GraphIndex } from '../data/loadGraph'
 import type { Engine, Macros } from './engine'
@@ -8,9 +8,9 @@ const UNTYPESET = 'span.math:not(.typeset):not(.math-error)'
 
 let engine: Promise<Engine> | null = null
 
-/** MathJax fonts are bundled (public/mathjax-fonts), served next to the app: /mathjax-fonts or /book/<name>/mathjax-fonts. */
+/** MathJax fonts are bundled (public/mathjax-fonts) and served next to index.html, so they sit in the page directory. */
 function fontURL(): string {
-  return dataBase().replace(/data$/, '') + 'mathjax-fonts'
+  return new URL(`${pageDir()}mathjax-fonts`, document.baseURI).href.replace(/\/$/, '')
 }
 
 /**

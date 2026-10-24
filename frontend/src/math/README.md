@@ -44,9 +44,10 @@ from `reader.css`.
 ## Fonts
 
 The MathJax woff files are copied to `frontend/public/mathjax-fonts/`, which Vite copies to
-`texgraph/_static/mathjax-fonts/`. The engine's `fontURL` is the app root plus `mathjax-fonts`. That gives
-`/mathjax-fonts` in single-book mode and `/book/<name>/mathjax-fonts` in library mode, so the server must
-serve `_static` under both prefixes.
+`texgraph/_static/mathjax-fonts/`. The engine's `fontURL` is the page directory (`pageDir()` in
+`src/data/loadGraph.ts`) plus `mathjax-fonts`. That gives `/mathjax-fonts` in single-book mode,
+`/book/<name>/mathjax-fonts` in library mode and `/texgraph/book/<name>/mathjax-fonts` on a static site under a
+subpath, so every page directory must carry a copy of `mathjax-fonts/` next to its `index.html`.
 
 ## Notes
 

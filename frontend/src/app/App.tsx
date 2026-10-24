@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { dataBase, loadBookHtml, loadGraph } from '../data/loadGraph'
+import { apiBase, bookName, dataBase, loadBookHtml, loadGraph, pageDir, siteRoot } from '../data/loadGraph'
 import { useSession } from '../state/session'
 import type { ParseReport } from '../types/graph'
 import { DagPanel } from '../dag/DagPanel'
@@ -15,19 +15,16 @@ type Load =
   | { state: 'error'; message: string }
   | { state: 'ready'; html: string }
 
-/** `/book/<name>/…` → name (library mode); null for the single-book app at `/`. */
-function bookPrefix(pathname = location.pathname): string | null {
-  const m = pathname.match(/^\/book\/([^/]+)/)
-  return m ? decodeURIComponent(m[1]) : null
-}
+const isLibraryPath = (pathname = location.pathname) => /\/library\/?$/.test(pathname)
 
-const isLibraryPath = (pathname = location.pathname) => /^\/library\/?$/.test(pathname)
-
-/** GET /api/status once: lets the server re-parse a stale book before we fetch its data. Failures are ignored (dev has no backend). */
+/**
+ * GET <api>/status once: lets the server re-parse a stale book before we fetch its data. Failures are ignored (dev
+ * has no backend; a static site has no status file, so 404 or a non-JSON body is normal).
+ */
 async function checkStatus(): Promise<void> {
-  const book = bookPrefix()
+  const book = bookName()
   try {
-    const url = book ? `/api/status?book=${encodeURIComponent(book)}` : '/api/status'
+    const url = book ? `${apiBase()}/status?book=${encodeURIComponent(book)}` : `${apiBase()}/status`
     const res = await fetch(url, { headers: { Accept: 'application/json' } })
     if (res.ok) await res.json()
   } catch { /* no backend, 404, or not JSON */ }
@@ -116,7 +113,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
         const message = e instanceof Error ? e.message : String(e)
         // `/` with no book behind it (library server started without a book): show the library instead.
         // (graph.json and book.html are fetched together; whichever 404 rejects first decides.)
-        if (!bookPrefix() && /(graph\.json|book\.html): 404/.test(message)) { onNoBook(); return }
+        if (!bookName() && /(graph\.json|book\.html): 404/.test(message)) { onNoBook(); return }
         setLoad({ state: 'error', message })
       }
       const r = await loadReport()
@@ -149,7 +146,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
     <div className="app">
       <header className="app-header">
         <h1 className="app-title" title={book?.path}>{title}</h1>
-        <a className="app-library-link" href={bookPrefix() ? '/' : '/library'} data-testid="library-link">Library</a>
+        <a className="app-library-link" href={bookName() ? siteRoot() : `${pageDir()}library`} data-testid="library-link">Library</a>
         <ParseStatus report={report} />
         <div className="app-actions">
           <button
