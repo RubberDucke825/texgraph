@@ -155,10 +155,9 @@ $\sum_i r_i$ and $\sum_j k_j$ converge, and
 \end{theorem}
 
 \begin{proof}
-Let $b_i = \sum_j \abs{a_{ij}}$, so that $\sum_i b_i < \infty$ by hypothesis. Since
-$\abs{a_{ij}} \le b_i$ and $\abs{a_{ij}} \le \sum_j \abs{a_{ij}}$, the comparison test
-(\cref{thm:comparison}) shows that each row and each column converges absolutely: for the column
-$j$ we use $\abs{a_{ij}} \le b_i$. By \cref{thm:absolute-implies-convergence} the sums $r_i$ and
+Let $b_i = \sum_j \abs{a_{ij}}$; by hypothesis these row sums are finite and $\sum_i b_i <
+\infty$. So each row converges absolutely. For a fixed column $j$ we have $\abs{a_{ij}} \le b_i$,
+so the column converges absolutely by the comparison test (\cref{thm:comparison}). By \cref{thm:absolute-implies-convergence} the sums $r_i$ and
 $k_j$ exist, and $\abs{r_i} \le b_i$, so $\sum r_i$ converges absolutely as well.
 
 Let $\eps > 0$ and choose $N$ with $\sum_{i > N} b_i < \eps$. For each $M$, adding finitely many
@@ -242,9 +241,9 @@ $h \equiv 0$ near $0$. By \cref{cor:power-series-coeffs}, $a_n - b_n = h^{(n)}(0
 \end{proof}
 
 \begin{remark}
-The hypothesis that the limit point lie \emph{inside} $(-R, R)$ matters. In \cref{ch:special}'s
-exercises the reader is asked to find a nonzero power series with radius $1$ whose zeros
-accumulate at $1$.
+Thus a power series is rigid: its values on any sequence converging to an interior point fix it
+everywhere. Functions that merely have derivatives of all orders are not rigid in this way; see the
+first exercise at the end of the chapter.
 \end{remark}
 
 \section{The exponential function and the logarithm}\label{sec:special-exp-log}
@@ -1086,8 +1085,9 @@ and integrated (\cref{thm:integral-props}) gives
 \int_a^b fg \le \frac{\lambda^p A}{p} + \frac{B}{q\lambda^q}.
 \]
 If $A = 0$, let $\lambda \to \infty$; if $B = 0$, let $\lambda \to 0$; either way $\int fg = 0$.
-Otherwise choose $\lambda = B^{1/(pq)}A^{-1/(pq)}$, for which both terms equal multiples of
-$A^{1/p}B^{1/q}$, with coefficients $1/p$ and $1/q$.
+Otherwise choose $\lambda = (B/A)^{1/(pq)}$. Since $p + q = pq$, both $\lambda^p A$ and
+$\lambda^{-q}B$ equal $A^{1/p}B^{1/q}$, and the bound becomes
+$(\frac1p + \frac1q)A^{1/p}B^{1/q} = A^{1/p}B^{1/q}$.
 \end{proof}
 
 \begin{definition}[The gamma function]\label{def:gamma}
@@ -1153,10 +1153,10 @@ $\varphi(x + n + 1) = \varphi(x) + \sum_{k=0}^n \log(x + k)$ for integers $n \ge
 
 Fix $0 < x < 1$ and $n \ge 1$. Apply \cref{lem:special-convex-slopes} to the points
 $n < n+1 < n+1+x$ and to $n+1 < n+1+x < n+2$:
-\[
-\log n = \varphi(n+1) - \varphi(n) \le \frac{\varphi(n+1+x) - \varphi(n+1)}{x}
-\le \varphi(n+2) - \varphi(n+1) = \log(n+1).
-\]
+\begin{align*}
+\log n = \varphi(n+1) - \varphi(n) &\le \frac{\varphi(n+1+x) - \varphi(n+1)}{x}\\
+&\le \varphi(n+2) - \varphi(n+1) = \log(n+1).
+\end{align*}
 Multiplying by $x$ and inserting the formulas above,
 \[
 0 \le \varphi(x) - \log\frac{n!\,n^x}{x(x+1)\cdots(x+n)} \le x \log\Bigl(1 + \frac1n\Bigr).
@@ -1213,8 +1213,10 @@ and $f(x + 1) = (x+y)\Gamma(x+y)\cdot\frac{x}{x+y}B(x,y)/\Gamma(y) = x f(x)$ by
 \end{proof}
 
 \begin{corollary}[$\Gamma(\tfrac12)$ and the Gaussian integral]\label{cor:special-gamma-half}
-$\Gamma(\tfrac12) = \sqrt{\pi}$, and
-$\displaystyle\int_{-\infty}^{\infty} e^{-s^2/2}\,\dd s = \sqrt{2\pi}$.
+We have $\Gamma(\tfrac12) = \sqrt{\pi}$ and
+\[
+\int_{-\infty}^{\infty} e^{-s^2/2}\,\dd s = \sqrt{2\pi}.
+\]
 \end{corollary}
 
 \begin{proof}
@@ -1341,22 +1343,22 @@ By \cref{lem:special-tail-convergence} and \cref{cor:special-gamma-half}, the ri
 
 \begin{remark}
 Stirling's formula is a statement about ratios: the difference
-$n! - (n/e)^n\sqrt{2\pi n}$ tends to infinity. A refinement of the argument shows that the ratio is
-$1 + \frac{1}{12n} + O(n^{-2})$; see the exercises.
+$n! - (n/e)^n\sqrt{2\pi n}$ tends to infinity. A refinement of the argument, which we do not carry
+out, shows that the ratio is $1 + \frac{1}{12n} + O(n^{-2})$.
 \end{remark}
 
 \section*{Exercises}
 
 \begin{enumerate}
-  \item Show that $f(x) = E(-1/x^2)$ for $x \ne 0$, $f(0) = 0$, has derivatives of all orders on
-  $\R$ with $f^{(k)}(0) = 0$ for every $k$. Conclude that a function with derivatives of all orders
+  \item Let $f(x) = E(-1/x)$ for $x > 0$ and $f(x) = 0$ for $x \le 0$. Show that $f$ has
+  derivatives of all orders on $\R$ with $f^{(k)}(0) = 0$ for every $k$. Conclude that a function with derivatives of all orders
   need not be the sum of its Taylor series about $0$, and contrast this with
   \cref{cor:power-series-coeffs}.
-  \item Find a nonzero power series with radius of convergence $1$ that vanishes at the points
-  $1 - 1/n$ for all $n \ge 2$. (Hint: consider $\sin\bigl(\pi/(1-x)\bigr)$ and explain why it is a
-  power series in $x$.) Why does this not contradict \cref{thm:power-series-identity}?
-  \item Use \cref{cor:special-abel-product} to prove that the Cauchy product of
-  $\sum (-1)^n/\sqrt{n+1}$ with itself does not converge.
+  \item Let $f(x) = \sum c_n x^n$ converge on $(-R, R)$ and suppose $f(-x) = f(x)$ for all $x$ in
+  some interval $(0, \delta)$. Prove that $c_n = 0$ for every odd $n$.
+  \item Let $a_n = (-1)^n/(n+1)$. Show that if the Cauchy product of $\sum a_n$ with itself
+  converges, then its sum is $(\log 2)^2$; use \cref{cor:special-abel-product} and
+  \cref{ex:special-log2}.
   \item Prove that $\sum_{n=0}^\infty (-1)^n/(2n+1) = \pi/4$ using \cref{thm:abel} applied to a
   power series for the inverse of the tangent on $(-1, 1)$, and compare with
   \cref{ex:special-sawtooth}.
@@ -1374,14 +1376,13 @@ $1 + \frac{1}{12n} + O(n^{-2})$; see the exercises.
   \cref{thm:parseval} to evaluate $\sum_{n\ge1} 1/n^4$.
   \item Let $f$ be continuous with period $2\pi$ and suppose $\sum \abs{\hat f(n)} < \infty$. Prove
   that $s_N(f) \to f$ uniformly on $\R$.
-  \item The Fej\'er means are $\sigma_N = \frac{1}{N+1}(s_0 + \dots + s_N)$. Find a closed form
-  for the corresponding kernel, show that it is nonnegative, and prove that $\sigma_N(f) \to f$
-  uniformly whenever $f$ is continuous with period $2\pi$.
+  \item Prove that $\frac{1}{2\pi}\int_{-\pi}^{\pi}\abs{D_N(t)}\,\dd t \to \infty$ as
+  $N \to \infty$, where $D_N$ is the kernel of \cref{thm:dirichlet-kernel}. (Use
+  $\abs{\sin(t/2)} \le \abs{t}/2$.)
   \item Show that if $f$ is integrable with period $2\pi$ and all its Fourier coefficients vanish,
   then $\int_{-\pi}^{\pi}\abs{f}^2 = 0$. Must $f$ vanish at every point of continuity?
-  \item Prove $\Gamma(x)\Gamma(1-x)$ is a log-convex function of $x$ on $(0, 1)$ only if \dots ;
-  more concretely, evaluate $\Gamma(\frac32)$, $\Gamma(\frac52)$ and $\Gamma(n + \frac12)$ in closed
-  form.
+  \item Evaluate $\Gamma(n + \frac12)$ in closed form for integers $n \ge 0$, and check your
+  formula against \cref{thm:stirling} for large $n$.
   \item Show that $\int_0^{\pi/2} \sin^{2m-1}\theta \cos^{2n-1}\theta\,\dd\theta = \frac12 B(m, n)$
   for $m, n > 0$, and evaluate $\int_0^{\pi/2}\sin^{6}\theta\,\dd\theta$.
   \item Prove the duplication formula
