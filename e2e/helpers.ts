@@ -89,6 +89,27 @@ export async function scrollReaderTo(page: Page, target: Locator, offset = 120):
   return applied;
 }
 
+/**
+ * The reading position the app recorded in the URL hash (`anchor=<id>&off=<px>`): the block at the reader's top, by
+ * id / data-node-id or `~<index>` among the book's top-level blocks, and its top minus the reader's top.
+ */
+export function hashAnchor(url: string): { anchor: string; off: number } | null {
+  const h = new URLSearchParams(new URL(url).hash.slice(1));
+  const anchor = h.get('anchor');
+  return anchor ? { anchor, off: Number(h.get('off') ?? 0) } : null;
+}
+
+/** where the anchor block's top sits below the reader's top edge, in px */
+export async function anchorOffset(page: Page, anchor: string): Promise<number | null> {
+  return reader(page).evaluate((r, id) => {
+    const m = /^~(\d+)$/.exec(id);
+    const el = m
+      ? r.querySelector(':scope .book-root > article')?.children[Number(m[1])]
+      : r.querySelector(`[id="${CSS.escape(id)}"]`) ?? r.querySelector(`[data-node-id="${CSS.escape(id)}"]:not(a)`);
+    return el ? el.getBoundingClientRect().top - r.getBoundingClientRect().top : null;
+  }, anchor);
+}
+
 export async function waitRoot(page: Page, id: string, timeout = 5_000) {
   await expect(ready(page)).toHaveAttribute('data-root', id, { timeout });
 }

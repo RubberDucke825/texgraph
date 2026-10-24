@@ -310,3 +310,46 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 @media (prefers-reduced-motion: reduce) {
   .book-root .flash { animation-duration: 0.01s; outline: 2px solid var(--select); outline-offset: 3px; }
 }
+
+/* ---------- off-screen blocks ---------- */
+/* A long book is hundreds of thousands of elements (every MathJax glyph is one). Top-level blocks off screen skip
+   style, layout and paint; heights are estimated per kind until a block has rendered once (`auto` then remembers
+   its real height). Reader.tsx restores reading positions by block anchor, so estimated heights never move the
+   reader. Only blocks whose children's margins cannot collapse through their edges (containment stops that):
+   paragraphs with content, result cards, proofs, displays and headings. That is nearly all of the book's weight;
+   wrappers like .samepage, .center or lists keep normal layout. Paint containment clips at the padding box: the
+   clip margin keeps the proof chevron on the rule and the flash halo visible. */
+.book-root > article > :is(p:not(:empty, :has(> span:only-child:empty)), section.result, .proof, .equation, h1, h2, h3, h4) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 80px;
+  overflow-clip-margin: 16px;
+}
+.book-root > article > section.result { contain-intrinsic-block-size: auto 215px; }
+.book-root > article > .proof { contain-intrinsic-block-size: auto 480px; }
+.book-root > article > .proof.collapsed { contain-intrinsic-block-size: auto 32px; }
+.book-root > article > :is(h1, h2, h3, h4, .equation) { contain-intrinsic-block-size: auto 36px; }
+
+/* ---------- figures ---------- */
+.book-root img.graphic { max-width: 100%; height: auto; }
+/* a figure environment (image paragraph + caption) is centred, caption included */
+.book-root .env:has(> figcaption) { text-align: center; }
+.book-root figcaption { font-size: 0.94em; line-height: 1.5; text-wrap: balance; }
+.book-root .caption-label { font-weight: 600; }
+
+/* LaTeX picture: the drawing plus its \put labels at % positions (alignment transform inline, from the parser).
+   --w is the picture's natural width; Reader.tsx sets --xfig-fs so labels keep their size relative to the drawing
+   when the figure is narrower than that (container units, the figure is the container). */
+.book-root .xfig {
+  position: relative; display: inline-block; vertical-align: middle;
+  width: min(100%, var(--w, 100%)); max-width: 100%;
+  container-type: inline-size; text-align: left; line-height: 1.2;
+}
+.book-root .xfig > img { display: block; width: 100%; height: auto; }
+.book-root .xfig-label { position: absolute; white-space: nowrap; font-size: var(--xfig-fs, 1em); }
+
+/* Line art is black on transparent and would vanish on the dark theme: invert the drawing (hue-rotate keeps
+   colours roughly right), never its labels, which are text in the theme colour. */
+:root[data-theme="dark"] .book-root img.graphic[src$=".svg" i] { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .book-root img.graphic[src$=".svg" i] { filter: invert(1) hue-rotate(180deg); }
+}

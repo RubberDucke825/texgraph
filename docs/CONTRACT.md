@@ -337,3 +337,5 @@ PDF figures are converted to SVG with `pdftocairo` when available. `.github/work
 - xfig figures: `span.xfig` (style `--w`/`--h` in pt) > `img.graphic` + `span.xfig-label[data-align]` with inline
   `left`, `top:calc(…% − 10em)`, optional `transform`/`color`, and a 10em `span.xfig-strut` baseline strut. CSS must
   not set top/bottom/transform on `.xfig-label`.
+- Reading position: the URL hash also carries `anchor=<block id | ~index>&off=<px>`; restores move that block back to
+  `off` px below the reader top (`scroll=` kept as fallback). Reader blocks use `content-visibility: auto`.

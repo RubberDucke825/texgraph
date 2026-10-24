@@ -1,8 +1,9 @@
 // URL hash <-> session store sync.
-// Format: #node=<id>&origin=<id>&trail=<id>,<id>&mode=deps|usedby&scroll=<int>
+// Format: #node=<id>&origin=<id>&trail=<id>,<id>&mode=deps|usedby&scroll=<int>&anchor=<id>&off=<int>
+// (anchor/off: the reading position in layout-independent form, see ReadingAnchor; scroll is the fallback.)
 // Each id is encodeURIComponent-ed (so ':' -> %3A and ',' inside an id -> %2C).
 import { useEffect } from 'react'
-import { useSession, type Mode, type SessionSnapshot, type SessionState } from '../state/session'
+import { useSession, type Mode, type ReadingAnchor, type SessionSnapshot, type SessionState } from '../state/session'
 
 export interface HashState {
   node: string
@@ -10,9 +11,12 @@ export interface HashState {
   trail: string[]
   mode: Mode
   scroll: number | null
+  anchor: ReadingAnchor | null
 }
 
-export function encodeHash(s: Pick<SessionSnapshot, 'selectedId' | 'originId' | 'trail' | 'mode' | 'originScrollTop' | 'panelOpen'>): string {
+export function encodeHash(
+  s: Pick<SessionSnapshot, 'selectedId' | 'originId' | 'trail' | 'mode' | 'originScrollTop' | 'originAnchor' | 'panelOpen'>,
+): string {
   if (!s.panelOpen || !s.selectedId) return ''
   const enc = encodeURIComponent
   const parts = [`node=${enc(s.selectedId)}`]
@@ -20,6 +24,7 @@ export function encodeHash(s: Pick<SessionSnapshot, 'selectedId' | 'originId' | 
   if (s.trail.length) parts.push(`trail=${s.trail.map(enc).join(',')}`)
   parts.push(`mode=${s.mode}`)
   if (s.originScrollTop != null) parts.push(`scroll=${Math.round(s.originScrollTop)}`)
+  if (s.originAnchor) parts.push(`anchor=${enc(s.originAnchor.id)}`, `off=${Math.round(s.originAnchor.off)}`)
   return '#' + parts.join('&')
 }
 
@@ -36,12 +41,15 @@ export function parseHash(hash: string): HashState | null {
   if (!node) return null
   const trail = (kv.get('trail') ?? '').split(',').filter(Boolean).map(dec)
   const scroll = kv.has('scroll') ? Number(kv.get('scroll')) : NaN
+  const off = kv.has('off') ? Number(kv.get('off')) : 0
+  const anchor = kv.get('anchor')
   return {
     node: dec(node),
     origin: kv.has('origin') ? dec(kv.get('origin')!) : null,
     trail,
     mode: kv.get('mode') === 'usedby' ? 'usedby' : 'deps',
     scroll: Number.isFinite(scroll) ? scroll : null,
+    anchor: anchor ? { id: dec(anchor), off: Number.isFinite(off) ? off : 0 } : null,
   }
 }
 
@@ -54,6 +62,7 @@ function toSnapshot(h: HashState): Partial<SessionSnapshot> {
     trail,
     mode: h.mode,
     originScrollTop: h.scroll,
+    originAnchor: h.anchor,
     pinnedId: null,
     panelOpen: true,
   }
@@ -95,7 +104,7 @@ export function installUrlSync(): () => void {
     if (!ready) { if (s.graph) init(); return }
     if (applying) return
     const nav = navChanged(s, prev)
-    if (!nav && s.mode === prev.mode && s.originScrollTop === prev.originScrollTop) return
+    if (!nav && s.mode === prev.mode && s.originScrollTop === prev.originScrollTop && s.originAnchor === prev.originAnchor) return
     const hash = encodeHash(s)
     if (hash === location.hash || (hash === '' && location.hash === '')) return
     if (nav) history.pushState(null, '', urlOf(hash))

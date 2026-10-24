@@ -47,7 +47,10 @@ export function createEngine(macros: Macros, fontURL: string): Engine {
     convert: (tex, display) => doc.convert(tex, { display, em: 16, ex: 8, containerWidth: 1280 }) as HTMLElement,
     flushCss() {
       const s = output.styleSheet(doc) as HTMLStyleElement
-      if (s !== sheet || !s.isConnected) { sheet = s; document.head.appendChild(s) }
+      // First in <head>: the app's stylesheets (reader.css, dag.css) override MathJax's defaults at equal specificity,
+      // and a prerendered book's mathjax.css (also prepended, earlier) keeps precedence, so the identical @font-face
+      // families resolve to the fonts the book already loaded.
+      if (s !== sheet || !s.isConnected) { sheet = s; document.head.prepend(s) }
     },
   }
 }

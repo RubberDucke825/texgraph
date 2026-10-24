@@ -21,6 +21,8 @@ export interface BookInfo {
   macros?: Record<string, [string, number]>
   /** 'chtml' | 'svg' | 'client' | 'none' */
   math_output?: string
+  /** 'client': node name/statement/proof HTML carries TeX in span.math (typeset on demand) even if the book is prerendered. */
+  fragments_math?: string
 }
 
 export interface NodeLocation {

@@ -16,7 +16,7 @@ let queue: Promise<unknown> = Promise.resolve()
 /** Typeset untypeset math inside each element. Resolves true if anything was typeset (callers may re-measure). */
 export function typesetIn(graph: GraphIndex, els: (Element | null)[]): Promise<boolean> {
   const run = async () => {
-    const todo = els.filter((el): el is Element => !!el && el.isConnected && !!el.querySelector(UNTYPESET) && needsClientMath(graph, el))
+    const todo = els.filter((el): el is Element => !!el && el.isConnected && !!el.querySelector(UNTYPESET) && needsClientMath(graph, el, true))
     try {
       for (const el of todo) if (el.isConnected) await typesetMath(el)
     } catch (e) {

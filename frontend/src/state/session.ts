@@ -3,10 +3,19 @@ import type { GraphIndex } from '../data/loadGraph'
 
 export type Mode = 'deps' | 'usedby'
 
+/**
+ * A reading position that survives estimated block heights (the reader skips layout of off-screen blocks): the block
+ * at the top of the reader, by `id` / `data-node-id` (or `~<index>` among the book's top-level blocks when it has
+ * neither), and `off` = that block's top minus the reader's top, in px (≤ 0 when the block starts above the fold).
+ */
+export interface ReadingAnchor { id: string; off: number }
+
 export interface SessionSnapshot {
   selectedId: string | null
   originId: string | null
   originScrollTop: number | null
+  /** Where originScrollTop pointed, in layout-independent form. Preferred over originScrollTop when present. */
+  originAnchor?: ReadingAnchor | null
   trail: string[]
   mode: Mode
   pinnedId: string | null
@@ -16,12 +25,12 @@ export interface SessionSnapshot {
 export interface SessionState extends SessionSnapshot {
   graph: GraphIndex | null
   jumpRequest: { id: string; nonce: number } | null
-  /** B scrolls the reader to `top` whenever this changes (set by backToOrigin / restore). */
-  scrollRestore: { top: number; nonce: number } | null
+  /** B scrolls the reader to `anchor` (else `top`) whenever this changes (set by backToOrigin / restore). */
+  scrollRestore: { top: number; anchor?: ReadingAnchor | null; nonce: number } | null
 
   setGraph(g: GraphIndex): void
   /** Reader header click: start a new exploration rooted at id. Records the reader scroll position. */
-  openFromReader(id: string, scrollTop: number): void
+  openFromReader(id: string, scrollTop: number, anchor?: ReadingAnchor | null): void
   /** DAG node / crumb-less navigation: make id the new root and extend the trail. */
   reroot(id: string): void
   /** Click on breadcrumb index: truncate trail and select it. */
@@ -42,6 +51,7 @@ export const useSession = create<SessionState>((set, get) => ({
   selectedId: null,
   originId: null,
   originScrollTop: null,
+  originAnchor: null,
   trail: [],
   mode: 'deps',
   pinnedId: null,
@@ -50,8 +60,11 @@ export const useSession = create<SessionState>((set, get) => ({
   scrollRestore: null,
 
   setGraph: (graph) => set({ graph }),
-  openFromReader: (id, scrollTop) =>
-    set({ selectedId: id, originId: id, originScrollTop: scrollTop, trail: [id], pinnedId: null, panelOpen: true }),
+  openFromReader: (id, scrollTop, anchor = null) =>
+    set({
+      selectedId: id, originId: id, originScrollTop: scrollTop, originAnchor: anchor, trail: [id], pinnedId: null,
+      panelOpen: true,
+    }),
   reroot: (id) => {
     const { trail } = get()
     const next = trail[trail.length - 1] === id ? trail : [...trail, id]
@@ -63,11 +76,13 @@ export const useSession = create<SessionState>((set, get) => ({
     set({ selectedId: trail[index], trail: trail.slice(0, index + 1), pinnedId: null })
   },
   backToOrigin: () => {
-    const { originId, originScrollTop, scrollRestore } = get()
+    const { originId, originScrollTop, originAnchor, scrollRestore } = get()
     if (!originId) return
     set({
       selectedId: originId, trail: [originId], pinnedId: null,
-      scrollRestore: originScrollTop == null ? scrollRestore : { top: originScrollTop, nonce: (scrollRestore?.nonce ?? 0) + 1 },
+      scrollRestore: originScrollTop == null
+        ? scrollRestore
+        : { top: originScrollTop, anchor: originAnchor, nonce: (scrollRestore?.nonce ?? 0) + 1 },
     })
   },
   setMode: (mode) => set({ mode }),
@@ -79,13 +94,13 @@ export const useSession = create<SessionState>((set, get) => ({
       const next = { ...prev, ...s }
       const wantsScroll = s.originScrollTop != null && next.selectedId != null && next.selectedId === next.originId
       return wantsScroll
-        ? { ...s, scrollRestore: { top: s.originScrollTop!, nonce: (prev.scrollRestore?.nonce ?? 0) + 1 } }
+        ? { ...s, scrollRestore: { top: s.originScrollTop!, anchor: s.originAnchor, nonce: (prev.scrollRestore?.nonce ?? 0) + 1 } }
         : s
     }),
 }))
 
 /** Snapshot of the navigable state, for URL sync and tests. */
 export function snapshot(s: SessionState): SessionSnapshot {
-  const { selectedId, originId, originScrollTop, trail, mode, pinnedId, panelOpen } = s
-  return { selectedId, originId, originScrollTop, trail, mode, pinnedId, panelOpen }
+  const { selectedId, originId, originScrollTop, originAnchor, trail, mode, pinnedId, panelOpen } = s
+  return { selectedId, originId, originScrollTop, originAnchor, trail, mode, pinnedId, panelOpen }
 }

@@ -1,5 +1,5 @@
 // Client-side MathJax for books parsed with `--math client` (CONTRACT §10). See README.md in this folder.
-import { pageDir } from '../data/loadGraph'
+import { dataBase, pageDir } from '../data/loadGraph'
 import { useSession } from '../state/session'
 import type { GraphIndex } from '../data/loadGraph'
 import type { Engine, Macros } from './engine'
@@ -8,9 +8,15 @@ const UNTYPESET = 'span.math:not(.typeset):not(.math-error)'
 
 let engine: Promise<Engine> | null = null
 
-/** MathJax fonts are bundled (public/mathjax-fonts) and served next to index.html, so they sit in the page directory. */
+/**
+ * MathJax fonts are bundled (public/mathjax-fonts) and served next to index.html, so they sit in the page directory.
+ * A prerendered (chtml) book ships the same woff files in data/fonts for its mathjax.css: use those, so the duplicate
+ * @font-face rules of the two stylesheets point at the same URLs and nothing is downloaded twice.
+ */
 function fontURL(): string {
-  return new URL(`${pageDir()}mathjax-fonts`, document.baseURI).href.replace(/\/$/, '')
+  const prerendered = useSession.getState().graph?.raw.book.math_output === 'chtml'
+  const dir = prerendered ? `${dataBase()}/fonts` : `${pageDir()}mathjax-fonts`
+  return new URL(dir, document.baseURI).href.replace(/\/$/, '')
 }
 
 /**
@@ -29,10 +35,15 @@ export function ensureMathJax(macros?: Macros): Promise<void> {
   return engine.then(() => undefined)
 }
 
-/** True when this book's math must be typeset in the browser. */
-export function needsClientMath(graph: GraphIndex | null, root: ParentNode): boolean {
+/**
+ * True when math under `root` must be typeset in the browser. `fragments`: root holds graph.json HTML (popover, pinned
+ * pane, DAG node names), which books with `book.fragments_math === 'client'` ship as TeX even when the book itself
+ * is prerendered.
+ */
+export function needsClientMath(graph: GraphIndex | null, root: ParentNode, fragments = false): boolean {
   const mode = graph?.raw.book.math_output
   if (mode === 'client') return true
+  if (fragments && graph?.raw.book.fragments_math === 'client') return true
   if (mode === 'none') return false
   return root.querySelector(UNTYPESET) !== null
 }

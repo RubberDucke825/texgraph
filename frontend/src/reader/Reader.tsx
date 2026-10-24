@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { dataBase } from '../data/loadGraph'
 import { needsClientMath, typesetVisible } from '../math/typeset'
-import { useSession } from '../state/session'
+import { useSession, type ReadingAnchor } from '../state/session'
 
 const FLASH_MS = 1500
 const XLINK = 'http://www.w3.org/1999/xlink'
@@ -36,16 +36,22 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
     const s = useSession.getState()
     markSelected(root, null, s.selectedId)
     // Initial / URL-hash restore. Mid-exploration (node != origin) the store sets no scrollRestore, but
-    // originScrollTop is still the reading position, so restore that.
+    // originScrollTop / originAnchor are still the reading position, so restore that.
     const top = s.scrollRestore?.top ?? s.originScrollTop
+    const anchor = s.scrollRestore ? s.scrollRestore.anchor : s.originAnchor
     if (s.scrollRestore) restoreNonce.current = s.scrollRestore.nonce
-    if (top != null) settleRef.current = settleScroll(scrollRef.current!, top)
-    markScrollable(root)
+    if (top != null) settleRef.current = settleScroll(scrollRef.current!, root, top, anchor)
+    // Off-screen blocks are not laid out (content-visibility, reader.css): measuring them would lay out the whole
+    // book. Wide formulas are marked per block as blocks start rendering; without browser support, all at once.
+    const stopTracking = trackRendered(root, (b) => markScrollable(root, b))
+    if (!stopTracking) markScrollable(root)
     // --math client: typeset lazily, viewport first; re-measure wide formulas in the blocks that changed.
     const stopMath = needsClientMath(s.graph, root)
-      ? typesetVisible(scrollRef.current!, { onTypeset: (blocks) => { for (const b of blocks) markScrollable(root, b) } })
+      ? typesetVisible(scrollRef.current!, {
+          onTypeset: (blocks) => { for (const b of blocks) if (isRendered(root, b)) markScrollable(root, b) },
+        })
       : null
-    return () => { settleRef.current?.(); stopMath?.() }
+    return () => { settleRef.current?.(); stopMath?.(); stopTracking?.() }
   }, [html])
 
   // Wide displays: mark the ones that overflow (fade + scrollbar) and track whether they are scrolled to the end.
@@ -53,7 +59,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
     const scroller = scrollRef.current!
     const root = rootRef.current!
     let raf = 0
-    const remark = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => markScrollable(root)) }
+    const remark = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => remarkRendered(root)) }
     const ro = new ResizeObserver(remark)
     ro.observe(scroller)
     document.fonts?.ready.then(remark)
@@ -78,11 +84,11 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
       const root = rootRef.current
       const scroller = scrollRef.current
       if (!root || !scroller) return
-      if (s.jumpRequest && s.jumpRequest !== prev.jumpRequest) jump(root, s.jumpRequest.id)
+      if (s.jumpRequest && s.jumpRequest !== prev.jumpRequest) jump(root, s.jumpRequest.id, settleRef)
       if (s.scrollRestore && s.scrollRestore !== prev.scrollRestore && s.scrollRestore.nonce !== restoreNonce.current) {
         restoreNonce.current = s.scrollRestore.nonce
         settleRef.current?.()
-        settleRef.current = settleScroll(scroller, s.scrollRestore.top)
+        settleRef.current = settleScroll(scroller, root, s.scrollRestore.top, s.scrollRestore.anchor)
       }
       if (s.selectedId !== prev.selectedId) markSelected(root, prev.selectedId, s.selectedId)
     })
@@ -108,7 +114,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
 
       const link = target.closest('a')
       if (link && root.contains(link)) {
-        handleLink(e, link, root, scroller)
+        handleLink(e, link, root, scroller, settleRef)
         return
       }
 
@@ -118,7 +124,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
         const sel = window.getSelection()
         if (sel && !sel.isCollapsed && header.contains(sel.anchorNode)) return // user is selecting text
         const id = header.closest<HTMLElement>('.result')?.dataset.nodeId
-        if (id) useSession.getState().openFromReader(id, scroller.scrollTop)
+        if (id) useSession.getState().openFromReader(id, scroller.scrollTop, readingAnchor(scroller, root))
       }
     }
     // Middle click arrives as auxclick; stop the browser from opening "#id" in a new tab.
@@ -130,7 +136,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
       const id = header?.closest<HTMLElement>('.result')?.dataset.nodeId
       if (!id || !root.contains(header)) return
       e.preventDefault()
-      useSession.getState().openFromReader(id, scroller.scrollTop)
+      useSession.getState().openFromReader(id, scroller.scrollTop, readingAnchor(scroller, root))
     }
     // Headers are tabIndex=0 for the keyboard, but a mouse press must not focus them: focusing a partly visible
     // header scrolls it into view, and a focused header becomes Chrome's scroll anchor while the panel reflows
@@ -177,14 +183,72 @@ function mountBook(root: HTMLElement, html: string) {
     header.setAttribute('aria-label', `${header.textContent?.trim() ?? ''}: see dependencies`)
   }
   expandEnumLabels(root)
+  scaleFigureLabels(root)
 }
 
 /**
- * Set scrollTop to exactly `top`, and keep re-applying it while the book is still laying out (web fonts,
- * MathJax CSS, images): every frame until scrollHeight has been stable for ~250 ms after document.fonts.ready,
- * at most 3 s. Any user scroll input cancels it. Returns a cancel function.
+ * LaTeX picture labels were typeset at the document's 10pt in a picture `--w` pt wide: size them as that fraction of
+ * the figure's rendered width (cqw), so they shrink with the drawing. Figures without --w keep the book size.
  */
-function settleScroll(scroller: HTMLElement, top: number): () => void {
+function scaleFigureLabels(root: HTMLElement) {
+  for (const fig of root.querySelectorAll<HTMLElement>('.xfig')) {
+    const w = parseFloat(fig.style.getPropertyValue('--w'))
+    if (w > 0) fig.style.setProperty('--xfig-fs', `${(1000 / w).toFixed(3)}cqw`)
+  }
+}
+
+/** The book's top-level blocks: the unit of content-visibility (reader.css) and of reading anchors. */
+function blocksOf(root: HTMLElement): HTMLCollection {
+  return (root.querySelector(':scope > article') ?? root).children
+}
+
+/** The block under the reader's top edge, as a ReadingAnchor (null for an empty book). */
+function readingAnchor(scroller: HTMLElement, root: HTMLElement): ReadingAnchor | null {
+  const blocks = blocksOf(root)
+  if (!blocks.length) return null
+  const viewTop = scroller.getBoundingClientRect().top
+  // First block whose bottom is below the reader's top (blocks are in document order, so binary search).
+  let lo = 0, hi = blocks.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (blocks[mid].getBoundingClientRect().bottom > viewTop) hi = mid
+    else lo = mid + 1
+  }
+  const b = blocks[lo] as HTMLElement
+  const id = b.id || b.dataset.nodeId || `~${lo}`
+  return { id, off: Math.round(b.getBoundingClientRect().top - viewTop) }
+}
+
+function anchorElement(root: HTMLElement, id: string): HTMLElement | null {
+  const m = /^~(\d+)$/.exec(id)
+  if (m) return (blocksOf(root)[Number(m[1])] as HTMLElement | undefined) ?? null
+  return blockFor(root, id)
+}
+
+/**
+ * Put the reading position back: the anchor block `off` px below the reader's top when there is an anchor, else
+ * scrollTop = `top` (legacy hashes). Re-applied every frame while the book is still settling (see settle()), because
+ * off-screen blocks have estimated heights that change as they render, as do web fonts, MathJax CSS and images.
+ */
+function settleScroll(
+  scroller: HTMLElement, root: HTMLElement, top: number, anchor?: ReadingAnchor | null,
+): () => void {
+  const el = anchor ? anchorElement(root, anchor.id) : null
+  return settle(scroller, () => {
+    if (!el || !anchor) {
+      if (scroller.scrollTop !== top) scroller.scrollTop = top
+      return
+    }
+    const delta = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - anchor.off
+    if (Math.abs(delta) >= 0.5) scroller.scrollTop += delta
+  })
+}
+
+/**
+ * Call `apply` now and on every frame until the book's layout has settled: scrollHeight stable for ~250 ms after
+ * document.fonts.ready, at most 3 s. Any user scroll input cancels it. Returns a cancel function.
+ */
+function settle(scroller: HTMLElement, apply: () => void): () => void {
   const MAX_MS = 3000
   const STABLE_FRAMES = 15
   const start = performance.now()
@@ -193,7 +257,6 @@ function settleScroll(scroller: HTMLElement, top: number): () => void {
   let stable = 0
   let raf = 0
   let done = false
-  const apply = () => { if (scroller.scrollTop !== top) scroller.scrollTop = top }
   const stop = () => {
     if (done) return
     done = true
@@ -249,6 +312,46 @@ function markEnd(el: HTMLElement) {
   el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 1)
 }
 
+// Blocks whose content the browser currently lays out (content-visibility: auto, not skipped), per book root.
+const rendered = new WeakMap<HTMLElement, Set<Element>>()
+
+/**
+ * Follow which top-level blocks are rendered and call `onShow` for each block that starts rendering. Returns a stop
+ * function, or null when the browser has no content-visibility state events (then every block counts as rendered).
+ */
+function trackRendered(root: HTMLElement, onShow: (block: Element) => void): (() => void) | null {
+  if (typeof (window as { ContentVisibilityAutoStateChangeEvent?: unknown }).ContentVisibilityAutoStateChangeEvent === 'undefined') return null
+  const set = new Set<Element>()
+  rendered.set(root, set)
+  const container = root.querySelector(':scope > article') ?? root
+  const on = (e: Event) => {
+    const el = e.target as Element
+    if (el.parentElement !== container) return
+    if ((e as Event & { skipped: boolean }).skipped) set.delete(el)
+    else { set.add(el); onShow(el) }
+  }
+  root.addEventListener('contentvisibilityautostatechange', on, true)
+  // Blocks reader.css leaves out of content-visibility are always rendered (and never get the event).
+  for (const b of container.children) {
+    if (getComputedStyle(b).contentVisibility !== 'auto') { set.add(b); onShow(b) }
+  }
+  return () => { root.removeEventListener('contentvisibilityautostatechange', on, true); rendered.delete(root) }
+}
+
+function isRendered(root: HTMLElement, el: Element): boolean {
+  const set = rendered.get(root)
+  if (!set) return true
+  for (let b: Element | null = el; b && b !== root; b = b.parentElement) if (set.has(b)) return true
+  return false
+}
+
+/** Re-mark wide formulas after a width change, only where the browser lays out content (the rest on first render). */
+function remarkRendered(root: HTMLElement) {
+  const set = rendered.get(root)
+  if (!set) { markScrollable(root); return }
+  for (const b of set) markScrollable(root, b)
+}
+
 /**
  * Fallback for old caches: lists with only a label template on the <ol> (e.g. "(*)" with type="i" start="5") get an
  * exact data-label on every <li>, so they render like lists that already have per-item labels.
@@ -294,7 +397,9 @@ function roman(n: number): string {
 }
 
 /** a.xref (HTML) or an <a href="#…"> produced by MathJax \href inside an mjx-container (SVG or HTML). */
-function handleLink(e: MouseEvent, link: Element, root: HTMLElement, scroller: HTMLElement) {
+function handleLink(
+  e: MouseEvent, link: Element, root: HTMLElement, scroller: HTMLElement, settleRef: { current: (() => void) | null },
+) {
   const isXref = link.classList.contains('xref')
   const href = link.getAttribute('href') ?? link.getAttributeNS(XLINK, 'href') ?? ''
   if (!isXref && !(link.closest('mjx-container') && href.startsWith('#'))) return // ordinary link: leave alone
@@ -305,11 +410,11 @@ function handleLink(e: MouseEvent, link: Element, root: HTMLElement, scroller: H
   const nodeId = isXref ? (link as HTMLElement).dataset.nodeId ?? '' : resolveNode(root, targetId)
 
   if (!nodeId) {
-    if (targetId) jump(root, targetId) // section / equation / remark: in-text jump only
+    if (targetId) jump(root, targetId, settleRef) // section / equation / remark: in-text jump only
     return
   }
   if (e.metaKey || e.ctrlKey || e.button === 1) {
-    jump(root, targetId && byId(root, targetId) ? targetId : nodeId)
+    jump(root, targetId && byId(root, targetId) ? targetId : nodeId, settleRef)
     return
   }
 
@@ -318,7 +423,7 @@ function handleLink(e: MouseEvent, link: Element, root: HTMLElement, scroller: H
   const enclosing =
     link.closest<HTMLElement>('.result')?.dataset.nodeId ?? link.closest<HTMLElement>('.proof')?.dataset.for ?? null
   if (!s.panelOpen || enclosing !== s.originId) {
-    s.openFromReader(enclosing ?? nodeId, scroller.scrollTop)
+    s.openFromReader(enclosing ?? nodeId, scroller.scrollTop, readingAnchor(scroller, root))
     if (enclosing && enclosing !== nodeId) useSession.getState().reroot(nodeId)
   } else {
     s.reroot(nodeId)
@@ -343,14 +448,28 @@ function blockFor(root: HTMLElement, id: string): HTMLElement | null {
 
 const flashTimers = new WeakMap<HTMLElement, number>()
 
-/** Scroll a block to the centre of the reader and flash it. No store change. */
-function jump(root: HTMLElement, id: string) {
+/**
+ * Scroll a block to the centre of the reader and flash it. No store change. Blocks between here and there may have
+ * estimated heights (content-visibility) that become real as they render, so the centring is re-applied until the
+ * book settles (cancels any pending restore; user scroll input cancels it). `settleRef` holds the active settle loop.
+ */
+function jump(root: HTMLElement, id: string, settleRef: { current: (() => void) | null }) {
   const el = blockFor(root, id)
   if (!el) return
   // A collapsed proof would hide the target: open it first.
   const proof = el.closest<HTMLElement>('.proof.collapsed')
   if (proof && !el.classList.contains('proof')) setProof(proof, false)
-  el.scrollIntoView({ block: 'center', inline: 'nearest' })
+  const scroller = root.closest<HTMLElement>('.reader')
+  settleRef.current?.()
+  if (scroller) {
+    settleRef.current = settle(scroller, () => {
+      const r = el.getBoundingClientRect(), v = scroller.getBoundingClientRect()
+      const delta = r.top + r.height / 2 - (v.top + v.height / 2)
+      if (Math.abs(delta) >= 1) el.scrollIntoView({ block: 'center', inline: 'nearest' })
+    })
+  } else {
+    el.scrollIntoView({ block: 'center', inline: 'nearest' })
+  }
   el.classList.remove('flash')
   void el.offsetWidth // restart the animation
   el.classList.add('flash')

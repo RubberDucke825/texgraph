@@ -1,6 +1,6 @@
 // Navigation trail, Back-to-origin with exact scroll restore, browser history, reload (CONTRACT 5/9, 7).
 import { expect, test, type Page } from '@playwright/test';
-import { type G, crumbIds, gotoBook, loadGraph, openFromReader, panel, rerootVia, scrollTop, setScroll,
+import { type G, anchorOffset, crumbIds, gotoBook, hashAnchor, loadGraph, openFromReader, panel, rerootVia, setScroll,
   waitRoot } from './helpers';
 
 let g: G;
@@ -33,6 +33,10 @@ test.beforeEach(async ({ page, request }) => {
 test('after 5+ reroots, Back to origin restores the root and the exact reader scroll', async ({ page }) => {
   const recorded = await openFromReader(page, origin);
   expect(recorded).toBeGreaterThan(0);
+  // The reader skips layout of off-screen blocks (estimated heights), so the exact position is the anchor block's
+  // place on screen, not the raw scrollTop.
+  const pos = hashAnchor(page.url());
+  expect(pos, 'anchor=…&off=… in the hash').not.toBeNull();
   const steps = chain(origin, 6);
   expect(steps.length).toBe(6);
   await walk(page, steps.slice(0, 3));
@@ -42,7 +46,7 @@ test('after 5+ reroots, Back to origin restores the root and the exact reader sc
 
   await page.getByTestId('back-to-origin').click();
   await waitRoot(page, origin);
-  await expect.poll(() => scrollTop(page)).toBe(recorded);
+  await expect.poll(async () => Math.abs((await anchorOffset(page, pos!.anchor))! - pos!.off)).toBeLessThanOrEqual(1);
 
   // history: backToOrigin pushed an entry, so Back returns to the last rerooted node
   await page.goBack();

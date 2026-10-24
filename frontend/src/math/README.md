@@ -32,7 +32,9 @@ needsClientMath(graph: GraphIndex | null, root: ParentNode): boolean
   It also wraps bare `\[…\]` text in `div.equation`, as `--math none` writes it, into a `span.math`.
 - `needsClientMath` is true when `book.math_output === 'client'`. It is also true for a book with unknown
   `math_output` that still contains untypeset `span.math`, such as an old cache whose prerender failed.
-  It is false for `math_output === 'none'`, which means the user asked for raw TeX.
+  It is false for `math_output === 'none'`, which means the user asked for raw TeX. With its `fragments` argument
+  (the DAG's `typesetIn` passes it) it is also true when `book.fragments_math === 'client'`: the book is
+  prerendered but graph.json's node HTML carries TeX, which keeps graph.json small.
 
 ## Styling
 
@@ -49,6 +51,13 @@ The MathJax woff files are copied to `frontend/public/mathjax-fonts/`, which Vit
 `/book/<name>/mathjax-fonts` in library mode and `/texgraph/book/<name>/mathjax-fonts` on a static site under a
 subpath, so every page directory must carry a copy of `mathjax-fonts/` next to its `index.html`.
 
+The engine's stylesheet goes first in `<head>`, so the app's CSS overrides MathJax's defaults (otherwise loading
+MathJax for a popover would change the margins of the prerendered book's displays). A prerendered book's
+`data/mathjax.css` was prepended earlier, so it ends up after the engine's stylesheet. Both declare the same
+`@font-face` families; for a prerendered book `fontURL` is the book's `data/fonts` (the same woff files), so both
+declarations point at the same URLs and client-typeset glyphs (popover, pinned pane, node names) use the fonts the
+book already downloaded instead of fetching a second copy.
+
 ## Notes
 
 - `mathjax-full/js/components/version.js` reads the version through `eval('require')` unless a global
@@ -56,6 +65,7 @@ subpath, so every page directory must carry a copy of `mathjax-fonts/` next to i
   is needed.
 - The engine uses `em: 16, ex: 8, containerWidth: 1280`, the same metrics as `texgraph/prerender`, so client and
   pre-rendered output look the same.
-- Scroll restore in client mode: `scrollTop` values are exact only once the blocks above them are typeset. The
-  background pass converges the layout, and Chrome's scroll anchoring keeps the visible text still while blocks
-  above it are typeset. A position recorded before convergence can be off by the height those blocks gained.
+- Scroll restore: the reader restores a reading position by anchor block (`anchor=`/`off=` in the hash), not by
+  raw `scrollTop`, because off-screen blocks have estimated heights (content-visibility) and, in client mode,
+  blocks above may still be untypeset. Legacy hashes with only `scroll=` can be off by the height those blocks
+  gained.
