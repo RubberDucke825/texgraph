@@ -325,7 +325,7 @@ corpus and `examples/sample-book` only. `tools/check_public.sh` greps the tree f
 root = library (`index.html` + assets, `api/books`, `api/site`, `.nojekyll`), each book under `book/<name>/` with its own
 copy of the app, `data/`, and `api/`; single-book exports put `data/` and `api/` at the root and add `library.html`.
 PDF figures are converted to SVG with `pdftocairo` when available. `.github/workflows/pages.yml` builds the demo
-(Lebl's *Basic Analysis* I and II, fetched at a pinned commit, plus the sample book) and deploys it to GitHub Pages.
+(*Foundations of Mathematical Analysis*, the original MIT-licensed book in `demo/book`) and deploys it to GitHub Pages.
 
 ## 12. Fragments and figures (2026-10-24)
 

@@ -1,0 +1,1394 @@
+\chapter{Some Special Functions}\label{ch:special}
+
+The theory of the preceding chapters now pays for itself. Power series give us a supply of
+functions that can be differentiated term by term; from a single such series we shall build the
+exponential function, the logarithm, the trigonometric functions and the number $\pi$, all with
+complete proofs and without any appeal to geometric intuition. The exponential function then
+yields a short proof that every complex polynomial has a root. In the second half of the chapter
+we study two further classical objects: Fourier series, where the uniform approximation theorems
+of \cref{ch:functions} meet the integral of \cref{ch:integration}, and the gamma function, which
+interpolates the factorials and whose growth is described by Stirling's formula.
+
+\section{Power series}\label{sec:special-power-series}
+
+Throughout this section $\seq{c}$ is a sequence of complex numbers and we consider the power
+series $\sum_{n=0}^\infty c_n x^n$ for real $x$. By \cref{thm:radius-convergence} there is a
+radius of convergence $R \in [0, \infty]$, given by $1/R = \limsup_{n\to\infty} \abs{c_n}^{1/n}$,
+such that the series converges absolutely for $\abs{x} < R$ and diverges for $\abs{x} > R$. We
+always assume $R > 0$ and write $f(x) = \sum c_n x^n$ for $\abs{x} < R$. A complex-valued function
+of a real variable is continuous, differentiable or integrable when its real and imaginary parts
+are, and all the results we quote for real functions apply to it componentwise.
+
+\begin{lemma}[Uniform convergence inside the radius]\label{lem:special-uniform-inside}
+Let $\sum c_n x^n$ have radius of convergence $R > 0$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-derived-radius} The derived series $\sum_{n \ge 1} n c_n x^{n-1}$ also
+  has radius of convergence $R$.
+  \item\label{item:special-uniform-r} For every $0 < r < R$ the series $\sum c_n x^n$ converges
+  absolutely and uniformly on $[-r, r]$. Consequently $f$ is continuous on $(-R, R)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For $x \ne 0$ the series $\sum n c_n x^{n-1}$ and $\sum n c_n x^n$ converge or diverge
+together, since their terms differ by the constant factor $x$ (\cref{thm:series-algebra}). By
+\cref{thm:special-limits} we have $n^{1/n} \to 1$, so \cref{thm:limsup-props} gives
+$\limsup \abs{n c_n}^{1/n} = \limsup \abs{c_n}^{1/n}$, and the two radii coincide by
+\cref{thm:radius-convergence}.
+
+(b) Since $r < R$, $\limsup (\abs{c_n} r^n)^{1/n} = r/R < 1$, so $\sum \abs{c_n} r^n$ converges by
+\cref{thm:root-test}. For $\abs{x} \le r$ we have $\abs{c_n x^n} \le \abs{c_n} r^n$, so the
+series converges uniformly on $[-r, r]$ by \cref{thm:weierstrass-m-test}. The partial sums are
+polynomials, hence continuous (\cref{thm:continuous-algebra}), and the uniform limit is continuous
+on $[-r, r]$ by \cref{thm:uniform-limit-continuous}. Every point of $(-R, R)$ lies inside some
+such interval.
+\end{proof}
+
+\begin{theorem}[Term-by-term differentiation]\label{thm:power-series-differentiable}
+If $f(x) = \sum_{n=0}^\infty c_n x^n$ for $\abs{x} < R$, then $f$ is differentiable on $(-R, R)$
+and
+\begin{equation}\label{eq:special-termwise}
+f'(x) = \sum_{n=1}^\infty n c_n x^{n-1} \qquad (\abs{x} < R).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $x$ with $\abs{x} < R$ and choose $r$ with $\abs{x} < r < R$. The partial sums
+$f_N(t) = \sum_{n=0}^N c_n t^n$ are polynomials, so $f_N'(t) = \sum_{n=1}^N n c_n t^{n-1}$ by
+\cref{thm:derivative-algebra}. By \cref{lem:special-uniform-inside} the derivatives $f_N'$ converge
+uniformly on $[-r, r]$ to the right-hand side of \eqref{eq:special-termwise}, and $f_N(0) = c_0$
+converges trivially. \Cref{thm:uniform-differentiation} now says that $f_N$ converges uniformly on
+$[-r,r]$ to a differentiable function whose derivative is $\lim f_N'$; that function is $f$.
+\end{proof}
+
+\begin{corollary}[Coefficients from derivatives]\label{cor:power-series-coeffs}
+Under the hypotheses of \cref{thm:power-series-differentiable}, $f$ has derivatives of all orders
+on $(-R,R)$, given by
+\begin{equation}\label{eq:special-kth-derivative}
+f^{(k)}(x) = \sum_{n=k}^\infty \frac{n!}{(n-k)!}\, c_n x^{n-k} .
+\end{equation}
+In particular $f^{(k)}(0) = k!\, c_k$ for every $k \ge 0$.
+\end{corollary}
+
+\begin{proof}
+By \cref{item:special-derived-radius} of \cref{lem:special-uniform-inside} the derived series
+again has radius $R$, so \cref{thm:power-series-differentiable} can be applied to it. Induction on
+$k$, using \cref{def:higher-derivatives}, gives \eqref{eq:special-kth-derivative}. At $x = 0$ only
+the term $n = k$ survives.
+\end{proof}
+
+\begin{remark}
+In particular a power series is determined by its sum on any interval $(-\delta, \delta)$: the
+coefficients are the numbers $f^{(k)}(0)/k!$. \Cref{thm:power-series-identity} below gives a much
+stronger uniqueness statement.
+\end{remark}
+
+At the endpoints of the interval of convergence the uniform convergence of
+\cref{lem:special-uniform-inside} may fail. Still, convergence of the series at an endpoint forces
+the sum to be continuous there from the inside.
+
+\begin{theorem}[Abel's limit theorem]\label{thm:abel}
+Suppose $\sum_{n=0}^\infty c_n$ converges, with sum $s$. Then $f(x) = \sum c_n x^n$ converges for
+$-1 < x < 1$, and $\lim_{x \to 1^-} f(x) = s$.
+\end{theorem}
+
+\begin{proof}
+Put $s_n = c_0 + \dots + c_n$ and $s_{-1} = 0$. Because $c_n \to 0$ (\cref{thm:terms-to-zero}) the
+coefficients are bounded, so for $\abs{x} < 1$ the series $\sum c_n x^n$ and $\sum s_n x^n$
+converge absolutely by \cref{thm:comparison,thm:geometric-series}. Summing by parts
+(\cref{thm:summation-by-parts}),
+\[
+\sum_{n=0}^N c_n x^n = \sum_{n=0}^N (s_n - s_{n-1}) x^n
+= (1-x)\sum_{n=0}^{N-1} s_n x^n + s_N x^N .
+\]
+As $N \to \infty$ the last term tends to $0$, since $\seq{s}$ is bounded and $x^N \to 0$. Hence
+$f(x) = (1-x)\sum_{n=0}^\infty s_n x^n$. Since also $(1-x)\sum x^n = 1$
+(\cref{thm:geometric-series}), we obtain
+\[
+f(x) - s = (1-x) \sum_{n=0}^\infty (s_n - s) x^n \qquad (\abs{x} < 1).
+\]
+Let $\eps > 0$ and choose $N$ with $\abs{s_n - s} < \eps$ for $n > N$ (\cref{def:convergence}). Put
+$K = \sum_{n=0}^N \abs{s_n - s}$. For $0 < x < 1$,
+\[
+\abs{f(x) - s} \le (1-x)K + \eps (1-x) \sum_{n > N} x^n \le (1-x) K + \eps ,
+\]
+which is less than $2\eps$ as soon as $1 - \eps/(K+1) < x < 1$. By \cref{def:function-limit} this
+proves the claim.
+\end{proof}
+
+\begin{example}[The converse fails]\label{ex:special-abel-converse}
+Take $c_n = (-1)^n$. For $\abs{x} < 1$, \cref{thm:geometric-series} gives
+$\sum (-1)^n x^n = 1/(1+x)$, which tends to $\tfrac12$ as $x \to 1^-$. Yet $\sum (-1)^n$ diverges,
+because its terms do not tend to zero (\cref{thm:terms-to-zero}). So the existence of
+$\lim_{x\to1^-} f(x)$ does not imply convergence of $\sum c_n$, and \cref{thm:abel} cannot be
+reversed without extra hypotheses.
+\end{example}
+
+As a first application, Abel's theorem removes the absolute convergence hypothesis from the
+product theorem for series, provided the product series is already known to converge.
+
+\begin{corollary}[Products of convergent series]\label{cor:special-abel-product}
+Let $\sum a_n = A$ and $\sum b_n = B$ be convergent, let $c_n = \sum_{k=0}^n a_k b_{n-k}$, and
+suppose $\sum c_n$ converges to $C$. Then $C = AB$.
+\end{corollary}
+
+\begin{proof}
+For $0 \le x < 1$ the series $\sum a_n x^n$ and $\sum b_n x^n$ converge absolutely, as in the
+proof of \cref{thm:abel}. The Cauchy product of $\sum a_n x^n$ and $\sum b_n x^n$ has $n$-th term
+$c_n x^n$, so \cref{thm:mertens} gives
+$\sum c_n x^n = \bigl(\sum a_n x^n\bigr)\bigl(\sum b_n x^n\bigr)$. Let $x \to 1^-$: by
+\cref{thm:abel} the three series tend to $C$, $A$ and $B$, and $C = AB$ follows from
+\cref{thm:limit-algebra-functions}.
+\end{proof}
+
+To change the centre of a power series we must sum a doubly indexed family in two different
+orders. Absolute convergence makes this harmless.
+
+\begin{theorem}[Interchanging a double sum]\label{thm:double-series}
+Let $a_{ij}$ $(i, j \ge 0)$ be complex numbers with
+$\sum_{i=0}^\infty \sum_{j=0}^\infty \abs{a_{ij}} < \infty$. Then every row series
+$r_i = \sum_j a_{ij}$ and every column series $k_j = \sum_i a_{ij}$ converges absolutely, the series
+$\sum_i r_i$ and $\sum_j k_j$ converge, and
+\begin{equation}\label{eq:special-double}
+\sum_{i=0}^\infty \sum_{j=0}^\infty a_{ij} = \sum_{j=0}^\infty \sum_{i=0}^\infty a_{ij} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $b_i = \sum_j \abs{a_{ij}}$; by hypothesis these row sums are finite and $\sum_i b_i <
+\infty$. So each row converges absolutely. For a fixed column $j$ we have $\abs{a_{ij}} \le b_i$,
+so the column converges absolutely by the comparison test (\cref{thm:comparison}). By \cref{thm:absolute-implies-convergence} the sums $r_i$ and
+$k_j$ exist, and $\abs{r_i} \le b_i$, so $\sum r_i$ converges absolutely as well.
+
+Let $\eps > 0$ and choose $N$ with $\sum_{i > N} b_i < \eps$. For each $M$, adding finitely many
+convergent series term by term (\cref{thm:series-algebra}) gives
+\[
+\sum_{j=0}^M k_j = \sum_{i=0}^\infty \sum_{j=0}^M a_{ij}
+= \sum_{i=0}^N \sum_{j=0}^M a_{ij} + \sum_{i > N} \sum_{j=0}^M a_{ij}.
+\]
+The last sum has modulus at most $\sum_{i > N} b_i < \eps$. As $M \to \infty$ the finite double
+sum tends to $\sum_{i \le N} r_i$, which differs from $\sum_i r_i$ by at most
+$\sum_{i>N} b_i < \eps$. Hence $\abs{\sum_{j \le M} k_j - \sum_i r_i} < 3\eps$ for all large $M$.
+By \cref{def:convergence}, $\sum_j k_j$ converges to $\sum_i r_i$, which is \eqref{eq:special-double}.
+\end{proof}
+
+\begin{theorem}[Re-expansion about a new centre]\label{thm:power-series-recenter}
+Let $f(x) = \sum c_n x^n$ have radius of convergence $R > 0$ and let $\abs{a} < R$. Then
+\[
+f(x) = \sum_{k=0}^\infty \frac{f^{(k)}(a)}{k!} (x - a)^k \qquad \text{for } \abs{x - a} < R - \abs{a}.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $x$ with $\abs{x - a} < R - \abs{a}$. By the binomial theorem,
+$x^n = \bigl((x - a) + a\bigr)^n = \sum_{k=0}^n \binom{n}{k} a^{n-k} (x-a)^k$. Put
+$a_{nk} = c_n \binom{n}{k} a^{n-k} (x - a)^k$ for $k \le n$ and $a_{nk} = 0$ for $k > n$. Then
+\[
+\sum_{n} \sum_{k} \abs{a_{nk}} = \sum_n \abs{c_n} \bigl(\abs{a} + \abs{x-a}\bigr)^n < \infty,
+\]
+because $\abs{a} + \abs{x - a} < R$ (\cref{item:special-uniform-r} of
+\cref{lem:special-uniform-inside}). \Cref{thm:double-series} lets us sum by columns:
+\[
+f(x) = \sum_n \sum_k a_{nk} = \sum_{k=0}^\infty \Bigl( \sum_{n=k}^\infty \binom{n}{k} c_n a^{n-k}
+\Bigr) (x-a)^k .
+\]
+By \eqref{eq:special-kth-derivative} in \cref{cor:power-series-coeffs}, the inner sum equals
+$f^{(k)}(a)/k!$.
+\end{proof}
+
+\begin{lemma}[Isolated zeros]\label{lem:special-isolated-zeros}
+Let $g(x) = \sum_{k=0}^\infty e_k (x - x_0)^k$ converge for $\abs{x - x_0} < \rho$, where not all
+$e_k$ vanish. Then there is $\eta > 0$ such that $g(x) \ne 0$ whenever $0 < \abs{x - x_0} < \eta$.
+\end{lemma}
+
+\begin{proof}
+Let $m$ be the least index with $e_m \neq 0$. For $0 < \abs{x - x_0} < \rho$ the series
+$h(x) = \sum_{k=0}^\infty e_{m+k} (x - x_0)^k$ converges, because its terms are those of the series
+for $g$ divided by the constant $(x - x_0)^m$ (\cref{thm:series-algebra}); and
+$g(x) = (x - x_0)^m h(x)$. By \cref{lem:special-uniform-inside} (applied in the variable
+$x - x_0$), $h$ is continuous at $x_0$, where $h(x_0) = e_m \ne 0$. By \cref{def:continuous} with
+$\eps = \abs{e_m}$ there is $\eta > 0$ such that $h(x) \neq 0$ for $\abs{x - x_0} < \eta$, and then
+$g(x) \ne 0$ for $0 < \abs{x - x_0} < \eta$.
+\end{proof}
+
+\begin{theorem}[Identity theorem for power series]\label{thm:power-series-identity}
+Let $\sum a_n x^n$ and $\sum b_n x^n$ converge on $(-R, R)$ and let
+$E = \set{x \in (-R, R) : \sum a_n x^n = \sum b_n x^n}$. If $E$ has a limit point in $(-R, R)$,
+then $a_n = b_n$ for all $n$.
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:series-algebra}, $h(x) = \sum (a_n - b_n) x^n$ converges on $(-R, R)$, and $E$ is the
+zero set of $h$. Let $A$ be the set of points of $(-R,R)$ that are limit points of $E$
+(\cref{def:limit-point}) and $B = (-R, R) \setminus A$. By hypothesis $A \neq \varnothing$.
+
+$A$ is open. Let $x_0 \in A$. There are points of $E$ converging to $x_0$, and $h$ is continuous
+(\cref{lem:special-uniform-inside}), so $h(x_0) = 0$ by \cref{thm:continuous-sequential}. By
+\cref{thm:power-series-recenter}, $h(x) = \sum e_k (x - x_0)^k$ near $x_0$. If some $e_k$ were
+nonzero, \cref{lem:special-isolated-zeros} would give a punctured neighbourhood of $x_0$ free of
+zeros of $h$, contradicting $x_0 \in A$. So $h \equiv 0$ on an interval around $x_0$, every point
+of which is a limit point of $E$; this interval lies in $A$.
+
+$B$ is open. If $x \in B$, there is $r > 0$ with $(x - r, x + r) \cap E \subseteq \set{x}$. Any
+$y \ne x$ in this interval has a neighbourhood inside it that misses $x$, hence misses $E$, so
+$y \in B$. Thus $(x-r,x+r) \cap (-R,R) \subseteq B$.
+
+Now $A$ and $B$ are disjoint open subsets of $(-R, R)$ with union $(-R,R)$, so they are separated
+in the sense of \cref{def:separated-connected}. Since $(-R, R)$ is connected
+(\cref{thm:connected-interval}) and $A \ne \varnothing$, we get $B = \varnothing$. Hence
+$0 \in A$, and the argument above (with $x_0 = 0$, where no recentring is needed) shows that
+$h \equiv 0$ near $0$. By \cref{cor:power-series-coeffs}, $a_n - b_n = h^{(n)}(0)/n! = 0$.
+\end{proof}
+
+\begin{remark}
+Thus a power series is rigid: its values on any sequence converging to an interior point fix it
+everywhere. Functions that merely have derivatives of all orders are not rigid in this way; see the
+first exercise at the end of the chapter.
+\end{remark}
+
+\section{The exponential function and the logarithm}\label{sec:special-exp-log}
+
+\begin{definition}[Exponential function]\label{def:exp}
+For $z \in \C$ put
+\[
+E(z) = \sum_{n=0}^\infty \frac{z^n}{n!} .
+\]
+The ratio of consecutive terms has modulus $\abs{z}/(n+1) \to 0$, so by \cref{thm:ratio-test} the
+series converges absolutely for every $z \in \C$; in particular the power series has infinite
+radius of convergence (\cref{def:power-series}).
+\end{definition}
+
+\begin{lemma}[Addition formula]\label{lem:special-exp-addition}
+For all $z, w \in \C$, $E(z + w) = E(z) E(w)$. Consequently $E(z) E(-z) = 1$ and $E(z) \neq 0$.
+\end{lemma}
+
+\begin{proof}
+Both series in \cref{def:exp} converge absolutely, so by \cref{thm:mertens} their product is the
+sum of the Cauchy product series, whose $n$-th term is
+\[
+\sum_{k=0}^n \frac{z^k}{k!} \cdot \frac{w^{n-k}}{(n-k)!}
+= \frac{1}{n!} \sum_{k=0}^n \binom{n}{k} z^k w^{n-k} = \frac{(z+w)^n}{n!}
+\]
+by the binomial theorem. Summing over $n$ gives $E(z + w)$. With $w = -z$ we get
+$E(z)E(-z) = E(0) = 1$.
+\end{proof}
+
+\begin{theorem}[Properties of the exponential]\label{thm:exp-props}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-exp-deriv} For every $c \in \C$ the function $x \mapsto E(cx)$ on $\R$
+  is differentiable with derivative $c\,E(cx)$. In particular $E' = E$ on $\R$.
+  \item\label{item:special-exp-positive} $E(x) > 0$ for all real $x$, and $E(x) \ge 1 + x$ for
+  $x \ge 0$.
+  \item\label{item:special-exp-increasing} $E$ is strictly increasing on $\R$, with
+  $E(x) \to +\infty$ as $x \to +\infty$ and $E(x) \to 0$ as $x \to -\infty$.
+  \item\label{item:special-exp-rational} $E(1) = e$, and $E(p) = e^p$ for every rational $p$.
+  \item\label{item:special-exp-growth} For every integer $n \ge 0$, $x^n E(-x) \to 0$ as
+  $x \to +\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $E(cx) = \sum (c^n/n!) x^n$ is a power series in $x$ with infinite radius, so by
+\cref{thm:power-series-differentiable} its derivative is
+$\sum_{n \ge 1} c^n x^{n-1}/(n-1)! = c\,E(cx)$.
+
+(b) For $x \ge 0$ every term of the series is nonnegative, so $E(x) \ge 1 + x > 0$. For $x < 0$,
+$E(x) = 1/E(-x) > 0$ by \cref{lem:special-exp-addition}.
+
+(c) By (a) and (b), $E' = E > 0$, so $E$ is strictly increasing by \cref{thm:monotone-derivative}.
+The bound $E(x) \ge 1 + x$ shows $E(x) \to \infty$ as $x \to \infty$, and then
+$E(-x) = 1/E(x) \to 0$; see \cref{def:limits-at-infinity}.
+
+(d) $E(1) = \sum 1/n! = e$ by \cref{def:e}. By \cref{lem:special-exp-addition} and induction,
+$E(m) = e^m$ for integers $m \ge 0$, and $E(-m) = 1/E(m) = e^{-m}$. If $p = m/n$ with $n \ge 1$, then
+$E(p)^n = E(np) = e^m$, so $E(p)$ is the positive $n$-th root of $e^m$, which is unique by
+\cref{thm:nth-root}; that root is $e^{m/n}$.
+
+(e) For $x > 0$ the series for $E(x)$ has positive terms, so $E(x) > x^{n+1}/(n+1)!$ and therefore
+$0 < x^n E(-x) = x^n/E(x) < (n+1)!/x$, which tends to $0$.
+\end{proof}
+
+\begin{remark}
+In view of \cref{item:special-exp-rational} it is natural to \emph{define} $e^z = E(z)$ for all
+$z \in \C$; this agrees with the powers of $e$ already available for rational exponents. From now
+on we use both notations.
+\end{remark}
+
+\begin{corollary}[The exponential is a bijection onto the positive reals]\label{cor:special-exp-onto}
+$E$ maps $\R$ bijectively onto $(0, \infty)$.
+\end{corollary}
+
+\begin{proof}
+Injectivity follows from strict monotonicity (\cref{thm:exp-props}). Given $y > 0$,
+\cref{item:special-exp-increasing} gives $a < b$ with $E(a) < y < E(b)$; $E$ is continuous by
+\cref{thm:differentiable-continuous}, so \cref{thm:ivt} produces $x \in (a, b)$ with $E(x) = y$.
+\end{proof}
+
+\begin{definition}[Logarithm]\label{def:log}
+The \emph{natural logarithm} $\log \colon (0, \infty) \to \R$ is the inverse of the bijection of
+\cref{cor:special-exp-onto}: $\log y$ is the unique real $x$ with $E(x) = y$.
+\end{definition}
+
+To differentiate the logarithm we need a general fact about inverse functions.
+
+\begin{lemma}[Derivative of an inverse]\label{lem:special-inverse-derivative}
+Let $I$ be an open interval and $f \colon I \to \R$ continuous and strictly increasing, and let
+$g \colon f(I) \to I$ be its inverse. Then $f(I)$ is an open interval and $g$ is continuous. If
+moreover $f$ is differentiable at $x_0$ with $f'(x_0) \neq 0$, then $g$ is differentiable at
+$y_0 = f(x_0)$ and $g'(y_0) = 1/f'(x_0)$.
+\end{lemma}
+
+\begin{proof}
+$f(I)$ is connected by \cref{thm:continuous-image-connected}, hence an interval by
+\cref{thm:connected-interval}; it has no largest or smallest element because $I$ has none and $f$
+is strictly increasing. Fix $x_0 \in I$ and $\delta > 0$ with $[x_0 - \delta, x_0 + \delta] \subseteq I$.
+The restriction of $f$ to this compact interval is a continuous bijection onto
+$[f(x_0-\delta), f(x_0+\delta)]$ (onto by \cref{thm:ivt}), so its inverse is continuous by
+\cref{thm:inverse-continuous}. That inverse coincides with $g$ on a neighbourhood of $y_0$, so $g$ is
+continuous at $y_0$.
+
+Now let $y_k \to y_0$ with $y_k \in f(I)$, $y_k \ne y_0$, and put $x_k = g(y_k)$. Then
+$x_k \neq x_0$, $x_k \to x_0$ by continuity of $g$, and
+\[
+\frac{g(y_k) - g(y_0)}{y_k - y_0} = \frac{x_k - x_0}{f(x_k) - f(x_0)} \longrightarrow
+\frac{1}{f'(x_0)}
+\]
+by \cref{def:derivative} and \cref{thm:limit-algebra}. By \cref{thm:limit-sequential} this proves
+$g'(y_0) = 1/f'(x_0)$.
+\end{proof}
+
+\begin{theorem}[Properties of the logarithm]\label{thm:log-props}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-log-mono} $\log$ is continuous and strictly increasing on $(0,\infty)$,
+  $\log 1 = 0$, $\log e = 1$, $\log y \to +\infty$ as $y \to +\infty$ and $\log y \to -\infty$ as
+  $y \to 0^+$.
+  \item\label{item:special-log-add} $\log(uv) = \log u + \log v$ for $u, v > 0$.
+  \item\label{item:special-log-deriv} $\log$ is differentiable with $(\log)'(y) = 1/y$, and
+  $\log y = \int_1^y \frac{\dd t}{t}$ for $y > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Apply \cref{lem:special-inverse-derivative} to $f = E$ on $I = \R$; strict monotonicity of the
+inverse follows from that of $E$ (\cref{thm:exp-props}). $E(0) = 1$ and $E(1) = e$ give the two
+values. If $y > E(M)$ then $\log y > M$, and if $0 < y < E(-M)$ then $\log y < -M$; the limits
+follow from \cref{item:special-exp-increasing}.
+
+(b) With $x = \log u$, $x' = \log v$ we have $E(x + x') = uv$ by \cref{lem:special-exp-addition}.
+
+(c) By \cref{lem:special-inverse-derivative} and \cref{item:special-exp-deriv},
+$(\log)'(y) = 1/E(\log y) = 1/y$. Since $t \mapsto 1/t$ is continuous on the interval between $1$
+and $y$, \cref{thm:ftc-2} gives $\int_1^y \dd t/t = \log y - \log 1 = \log y$.
+\end{proof}
+
+\begin{definition}[Real powers]\label{def:special-real-powers}
+For $x > 0$ and $\alpha \in \R$ put $x^\alpha = E(\alpha \log x)$.
+\end{definition}
+
+\begin{proposition}[Rules for real powers]\label{prop:special-power-rules}
+Let $x, y > 0$ and $\alpha, \beta \in \R$, with powers as in \cref{def:special-real-powers}.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-pow-consistent} If $\alpha = m/n$ is rational, $x^\alpha$ agrees with the
+  positive $n$-th root of $x^m$. Also $e^\alpha = E(\alpha)$.
+  \item\label{item:special-pow-rules} $x^{\alpha+\beta} = x^\alpha x^\beta$,
+  $(x^\alpha)^\beta = x^{\alpha\beta}$ and $(xy)^\alpha = x^\alpha y^\alpha$.
+  \item\label{item:special-pow-deriv} $x \mapsto x^\alpha$ is differentiable on $(0,\infty)$ with
+  derivative $\alpha x^{\alpha - 1}$.
+  \item\label{item:special-pow-growth} If $\alpha > 0$, then $x^{-\alpha} \log x \to 0$ as
+  $x \to \infty$, $x^\alpha \to 0$ as $x \to 0^+$, and $x^{\beta} e^{-x} \to 0$ as $x \to \infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(b) Each identity follows from \cref{lem:special-exp-addition} and
+\cref{item:special-log-add} of \cref{thm:log-props}; for instance
+$\log(x^\alpha) = \alpha \log x$, so $(x^\alpha)^\beta = E(\beta\alpha\log x)$.
+
+(a) If $\alpha = m/n$ then, by (b), $(x^{\alpha})^n = x^m$ with $x^m = E(m \log x)$ the
+ordinary $m$-th power (by \cref{lem:special-exp-addition} and induction). Since $x^\alpha > 0$
+(\cref{thm:exp-props}), uniqueness in \cref{thm:nth-root} gives the claim. Finally
+$e^\alpha = E(\alpha \log e) = E(\alpha)$.
+
+(c) By the chain rule (\cref{thm:chain-rule}), \cref{item:special-exp-deriv} and
+\cref{item:special-log-deriv}, the derivative is $E(\alpha \log x)\cdot \alpha/x
+= \alpha x^{\alpha - 1}$, using (b).
+
+(d) Write $x = E(t)$. Then $x^{-\alpha}\log x = t\,E(-\alpha t) = \alpha^{-1}(\alpha t)E(-\alpha t)$,
+which tends to $0$ as $t \to \infty$ by \cref{item:special-exp-growth}; and $x \to \infty$ exactly
+when $t \to \infty$ (\cref{thm:log-props}). Next $x^\alpha = E(\alpha \log x) \to 0$ as $x \to 0^+$,
+because $\log x \to -\infty$. Finally choose an integer $n \ge \beta$; for $x \ge 1$,
+$x^\beta \le x^n$ since $\log x \ge 0$ and $E$ is increasing, and
+$x^n e^{-x} \to 0$ by \cref{item:special-exp-growth}.
+\end{proof}
+
+\begin{example}[A series for the logarithm, and $\log 2$]\label{ex:special-log2}
+For $-1 < x < 1$,
+\[
+\log(1+x) = \sum_{n=1}^\infty \frac{(-1)^{n+1}}{n} x^n ,
+\qquad\text{and}\qquad
+\log 2 = 1 - \frac12 + \frac13 - \frac14 + \cdots .
+\]
+Indeed, the series has radius $1$, and by \cref{thm:power-series-differentiable} its derivative is
+$\sum_{n \ge 0} (-x)^n = 1/(1+x)$ (\cref{thm:geometric-series}), which is also the derivative of
+$\log(1+x)$ by \cref{thm:log-props}. The difference of the two functions has zero derivative on
+$(-1,1)$ and vanishes at $0$, so it is identically zero by \cref{thm:mvt}. At $x = 1$ the series
+converges by \cref{thm:alternating-series}, so \cref{thm:abel}, together with continuity of $\log$
+at $2$, identifies its sum as $\lim_{x\to1^-}\log(1+x) = \log 2$.
+\end{example}
+
+\section{The trigonometric functions}\label{sec:special-trig}
+
+\begin{definition}[Cosine and sine]\label{def:trig}
+For real $x$ put
+\[
+\cos x = \frac{E(ix) + E(-ix)}{2}, \qquad \sin x = \frac{E(ix) - E(-ix)}{2i} .
+\]
+\end{definition}
+
+\begin{lemma}[Basic trigonometric identities]\label{lem:special-trig-basic}
+For all real $x$ and $y$:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-trig-real} $\cl{E(z)} = E(\cl z)$ for $z \in \C$; hence $\cos x$ and
+  $\sin x$ are real, $E(ix) = \cos x + i \sin x$, $\abs{E(ix)} = 1$ and $\cos^2 x + \sin^2 x = 1$.
+  \item\label{item:special-trig-deriv} $\cos' = -\sin$, $\sin' = \cos$, $\cos 0 = 1$, $\sin 0 = 0$.
+  \item\label{item:special-trig-series} $\cos x = \sum_{n\ge0} (-1)^n x^{2n}/(2n)!$ and
+  $\sin x = \sum_{n\ge0} (-1)^n x^{2n+1}/(2n+1)!$.
+  \item\label{item:special-trig-addition} $\cos(x+y) = \cos x \cos y - \sin x \sin y$ and
+  $\sin(x + y) = \sin x \cos y + \cos x \sin y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Conjugation commutes with finite sums and products (\cref{thm:conj-props}) and is continuous,
+since $\abs{\cl w - \cl{w'}} = \abs{w - w'}$ (\cref{thm:abs-props}); applying it to the partial sums
+of \cref{def:exp} gives $\cl{E(z)} = E(\cl z)$. Thus $\cl{E(ix)} = E(-ix)$, so $\cos x$ is half
+the sum of a number and its conjugate, which is real, and similarly for $\sin x$. Adding the
+definitions gives $E(ix) = \cos x + i \sin x$. Finally
+$\abs{E(ix)}^2 = E(ix)\cl{E(ix)} = E(ix)E(-ix) = 1$ by \cref{lem:special-exp-addition}, and
+$\abs{E(ix)}^2 = \cos^2 x + \sin^2 x$ by \cref{def:complex-abs}.
+
+(b) By \cref{item:special-exp-deriv} the derivative of $E(\pm ix)$ is $\pm i E(\pm ix)$; insert
+this into \cref{def:trig}. The values at $0$ come from $E(0) = 1$.
+
+(c) Add or subtract the series for $E(ix)$ and $E(-ix)$ term by term (\cref{thm:series-algebra}):
+$i^n + (-i)^n$ equals $2(-1)^{n/2}$ for even $n$ and $0$ for odd $n$, and similarly for the
+difference.
+
+(d) $\cos(x+y) + i \sin(x+y) = E(ix)E(iy) = (\cos x + i\sin x)(\cos y + i \sin y)$ by
+\cref{lem:special-exp-addition}; compare real and imaginary parts, which are real by (a).
+\end{proof}
+
+\begin{lemma}[A sign change of the cosine]\label{lem:special-cos-zero}
+$\cos 2 < 0$.
+\end{lemma}
+
+\begin{proof}
+By \cref{item:special-trig-series}, $\cos 2 = \sum_{n \ge 0} (-1)^n a_n$ with
+$a_n = 4^n/(2n)!$. Here $a_0 = 1$, $a_1 = 2$, $a_2 = 2/3$, and $a_{n+1}/a_n = 4/((2n+1)(2n+2)) < 1$
+for $n \ge 1$, so $a_n$ decreases from $n = 1$ on. Grouping consecutive terms of a convergent series
+does not change its sum (the grouped partial sums form a subsequence of the original ones;
+\cref{def:series}), so
+\[
+\cos 2 = a_0 - a_1 + a_2 - \sum_{k=1}^\infty (a_{2k+1} - a_{2k+2})
+\le 1 - 2 + \tfrac23 = -\tfrac13 < 0 ,
+\]
+because each bracket is nonnegative.
+\end{proof}
+
+\begin{theorem}[The number $\pi$]\label{thm:pi}
+There is a smallest positive real number $x_0$ with $\cos x_0 = 0$. Define $\pi = 2x_0$. Then
+$\cos t > 0$ and $\sin t > 0$ for $0 < t < \pi/2$, $\sin$ is strictly increasing on $[0, \pi/2]$,
+$\sin(\pi/2) = 1$, and
+\begin{equation}\label{eq:special-pi-values}
+E\bigl(\tfrac{i\pi}{2}\bigr) = i, \qquad E(i\pi) = -1, \qquad E(2\pi i) = 1 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The cosine is continuous (\cref{lem:special-trig-basic}, \cref{thm:differentiable-continuous}),
+$\cos 0 = 1 > 0$ and $\cos 2 < 0$ by \cref{lem:special-cos-zero}, so by \cref{thm:ivt} the set
+$Z = \set{x \in [0, 2] : \cos x = 0}$ is nonempty. It is closed by
+\cref{cor:continuous-preimage-closed}, so $x_0 = \inf Z$ belongs to $Z$ (\cref{thm:sup-in-closure}),
+and $x_0 > 0$ since $\cos 0 \ne 0$. If $\cos t \le 0$ for some $t \in (0, x_0)$, \cref{thm:ivt}
+would give a zero in $(0, t]$, contradicting minimality; so $\cos > 0$ on $[0, x_0)$.
+
+Since $\sin' = \cos > 0$ on $[0, x_0)$, \cref{thm:monotone-derivative} shows that $\sin$ is
+strictly increasing on $[0, x_0]$; hence $\sin t > \sin 0 = 0$ for $0 < t \le x_0$. From
+$\cos^2 x_0 + \sin^2 x_0 = 1$ we get $\sin x_0 = 1$, so $E(i x_0) = i$ by
+\cref{item:special-trig-real}. Squaring and squaring again with \cref{lem:special-exp-addition}
+gives $E(i\pi) = -1$ and $E(2\pi i) = 1$.
+\end{proof}
+
+\begin{theorem}[Periodicity and the unit circle]\label{thm:trig-props}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-periodic} $E(z + 2\pi i) = E(z)$ for all $z \in \C$; hence $\cos$ and
+  $\sin$ have period $2\pi$.
+  \item\label{item:special-no-smaller-period} If $0 < t < 2\pi$, then $E(it) \neq 1$.
+  \item\label{item:special-exp-one} For $z \in \C$, $E(z) = 1$ if and only if $z = 2\pi i k$ for
+  some integer $k$.
+  \item\label{item:special-circle-param} For every $w \in \C$ with $\abs{w} = 1$ there is exactly
+  one $t \in [0, 2\pi)$ with $E(it) = w$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $E(z + 2\pi i) = E(z)E(2\pi i) = E(z)$ by \cref{lem:special-exp-addition} and
+\eqref{eq:special-pi-values}; take real and imaginary parts of $E(i(x + 2\pi)) = E(ix)$.
+
+(b) Suppose $E(it) = 1$ with $0 < t < 2\pi$, and put $w = E(it/4) = u + iv$. Since
+$0 < t/4 < \pi/2$, \cref{thm:pi} gives $u > 0$ and $v > 0$. By \cref{lem:special-exp-addition},
+$w^4 = 1$. Now $w^2 = (u^2 - v^2) + 2iuv$ and $w^4$ has imaginary part $4uv(u^2 - v^2)$, so
+$u^2 = v^2 = \tfrac12$ (using $u^2 + v^2 = 1$). Then $w^2 = i$ and $w^4 = -1$, a contradiction.
+
+(c) Let $z = x + iy$ with $E(z) = 1$. Since $\abs{E(iy)} = 1$
+(\cref{item:special-trig-real}), $1 = \abs{E(x)E(iy)} = E(x)$, so $x = 0$ by
+\cref{thm:exp-props}. By \cref{thm:archimedean} there is an integer $k$ with
+$2\pi k \le y < 2\pi(k+1)$, and by (a) $E(i(y - 2\pi k)) = 1$; then (b) forces $y = 2\pi k$. The
+converse follows from (a).
+
+(d) Write $w = u + iv$. Suppose first $u \ge 0$, $v \ge 0$. The cosine decreases from $1$ to $0$
+on $[0, \pi/2]$, so by \cref{thm:ivt} there is $t \in [0, \pi/2]$ with $\cos t = u$; then
+$\sin t \ge 0$ and $\sin^2 t = 1 - u^2 = v^2$, so $\sin t = v$ and $E(it) = w$. In general one of
+$w$, $-iw$, $-w$, $iw$ lies in the closed first quadrant, so $w = i^m w'$ with $m \in \set{0,1,2,3}$
+and $w' = E(it')$, $t' \in [0, \pi/2]$; then $w = E(i(t' + m\pi/2))$ by \eqref{eq:special-pi-values},
+and we reduce $t' + m\pi/2$ to $[0,2\pi)$ using (a). If $E(it_1) = E(it_2)$ with
+$0 \le t_1 < t_2 < 2\pi$, then $E(i(t_2 - t_1)) = 1$, contradicting (b). This proves uniqueness.
+\end{proof}
+
+\begin{proposition}[Polar form and complex roots]\label{prop:special-polar}
+Every $z \in \C \setminus \set{0}$ can be written $z = r E(i\theta)$ with $r = \abs{z} > 0$ and a
+unique $\theta \in [0, 2\pi)$. For every integer $n \ge 1$ the number
+$\zeta = r^{1/n} E(i\theta/n)$ satisfies $\zeta^n = z$.
+\end{proposition}
+
+\begin{proof}
+$z/\abs{z}$ has modulus $1$ (\cref{thm:abs-props}), so \cref{item:special-circle-param} of
+\cref{thm:trig-props} gives $\theta$. The real number $r^{1/n} > 0$ satisfies $(r^{1/n})^n = r$
+(\cref{thm:nth-root}), and $E(i\theta/n)^n = E(i\theta)$ by \cref{lem:special-exp-addition}.
+\end{proof}
+
+\begin{example}[The circumference of the unit circle]\label{ex:special-circle-length}
+Let $\gamma(t) = E(it) = (\cos t, \sin t)$ for $t \in [0, 2\pi]$, a curve in $\C = \R^2$. By
+\cref{thm:trig-props} it traces every point of the unit circle exactly once for $t \in [0, 2\pi)$.
+Its derivative $\gamma'(t) = iE(it)$ (\cref{item:special-exp-deriv}) is continuous and has modulus
+$1$ (\cref{item:special-trig-real}), so by \cref{thm:arc-length} the curve is rectifiable in the
+sense of \cref{def:curve-rectifiable} with length $\int_0^{2\pi} \abs{\gamma'(t)}\,\dd t = 2\pi$.
+Thus the analytic definition of $\pi$ in \cref{thm:pi} agrees with the geometric one.
+\end{example}
+
+\section{The algebraic completeness of the complex field}\label{sec:special-fta}
+
+By a \emph{complex polynomial} of degree $n$ we mean $P(z) = a_n z^n + \dots + a_1 z + a_0$ with
+$a_k \in \C$ and $a_n \neq 0$. We show that $\C$ needs no further enlargement to solve polynomial
+equations. The proof combines compactness with the existence of complex roots from
+\cref{prop:special-polar}.
+
+\begin{lemma}[A polynomial attains its minimum modulus]\label{lem:special-poly-min}
+Let $P$ be a complex polynomial of degree $n \ge 1$. There is $z_0 \in \C$ with
+$\abs{P(z_0)} \le \abs{P(z)}$ for all $z \in \C$.
+\end{lemma}
+
+\begin{proof}
+For $\abs{z} \ge 1$, the triangle inequality (\cref{thm:abs-props}) gives
+\[
+\abs{P(z)} \ge \abs{a_n}\abs{z}^n - \sum_{k < n} \abs{a_k} \abs{z}^k
+\ge \abs{z}^{n-1}\Bigl( \abs{a_n}\abs{z} - \sum_{k<n} \abs{a_k} \Bigr),
+\]
+so there is $\rho \ge 1$ with $\abs{P(z)} > \abs{a_0} = \abs{P(0)}$ whenever $\abs{z} \ge \rho$.
+The disc $D = \set{z : \abs{z} \le \rho}$ is closed and bounded in $\R^2$, hence compact by
+\cref{thm:heine-borel}. The function $z \mapsto \abs{P(z)}$ is continuous on $\C$
+(\cref{thm:continuous-algebra}, together with continuity of the modulus), so it attains a minimum
+on $D$ at some $z_0$ by \cref{thm:extreme-value}. Since $0 \in D$, $\abs{P(z_0)} \le \abs{P(0)} <
+\abs{P(z)}$ for $z \notin D$.
+\end{proof}
+
+\begin{lemma}[The modulus has no positive local minimum]\label{lem:special-dalembert}
+Let $P$ be a nonconstant complex polynomial and $P(z_0) \neq 0$. Then there is $w \in \C$ with
+$\abs{P(w)} < \abs{P(z_0)}$.
+\end{lemma}
+
+\begin{proof}
+The polynomial $Q(z) = P(z + z_0)/P(z_0)$ is nonconstant with $Q(0) = 1$; write
+$Q(z) = 1 + b_k z^k + b_{k+1} z^{k+1} + \dots + b_m z^m$ with $b_k \ne 0$ and $k \ge 1$. By
+\cref{prop:special-polar} there is $\zeta \in \C$ with $\zeta^k = -1/b_k$, so that
+$b_k \zeta^k = -1$. For $0 < t \le 1$,
+\[
+\abs{Q(t\zeta)} \le \abs{1 - t^k} + t^{k+1} \sum_{j > k} \abs{b_j} \abs{\zeta}^j
+= 1 - t^k\bigl(1 - t K\bigr),
+\]
+where $K = \sum_{j>k} \abs{b_j}\abs{\zeta}^j$ and we used \cref{thm:abs-props}. For
+$0 < t < \min(1, 1/(K+1))$ the right side is less than $1$. Thus $w = z_0 + t\zeta$ satisfies
+$\abs{P(w)} = \abs{P(z_0)}\abs{Q(t\zeta)} < \abs{P(z_0)}$.
+\end{proof}
+
+\begin{theorem}[Fundamental theorem of algebra]\label{thm:algebraic-completeness}
+Every nonconstant complex polynomial has a root in $\C$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:special-poly-min}, $\abs{P}$ attains its minimum at some $z_0$. If $P(z_0) \neq 0$,
+\cref{lem:special-dalembert} would produce a smaller value of $\abs{P}$. Hence $P(z_0) = 0$.
+\end{proof}
+
+\begin{corollary}[Factorization into linear factors]\label{cor:special-factorization}
+A complex polynomial $P$ of degree $n \ge 1$ with leading coefficient $a_n$ can be written
+$P(z) = a_n (z - z_1)(z - z_2)\cdots(z - z_n)$ with $z_1, \dots, z_n \in \C$.
+\end{corollary}
+
+\begin{proof}
+Induction on $n$. By \cref{thm:algebraic-completeness} there is $z_1$ with $P(z_1) = 0$. Then
+$P(z) = P(z) - P(z_1) = \sum_{k=1}^n a_k (z^k - z_1^k)$, and each $z^k - z_1^k$ equals
+$(z - z_1)(z^{k-1} + z^{k-2}z_1 + \dots + z_1^{k-1})$. So $P(z) = (z - z_1)P_1(z)$ with $P_1$ of
+degree $n - 1$ and leading coefficient $a_n$; apply the induction hypothesis to $P_1$ when
+$n \ge 2$.
+\end{proof}
+
+\section{Fourier series}\label{sec:special-fourier}
+
+In this section all functions are complex-valued functions on $\R$ with period $2\pi$ that are
+Riemann integrable on $[-\pi, \pi]$, in the sense of \cref{def:vector-integral} applied to real and
+imaginary parts. For such $f$ and $g$ we write
+\[
+\inner{f}{g} = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\cl{g(x)}\,\dd x, \qquad
+\norm{f}_2 = \inner{f}{f}^{1/2} = \Bigl(\frac{1}{2\pi}\int_{-\pi}^{\pi} \abs{f(x)}^2\,\dd x\Bigr)^{1/2};
+\]
+the integrands are integrable by \cref{thm:product-integrable}. Clearly $\inner{\cdot}{\cdot}$ is
+linear in the first slot, conjugate-symmetric, and $\inner{f}{f} \ge 0$. We write $e^{inx}$ for
+$E(inx)$.
+
+\begin{definition}[Trigonometric polynomials]\label{def:special-trig-poly}
+A \emph{trigonometric polynomial of degree at most $N$} is a function
+$t(x) = \sum_{n=-N}^{N} \gamma_n e^{inx}$ with $\gamma_n \in \C$. By \cref{def:trig} and
+\cref{lem:special-trig-basic}, these are exactly the functions
+$a_0 + \sum_{n=1}^N (a_n \cos nx + b_n \sin nx)$ with complex $a_n, b_n$. Each has period $2\pi$
+by \cref{thm:trig-props}.
+\end{definition}
+
+\begin{lemma}[Translation invariance of the integral]\label{lem:special-periodic-shift}
+If $g$ has period $2\pi$ and is integrable on $[-\pi,\pi]$, then $g$ is integrable on every
+bounded interval, and for every real $a$
+\[
+\int_{-\pi}^{\pi} g(x + a)\,\dd x = \int_{-\pi}^{\pi} g(x)\,\dd x = \int_{-\pi}^{\pi} g(-x)\,\dd x.
+\]
+\end{lemma}
+
+\begin{proof}
+By \cref{thm:change-variable} applied to the translations $x \mapsto x + 2\pi k$, $g$ is integrable
+on each $[-\pi + 2\pi k, \pi + 2\pi k]$ with the same integral, hence on every bounded interval by
+\cref{thm:integral-props}. The same theorem gives
+$\int_{-\pi}^{\pi} g(x + a)\,\dd x = \int_{-\pi + a}^{\pi + a} g$. Replacing $a$ by $a - 2\pi k$
+does not change $g(x + a)$, so we may assume $0 \le a < 2\pi$. Then
+\[
+\int_{-\pi+a}^{\pi+a} g = \int_{-\pi+a}^{\pi} g + \int_{\pi}^{\pi+a} g
+= \int_{-\pi+a}^{\pi} g + \int_{-\pi}^{-\pi+a} g = \int_{-\pi}^{\pi} g ,
+\]
+where the middle step is the translation by $-2\pi$. The reflection $x \mapsto -x$ is handled by
+\cref{thm:change-variable} in the same way.
+\end{proof}
+
+\begin{lemma}[Orthogonality]\label{lem:special-orthogonality}
+For integers $n$ and $m$, $\inner{e^{inx}}{e^{imx}} = 1$ if $n = m$ and $0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+By \cref{item:special-trig-real} of \cref{lem:special-trig-basic},
+$\cl{e^{imx}} = e^{-imx}$, so the integrand is $e^{ikx}$ with $k = n - m$
+(\cref{lem:special-exp-addition}). For $k = 0$ it is $1$. For $k \ne 0$ the function
+$F(x) = e^{ikx}/(ik)$ has derivative $e^{ikx}$ by \cref{item:special-exp-deriv}, and
+$F(\pi) = F(-\pi)$ by \cref{thm:trig-props}; so \cref{thm:ftc-2}, applied to real and imaginary
+parts, gives $\int_{-\pi}^{\pi} e^{ikx}\,\dd x = 0$.
+\end{proof}
+
+\begin{definition}[Fourier coefficients and Fourier series]\label{def:fourier-series}
+Let $f$ be integrable on $[-\pi,\pi]$. Its \emph{Fourier coefficients} are
+\[
+c_n = \hat f(n) = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x) e^{-inx}\,\dd x = \inner{f}{e^{inx}}
+\qquad (n \in \Z),
+\]
+its \emph{Fourier series} is the formal series $\sum_{n=-\infty}^{\infty} c_n e^{inx}$, and its
+\emph{partial sums} are $s_N(f; x) = \sum_{n=-N}^{N} c_n e^{inx}$ for $N \ge 0$.
+\end{definition}
+
+\begin{remark}
+If $t = \sum_{\abs{n} \le N} \gamma_n e^{inx}$ is a trigonometric polynomial, then
+\cref{lem:special-orthogonality} gives $\hat t(n) = \gamma_n$; so a trigonometric polynomial is its
+own Fourier series. The question is to what extent this persists for general $f$.
+\end{remark}
+
+\begin{lemma}[Inequalities for $\norm{\cdot}_2$]\label{lem:special-l2-inequalities}
+For $f$, $g$ as above,
+$\abs{\inner{f}{g}} \le \norm{f}_2 \norm{g}_2$ and $\norm{f + g}_2 \le \norm{f}_2 + \norm{g}_2$.
+\end{lemma}
+
+\begin{proof}
+For $\lambda \in \C$, linearity of the integral (\cref{thm:integral-props}) gives
+\[
+0 \le \norm{f - \lambda g}_2^2 = \norm{f}_2^2 - 2\Re\bigl(\cl\lambda \inner{f}{g}\bigr)
++ \abs{\lambda}^2 \norm{g}_2^2 .
+\]
+Write $\inner{f}{g} = \abs{\inner{f}{g}}\omega$ with $\abs{\omega} = 1$
+(\cref{prop:special-polar}) and take $\lambda = s\omega$ with $s > 0$ real:
+$2s\abs{\inner{f}{g}} \le \norm{f}_2^2 + s^2\norm{g}_2^2$. If $\norm{g}_2 = 0$, letting
+$s \to \infty$ gives $\inner{f}{g} = 0$. Otherwise take $s = \norm{f}_2/\norm{g}_2$ if
+$\norm{f}_2 > 0$ (and argue symmetrically if $\norm{f}_2 = 0$) to obtain the first inequality.
+For the second, $\norm{f+g}_2^2 = \norm{f}_2^2 + 2 \Re\inner{f}{g} + \norm{g}_2^2
+\le (\norm{f}_2 + \norm{g}_2)^2$.
+\end{proof}
+
+\begin{lemma}[Best approximation]\label{lem:special-best-approx}
+Let $f$ have Fourier coefficients $c_n$ and let $t = \sum_{\abs{n} \le N} \gamma_n e^{inx}$. Then
+\begin{equation}\label{eq:special-best-approx}
+\norm{f - t}_2^2 = \norm{f}_2^2 - \sum_{\abs{n}\le N} \abs{c_n}^2
++ \sum_{\abs{n} \le N} \abs{\gamma_n - c_n}^2 .
+\end{equation}
+In particular, among all trigonometric polynomials of degree at most $N$, the partial sum
+$s_N(f)$ is the one closest to $f$ in $\norm{\cdot}_2$, and
+$\norm{f - s_N(f)}_2^2 = \norm{f}_2^2 - \sum_{\abs{n} \le N}\abs{c_n}^2$.
+\end{lemma}
+
+\begin{proof}
+Expanding by linearity (\cref{thm:integral-props}),
+$\norm{f - t}_2^2 = \norm{f}_2^2 - \inner{f}{t} - \inner{t}{f} + \inner{t}{t}$. By
+\cref{def:fourier-series}, $\inner{f}{t} = \sum \cl{\gamma_n} c_n$, and by
+\cref{lem:special-orthogonality}, $\inner{t}{t} = \sum \abs{\gamma_n}^2$. Hence, using
+\cref{thm:conj-props},
+\[
+\norm{f - t}_2^2 = \norm{f}_2^2 + \sum_{\abs{n}\le N}
+\bigl( \abs{\gamma_n}^2 - 2\Re(\cl{\gamma_n} c_n) \bigr),
+\]
+and $\abs{\gamma_n}^2 - 2\Re(\cl{\gamma_n}c_n) = \abs{\gamma_n - c_n}^2 - \abs{c_n}^2$.
+\end{proof}
+
+\begin{theorem}[Bessel's inequality]\label{thm:bessel}
+If $f$ has Fourier coefficients $c_n$, then
+\[
+\sum_{n=-\infty}^{\infty} \abs{c_n}^2 \le \norm{f}_2^2 = \frac{1}{2\pi}\int_{-\pi}^{\pi}
+\abs{f(x)}^2\,\dd x .
+\]
+In particular $c_n \to 0$ as $n \to \pm\infty$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:special-best-approx}, $\sum_{\abs{n} \le N} \abs{c_n}^2 = \norm{f}_2^2 - \norm{f -
+s_N(f)}_2^2 \le \norm{f}_2^2$ for every $N$. The series $\sum_{n \ge 0} \abs{c_n}^2$ and
+$\sum_{n \ge 1} \abs{c_{-n}}^2$ have nonnegative terms and bounded partial sums, so they converge
+by \cref{thm:nonneg-series-bounded}, with total at most $\norm{f}_2^2$. Their terms tend to zero
+by \cref{thm:terms-to-zero}.
+\end{proof}
+
+\begin{lemma}[Riemann--Lebesgue lemma for integrable functions]\label{lem:special-riemann-lebesgue}
+If $g$ is integrable on $[-\pi, \pi]$, then
+\[
+\lim_{N\to\infty}\int_{-\pi}^{\pi} g(t) \cos Nt\,\dd t = 0
+\quad\text{and}\quad
+\lim_{N\to\infty}\int_{-\pi}^{\pi} g(t) \sin Nt\,\dd t = 0 .
+\]
+\end{lemma}
+
+\begin{proof}
+By \cref{def:trig}, $\cos Nt = (e^{iNt} + e^{-iNt})/2$, so the first integral equals
+$\pi\bigl(\hat g(-N) + \hat g(N)\bigr)$, which tends to $0$ by \cref{thm:bessel}. The sine is
+handled the same way.
+\end{proof}
+
+\begin{theorem}[The Dirichlet kernel]\label{thm:dirichlet-kernel}
+For $N \ge 0$ let $D_N(x) = \sum_{n=-N}^{N} e^{inx}$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-dk-closed} $D_N(x) = \dfrac{\sin\bigl((N + \frac12)x\bigr)}{\sin(x/2)}$
+  for $x \notin 2\pi\Z$, and $D_N(2\pi k) = 2N + 1$; $D_N$ is real, even, and has period $2\pi$;
+  \item\label{item:special-dk-mass} $\frac{1}{2\pi}\int_{-\pi}^{\pi} D_N(x)\,\dd x = 1$;
+  \item\label{item:special-dk-convolution} for every $f$ with period $2\pi$ integrable on
+  $[-\pi,\pi]$ and every real $x$,
+  \begin{equation}\label{eq:special-dirichlet-integral}
+  s_N(f; x) = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x + t) D_N(t)\,\dd t .
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Multiplying $D_N(x)$ by $e^{ix/2} - e^{-ix/2}$, the sum telescopes
+(\cref{lem:special-exp-addition}):
+\[
+\bigl(e^{ix/2} - e^{-ix/2}\bigr) D_N(x) = e^{i(N+\frac12)x} - e^{-i(N+\frac12)x}.
+\]
+By \cref{def:trig} both brackets are $2i$ times a sine. If $\sin(x/2) = 0$, then $E(ix/2) = \pm 1$
+by \cref{item:special-trig-real}, so $E(ix) = 1$ and $x \in 2\pi\Z$ by \cref{thm:trig-props}; for
+other $x$ we may divide. At $x \in 2\pi\Z$ every term of $D_N$ equals $1$. The terms for $n$ and
+$-n$ are conjugate, so $D_N$ is real, and $D_N(-x) = D_N(x)$ because the index set is symmetric.
+
+(b) This is \cref{lem:special-orthogonality} with $m = 0$, summed over $n$.
+
+(c) By \cref{def:fourier-series} and linearity of the integral (\cref{thm:integral-props}),
+\[
+s_N(f;x) = \sum_{\abs{n} \le N} \frac{1}{2\pi}\int_{-\pi}^{\pi} f(y) e^{in(x - y)}\,\dd y
+= \frac{1}{2\pi}\int_{-\pi}^{\pi} f(y) D_N(x - y)\,\dd y .
+\]
+The integrand $y \mapsto f(y)D_N(x - y)$ has period $2\pi$; applying
+\cref{lem:special-periodic-shift} with the substitution $y = x + t$ and evenness of $D_N$ gives
+\eqref{eq:special-dirichlet-integral}.
+\end{proof}
+
+To control the integral \eqref{eq:special-dirichlet-integral} we divide by $\sin(t/2)$, which
+vanishes at $t = 0$. The following lemma shows that the quotient is still integrable when it stays
+bounded.
+
+\begin{lemma}[Bounded functions integrable away from an endpoint]\label{lem:special-bounded-integrable}
+Let $g$ be bounded on $[a, b]$ and integrable on $[c, b]$ for every $c \in (a, b)$. Then $g$ is
+integrable on $[a, b]$. The same holds with the roles of the endpoints exchanged.
+\end{lemma}
+
+\begin{proof}
+Let $\abs{g} \le M$ and $\eps > 0$. Choose $c \in (a,b)$ with $2M(c - a) < \eps/2$ and, by
+\cref{thm:integrability-criterion}, a partition $P'$ of $[c, b]$ (\cref{def:partition}) with
+$U(P', g) - L(P', g) < \eps/2$. The partition $P = P' \cup \set{a}$ of $[a,b]$ has one more
+subinterval, on which the upper and lower bounds of $g$ differ by at most $2M$, so
+$U(P,g) - L(P,g) < 2M(c-a) + \eps/2 < \eps$ (see \cref{def:riemann-stieltjes}). Now apply
+\cref{thm:integrability-criterion} again.
+\end{proof}
+
+\begin{theorem}[Pointwise convergence under a Lipschitz condition]\label{thm:fourier-pointwise}
+Let $f$ have period $2\pi$ and be integrable on $[-\pi,\pi]$. Suppose that at the point $x$ there
+are $\delta \in (0, \pi)$ and $M$ with
+\begin{equation}\label{eq:special-lipschitz}
+\abs{f(x + t) - f(x)} \le M \abs{t} \qquad (\abs{t} < \delta).
+\end{equation}
+Then $s_N(f; x) \to f(x)$ as $N \to \infty$.
+\end{theorem}
+
+\begin{proof}
+By \cref{item:special-dk-mass,item:special-dk-convolution} of \cref{thm:dirichlet-kernel},
+\[
+s_N(f;x) - f(x) = \frac{1}{2\pi}\int_{-\pi}^{\pi} \bigl(f(x+t) - f(x)\bigr) D_N(t)\,\dd t .
+\]
+Define $g(t) = (f(x+t) - f(x))/\sin(t/2)$ for $0 < \abs{t} \le \pi$ and $g(0) = 0$. We claim $g$ is
+integrable on $[-\pi,\pi]$. Since $\sin' = \cos$ and $\cos 0 = 1$ (\cref{lem:special-trig-basic}),
+\cref{def:derivative} gives $\eta \in (0, \delta)$ with $\abs{\sin(t/2)} \ge \abs{t}/4$ for
+$\abs{t} < \eta$; so $\abs{g(t)} \le 4M$ there by \eqref{eq:special-lipschitz}. On
+$\eta \le \abs{t} \le \pi$ the continuous function $\abs{\sin(t/2)}$ has no zero (as in the proof of
+\cref{thm:dirichlet-kernel}), so it has a positive minimum by \cref{thm:extreme-value}; as $f$ is
+bounded, $g$ is bounded on $[-\pi, \pi]$. On each $[c, \pi]$ with $c > 0$, $g$ is the product of
+the integrable function $t \mapsto f(x+t) - f(x)$ (\cref{lem:special-periodic-shift}) and the
+continuous function $1/\sin(t/2)$, so it is integrable by \cref{thm:product-integrable}; likewise
+on $[-\pi, -c]$. By \cref{lem:special-bounded-integrable} $g$ is integrable on $[0,\pi]$ and on
+$[-\pi,0]$, hence on $[-\pi,\pi]$ (\cref{thm:integral-props}).
+
+By \cref{item:special-dk-closed} and the addition formula \cref{item:special-trig-addition},
+for all $t$ (including $t = 0$, where both sides vanish)
+\[
+\bigl(f(x+t) - f(x)\bigr) D_N(t) = g(t)\cos(t/2) \sin Nt + g(t) \sin(t/2) \cos Nt .
+\]
+The functions $g(t)\cos(t/2)$ and $g(t)\sin(t/2)$ are integrable (\cref{thm:product-integrable}),
+so \cref{lem:special-riemann-lebesgue} shows that the integral tends to $0$.
+\end{proof}
+
+\begin{remark}
+The condition \eqref{eq:special-lipschitz} holds, for example, wherever $f$ is differentiable
+(\cref{def:derivative}). Mere continuity of $f$ is not enough: there are continuous functions
+whose Fourier series diverge at a point. We do not prove this here. Convergence in the mean,
+however, holds for every integrable $f$, as we now show.
+\end{remark}
+
+\begin{lemma}[Approximation by continuous functions]\label{lem:special-continuous-approx}
+Let $f$ have period $2\pi$, be integrable on $[-\pi,\pi]$, and satisfy $\abs{f} \le M$. For every
+$\eps > 0$ there is a continuous function $h$ of period $2\pi$ with $\norm{f - h}_2 < \eps$.
+\end{lemma}
+
+\begin{proof}
+Treating real and imaginary parts separately (and using
+$\abs{u + iv}^2 = u^2 + v^2$), we may assume $f$ real with $M > 0$. By
+\cref{thm:integrability-criterion} choose a partition $-\pi = x_0 < x_1 < \dots < x_k = \pi$ with
+$U(P,f) - L(P,f) < \pi\eps^2/M$. Let $h$ be the function that equals $f$ at each $x_j$ and is
+linear on each $[x_{j-1}, x_j]$, extended with period $2\pi$; it is continuous because
+$f(-\pi) = f(\pi)$. On $[x_{j-1}, x_j]$ the values of $h$ lie between $f(x_{j-1})$ and $f(x_j)$,
+hence between the infimum $m_j$ and the supremum $M_j$ of $f$ there
+(\cref{def:riemann-stieltjes}), so $\abs{f - h} \le M_j - m_j$ there. Also $\abs{f - h} \le 2M$.
+The function $\abs{f-h}^2$ is integrable by \cref{thm:composition-integrable}, and
+\cref{thm:integral-props} gives
+\[
+\int_{-\pi}^{\pi} \abs{f - h}^2 \le 2M \sum_{j=1}^k (M_j - m_j)(x_j - x_{j-1})
+= 2M\bigl(U(P,f) - L(P,f)\bigr) < 2\pi\eps^2 .
+\]
+Dividing by $2\pi$ gives $\norm{f - h}_2^2 < \eps^2$.
+\end{proof}
+
+\begin{lemma}[Density of trigonometric polynomials]\label{lem:special-trig-dense}
+Let $f$ be continuous with period $2\pi$. For every $\eps > 0$ there is a trigonometric
+polynomial $t$ with $\abs{f(x) - t(x)} < \eps$ for all real $x$.
+\end{lemma}
+
+\begin{proof}
+Let $T = \set{w \in \C : \abs{w} = 1}$, a closed bounded subset of $\R^2$ and therefore compact
+(\cref{thm:heine-borel}). By \cref{thm:trig-props}, each $w \in T$ equals $E(i\theta)$ for exactly
+one $\theta \in [0, 2\pi)$; set $F(w) = f(\theta)$. Periodicity of $f$ and of $E(i\,\cdot)$ gives
+$F(E(ix)) = f(x)$ for all real $x$.
+
+$F$ is continuous on $T$. Otherwise there are $w_k \to w$ in $T$ and $\eps_0 > 0$ with
+$\abs{F(w_k) - F(w)} \ge \eps_0$. Write $w_k = E(i\theta_k)$ with $\theta_k \in [0,2\pi)$. By
+\cref{thm:bolzano-weierstrass} a subsequence $\theta_{k_j}$ converges to some
+$\theta^* \in [0, 2\pi]$. The map $x \mapsto E(ix)$ is continuous
+(\cref{item:special-exp-deriv}, \cref{thm:differentiable-continuous}), so $E(i\theta^*) = w$, and
+$F(w_{k_j}) = f(\theta_{k_j}) \to f(\theta^*) = F(w)$ by \cref{thm:continuous-sequential}, a
+contradiction.
+
+Let $\mathcal{A}$ be the set of functions $T \to \R$ of the form $u + iv \mapsto p(u, v)$ with $p$
+a real polynomial in two variables. It is an algebra in the sense of \cref{def:algebra}, it contains
+the constants, and it separates points of $T$ (\cref{def:separates-points}), since distinct points
+differ in $u$ or in $v$. By \cref{thm:stone-weierstrass} there are real polynomials $p, q$ with
+$\abs{\Re F - p} < \eps/2$ and $\abs{\Im F - q} < \eps/2$ on $T$. Put
+$t(x) = p(\cos x, \sin x) + i\, q(\cos x, \sin x)$; then $\abs{f(x) - t(x)} < \eps$ for all $x$.
+Finally $t$ is a trigonometric polynomial: $\cos x$ and $\sin x$ are by \cref{def:trig}, and
+products of trigonometric polynomials are again trigonometric polynomials because
+$e^{inx}e^{imx} = e^{i(n+m)x}$ (\cref{lem:special-exp-addition}).
+\end{proof}
+
+\begin{theorem}[Parseval's theorem]\label{thm:parseval}
+Let $f$ and $g$ have period $2\pi$ and be integrable on $[-\pi,\pi]$, with Fourier coefficients
+$c_n$ and $d_n$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-mean-conv} $\norm{f - s_N(f)}_2 \to 0$ as $N \to \infty$;
+  \item\label{item:special-parseval-inner}
+  $\displaystyle \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\cl{g(x)}\,\dd x
+  = \sum_{n=-\infty}^{\infty} c_n \cl{d_n}$, the series converging absolutely;
+  \item\label{item:special-parseval-norm}
+  $\displaystyle \frac{1}{2\pi}\int_{-\pi}^{\pi} \abs{f(x)}^2\,\dd x = \sum_{n=-\infty}^{\infty}
+  \abs{c_n}^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $\eps > 0$. The function $f$ is bounded (\cref{def:riemann-stieltjes}), so
+\cref{lem:special-continuous-approx} gives a continuous $h$ of period $2\pi$ with
+$\norm{f - h}_2 < \eps$, and \cref{lem:special-trig-dense} gives a trigonometric polynomial $t$,
+of degree $N_0$ say, with $\abs{h - t} < \eps$ everywhere, so that $\norm{h - t}_2 \le \eps$. By
+\cref{lem:special-l2-inequalities}, $\norm{f - t}_2 < 2\eps$. For $N \ge N_0$, $t$ has degree at
+most $N$, and \cref{lem:special-best-approx} gives $\norm{f - s_N(f)}_2 \le \norm{f - t}_2 < 2\eps$.
+
+(c) follows from (a) and the identity
+$\norm{f - s_N(f)}_2^2 = \norm{f}_2^2 - \sum_{\abs{n} \le N}\abs{c_n}^2$ of
+\cref{lem:special-best-approx}.
+
+(b) By \cref{def:fourier-series}, $\inner{e^{inx}}{g} = \cl{d_n}$, so
+$\inner{s_N(f)}{g} = \sum_{\abs{n}\le N} c_n \cl{d_n}$. By \cref{lem:special-l2-inequalities},
+\[
+\Bigl\lvert \inner{f}{g} - \sum_{\abs{n} \le N} c_n\cl{d_n} \Bigr\rvert
+= \abs{\inner{f - s_N(f)}{g}} \le \norm{f - s_N(f)}_2 \norm{g}_2 \to 0 .
+\]
+Absolute convergence follows from $\abs{c_n \cl{d_n}} \le \frac12(\abs{c_n}^2 + \abs{d_n}^2)$,
+\cref{thm:bessel} and \cref{thm:comparison}.
+\end{proof}
+
+\begin{example}[A sawtooth wave and two classical sums]\label{ex:special-sawtooth}
+Let $f(x) = x$ for $-\pi \le x < \pi$, extended with period $2\pi$. Then $c_0 = 0$, and for
+$n \ne 0$ integration by parts (\cref{thm:integration-by-parts}, applied to real and imaginary
+parts) gives
+\[
+c_n = \frac{1}{2\pi}\Bigl[\frac{x e^{-inx}}{-in}\Bigr]_{-\pi}^{\pi}
++ \frac{1}{2\pi in}\int_{-\pi}^{\pi} e^{-inx}\,\dd x = \frac{(-1)^n i}{n},
+\]
+using $e^{\pm i n\pi} = (-1)^n$ (\cref{thm:pi}) and \cref{lem:special-orthogonality}. Since
+$\norm{f}_2^2 = \frac{1}{2\pi}\int_{-\pi}^{\pi} x^2\,\dd x = \pi^2/3$,
+\cref{item:special-parseval-norm} of \cref{thm:parseval} gives $2\sum_{n\ge1} 1/n^2 = \pi^2/3$, that
+is,
+\[
+\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}.
+\]
+For $\abs{x} < \pi$, $f(x + t) - f(x) = t$ whenever $\abs{t} < \pi - \abs{x}$, so
+\cref{thm:fourier-pointwise} applies. Pairing the terms $n$ and $-n$ gives
+$x = 2\sum_{n\ge1} (-1)^{n+1} \frac{\sin nx}{n}$ for $\abs{x} < \pi$, and at $x = \pi/2$ this reads
+$\frac{\pi}{4} = 1 - \frac13 + \frac15 - \frac17 + \cdots$.
+\end{example}
+
+\section{The gamma function}\label{sec:special-gamma}
+
+We want a function on $(0,\infty)$ that takes the value $(n-1)!$ at each positive integer $n$.
+Such interpolations are far from unique; we shall see that one natural convexity requirement
+singles out exactly one. Since the defining integral runs over an unbounded interval and its
+integrand may be unbounded near $0$, we first fix a convention for improper integrals.
+
+\begin{definition}[Improper integrals]\label{def:special-improper}
+Let $-\infty \le a < b \le \infty$ and let $f \colon (a, b) \to \R$ be integrable on every
+$[c, d]$ with $a < c < d < b$. Fix $m \in (a, b)$. We say that $\int_a^b f$ \emph{converges} if
+the one-sided limits $\lim_{c \to a^+}\int_c^m f$ and $\lim_{d \to b^-}\int_m^d f$ both exist in
+$\R$ (in the sense of \cref{def:function-limit} and \cref{def:limits-at-infinity}), and we then set
+$\int_a^b f$ equal to their sum. By the additivity in \cref{thm:integral-props} neither the
+convergence nor the value depends on $m$, and when $a, b$ are finite and $f$ is integrable on
+$[a, b]$ the value is the ordinary integral.
+\end{definition}
+
+\begin{lemma}[Comparison for improper integrals]\label{lem:special-improper-comparison}
+Let $f$ and $g$ be as in \cref{def:special-improper}.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-improper-comp} If $0 \le f \le g$ on $(a,b)$ and $\int_a^b g$ converges,
+  then $\int_a^b f$ converges, $\int_a^b f \le \int_a^b g$, and $\int_c^d f \le \int_a^b f$ for
+  every $[c, d] \subseteq (a, b)$.
+  \item\label{item:special-improper-lin} If $\int_a^b f$ and $\int_a^b g$ converge, so does
+  $\int_a^b (\alpha f + \beta g)$, and it equals $\alpha\int_a^b f + \beta\int_a^b g$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By \cref{thm:integral-props} the function $d \mapsto \int_m^d f$ is nondecreasing on $(m, b)$
+and bounded above by $\lim_{d\to b^-}\int_m^d g$, since $d \mapsto \int_m^d g$ is nondecreasing too.
+A nondecreasing function that is bounded above tends to its supremum, which exists by
+\cref{def:lub-property}: given $\eps > 0$, some value exceeds the supremum minus $\eps$
+(\cref{def:sup}), and all later values lie in between. The limit at $a$ is treated in the same way,
+and the inequalities pass to the limit. (b) follows from linearity of the integral and
+\cref{thm:limit-algebra-functions}.
+\end{proof}
+
+\begin{definition}[Convex and log-convex functions]\label{def:special-convex}
+A function $\varphi$ on an interval $I$ is \emph{convex} if
+$\varphi(\lambda x + (1-\lambda)y) \le \lambda \varphi(x) + (1-\lambda)\varphi(y)$ for all
+$x, y \in I$ and $0 < \lambda < 1$. A positive function $f$ is \emph{log-convex} if $\log f$ is
+convex (\cref{def:log}). Sums of convex functions are convex.
+\end{definition}
+
+\begin{lemma}[Increasing slopes]\label{lem:special-convex-slopes}
+If $\varphi$ is convex on $I$ and $s < t < u$ are points of $I$, then
+\[
+\frac{\varphi(t) - \varphi(s)}{t - s} \le \frac{\varphi(u) - \varphi(s)}{u - s}
+\le \frac{\varphi(u) - \varphi(t)}{u - t} .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $t = \lambda s + (1 - \lambda) u$ with $\lambda = (u - t)/(u - s) \in (0,1)$. By
+\cref{def:special-convex}, $\varphi(t) \le \lambda\varphi(s) + (1-\lambda)\varphi(u)$. Subtracting
+$\varphi(s)$ and using $1 - \lambda = (t - s)/(u-s)$ gives the first inequality; subtracting
+$\varphi(u)$ instead and using $\lambda = (u-t)/(u-s)$ gives the second.
+\end{proof}
+
+\begin{lemma}[Young and H\"older inequalities]\label{lem:special-holder}
+Let $p > 1$ and $q = p/(p-1)$, so that $1/p + 1/q = 1$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-young} For $u, v \ge 0$, $uv \le u^p/p + v^q/q$.
+  \item\label{item:special-holder-int} If $f, g \ge 0$ are integrable on $[a, b]$, then
+  \[
+  \int_a^b fg \le \Bigl(\int_a^b f^p\Bigr)^{1/p}\Bigl(\int_a^b g^q\Bigr)^{1/q}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The case $u = 0$ or $v = 0$ is trivial. For fixed $v > 0$ let
+$\psi(u) = u^p/p - uv$ on $(0, \infty)$ and $u_0 = v^{1/(p-1)}$. By
+\cref{item:special-pow-deriv} of \cref{prop:special-power-rules}, $\psi'(u) = u^{p-1} - v$, which
+is negative for $u < u_0$ and positive for $u > u_0$. By \cref{thm:mvt},
+$\psi(u) - \psi(u_0) = \psi'(\xi)(u - u_0) \ge 0$ for some $\xi$ between $u$ and $u_0$. Since
+$u_0^p = v^q$ and $u_0 v = v^q$ (\cref{prop:special-power-rules}), $\psi(u_0) = -v^q/q$, which is
+the claim.
+
+(b) All integrals exist by \cref{thm:composition-integrable,thm:product-integrable}. Let
+$A = \int f^p$ and $B = \int g^q$. For $\lambda > 0$, (a) applied to $\lambda f$ and $g/\lambda$
+and integrated (\cref{thm:integral-props}) gives
+\[
+\int_a^b fg \le \frac{\lambda^p A}{p} + \frac{B}{q\lambda^q}.
+\]
+If $A = 0$, let $\lambda \to \infty$; if $B = 0$, let $\lambda \to 0$; either way $\int fg = 0$.
+Otherwise choose $\lambda = (B/A)^{1/(pq)}$. Since $p + q = pq$, both $\lambda^p A$ and
+$\lambda^{-q}B$ equal $A^{1/p}B^{1/q}$, and the bound becomes
+$(\frac1p + \frac1q)A^{1/p}B^{1/q} = A^{1/p}B^{1/q}$.
+\end{proof}
+
+\begin{definition}[The gamma function]\label{def:gamma}
+For $x > 0$ put
+\[
+\Gamma(x) = \int_0^\infty t^{x-1} e^{-t}\,\dd t .
+\]
+The integral converges: on $(0, 1]$ the integrand is at most $t^{x-1}$, and
+$\int_c^1 t^{x-1}\,\dd t = (1 - c^x)/x \le 1/x$ by \cref{thm:ftc-2} and
+\cref{prop:special-power-rules}; on $[1, \infty)$ the integrand is at most $K t^{-2}$ for some
+constant $K$, by \cref{item:special-pow-growth}, and $\int_1^d t^{-2}\,\dd t \le 1$. Now apply
+\cref{lem:special-improper-comparison}.
+\end{definition}
+
+\begin{theorem}[Basic properties of $\Gamma$]\label{thm:gamma-props}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-gamma-fe} $\Gamma(x + 1) = x\Gamma(x)$ for $x > 0$.
+  \item\label{item:special-gamma-factorial} $\Gamma(1) = 1$ and $\Gamma(n+1) = n!$ for integers
+  $n \ge 0$.
+  \item\label{item:special-gamma-logconvex} $\Gamma > 0$ and $\Gamma$ is log-convex on $(0,\infty)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For $0 < c < d$, \cref{thm:integration-by-parts} with \cref{item:special-pow-deriv} and
+\cref{item:special-exp-deriv} gives
+\[
+\int_c^d t^x e^{-t}\,\dd t = c^x e^{-c} - d^x e^{-d} + x\int_c^d t^{x-1}e^{-t}\,\dd t.
+\]
+As $c \to 0^+$ and $d \to \infty$ the boundary terms tend to $0$ by
+\cref{item:special-pow-growth}, and the claim follows from \cref{def:special-improper}.
+
+(b) $\int_0^d e^{-t}\,\dd t = 1 - e^{-d} \to 1$ by \cref{thm:ftc-2} and \cref{thm:exp-props};
+then use (a) and induction.
+
+(c) $\Gamma(x) \ge \int_1^2 t^{x-1}e^{-t}\,\dd t > 0$ by \cref{lem:special-improper-comparison}.
+Let $x, y > 0$, $0 < \lambda < 1$, and put $p = 1/\lambda$, $q = 1/(1-\lambda)$. By
+\cref{prop:special-power-rules},
+\[
+t^{\lambda x + (1-\lambda)y - 1}e^{-t} = \bigl(t^{x-1}e^{-t}\bigr)^{1/p}\bigl(t^{y-1}e^{-t}\bigr)^{1/q}.
+\]
+Applying \cref{lem:special-holder} on $[c, d] \subseteq (0, \infty)$, bounding the integrals on the
+right by $\Gamma(x)$ and $\Gamma(y)$ (\cref{lem:special-improper-comparison}), and letting
+$c \to 0^+$, $d \to \infty$, we get
+$\Gamma(\lambda x + (1-\lambda)y) \le \Gamma(x)^\lambda\Gamma(y)^{1-\lambda}$. Taking logarithms
+(\cref{thm:log-props}) gives convexity of $\log\Gamma$ (\cref{def:special-convex}).
+\end{proof}
+
+The three properties of \cref{thm:gamma-props} already determine $\Gamma$ completely.
+
+\begin{theorem}[Bohr--Mollerup theorem]\label{thm:bohr-mollerup}
+Let $f$ be a positive function on $(0, \infty)$ with $f(1) = 1$, $f(x+1) = xf(x)$ for all $x > 0$,
+and $\log f$ convex. Then $f = \Gamma$. Moreover, for $0 < x < 1$,
+\begin{equation}\label{eq:special-gauss-limit}
+\Gamma(x) = \lim_{n \to \infty} \frac{n!\, n^x}{x(x+1)\cdots(x+n)} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\varphi = \log f$. The functional equation gives $\varphi(x + 1) = \varphi(x) + \log x$
+(\cref{thm:log-props}), hence $\varphi(n+1) = \log n!$ and
+$\varphi(x + n + 1) = \varphi(x) + \sum_{k=0}^n \log(x + k)$ for integers $n \ge 0$.
+
+Fix $0 < x < 1$ and $n \ge 1$. Apply \cref{lem:special-convex-slopes} to the points
+$n < n+1 < n+1+x$ and to $n+1 < n+1+x < n+2$:
+\begin{align*}
+\log n = \varphi(n+1) - \varphi(n) &\le \frac{\varphi(n+1+x) - \varphi(n+1)}{x}\\
+&\le \varphi(n+2) - \varphi(n+1) = \log(n+1).
+\end{align*}
+Multiplying by $x$ and inserting the formulas above,
+\[
+0 \le \varphi(x) - \log\frac{n!\,n^x}{x(x+1)\cdots(x+n)} \le x \log\Bigl(1 + \frac1n\Bigr).
+\]
+The right side tends to $0$ by continuity of $\log$ at $1$ (\cref{thm:log-props}). Hence $\varphi(x)$,
+and so $f(x)$, is the limit in \eqref{eq:special-gauss-limit}, which does not depend on $f$. Thus $f$
+is determined on $(0, 1)$, at $1$ by $f(1) = 1$, and then on all of $(0,\infty)$ by the functional
+equation. Since $\Gamma$ satisfies the hypotheses by \cref{thm:gamma-props}, $f = \Gamma$, and
+\eqref{eq:special-gauss-limit} holds for $\Gamma$.
+\end{proof}
+
+\begin{corollary}[Gauss's product formula]\label{cor:special-gauss-product}
+For every $x > 0$, $\displaystyle\Gamma(x) = \lim_{n\to\infty} \frac{n!\,n^x}{x(x+1)\cdots(x+n)}$.
+\end{corollary}
+
+\begin{proof}
+Write $G_n(x)$ for the quotient. At $x = 1$, $G_n(1) = n/(n+1) \to 1 = \Gamma(1)$. If
+$G_n(x) \to \Gamma(x)$, then
+$G_n(x+1) = x\,G_n(x)\cdot \frac{n}{x + n + 1} \to x\Gamma(x) = \Gamma(x+1)$ by
+\cref{thm:limit-algebra} and \cref{thm:gamma-props}. Starting from $(0,1]$, where the claim holds by
+\cref{thm:bohr-mollerup}, induction covers all $x > 0$.
+\end{proof}
+
+\begin{theorem}[The beta integral]\label{thm:beta}
+For $x, y > 0$ the integral $B(x,y) = \int_0^1 t^{x-1}(1-t)^{y-1}\,\dd t$ converges and
+\[
+B(x, y) = \frac{\Gamma(x)\Gamma(y)}{\Gamma(x+y)} .
+\]
+\end{theorem}
+
+\begin{proof}
+Convergence: on $(0, \frac12]$ the integrand is at most $K t^{x-1}$ and on $[\frac12, 1)$ at most
+$K(1-t)^{y-1}$, for a constant $K$; both majorants have convergent integrals as in
+\cref{def:gamma}, so \cref{lem:special-improper-comparison} applies.
+
+Fix $y > 0$. We check three properties of $x \mapsto B(x,y)$.
+First, $B(1, y) = \int_0^1 (1-t)^{y-1}\,\dd t = 1/y$ by \cref{thm:ftc-2}.
+Second, integration by parts (\cref{thm:integration-by-parts}) on $[c, d] \subseteq (0,1)$ followed
+by the limits $c \to 0^+$, $d \to 1^-$ gives $B(x, y+1) = \frac{y}{x} B(x+1, y)$, while the identity
+$t^x(1-t)^{y-1} = t^{x-1}(1-t)^{y-1} - t^{x-1}(1-t)^y$ and
+\cref{lem:special-improper-comparison} give $B(x+1, y) = B(x,y) - B(x,y+1)$. Together,
+\[
+B(x + 1, y) = \frac{x}{x+y} B(x, y).
+\]
+Third, $x \mapsto B(x,y)$ is log-convex: the argument of \cref{thm:gamma-props}, using
+\cref{lem:special-holder} with the factorization of $t^{\lambda x + (1-\lambda)x' - 1}(1-t)^{y-1}$,
+gives $B(\lambda x + (1-\lambda)x', y) \le B(x,y)^\lambda B(x',y)^{1-\lambda}$.
+
+Now put $f(x) = \Gamma(x + y) B(x, y)/\Gamma(y)$. Then $f > 0$, $f(1) = \Gamma(1+y)/(y\Gamma(y)) = 1$
+and $f(x + 1) = (x+y)\Gamma(x+y)\cdot\frac{x}{x+y}B(x,y)/\Gamma(y) = x f(x)$ by
+\cref{thm:gamma-props}. Also $\log f$ is a sum of convex functions of $x$ and a constant
+(\cref{def:special-convex}), since $x \mapsto \log\Gamma(x + y)$ is convex by
+\cref{thm:gamma-props}. By \cref{thm:bohr-mollerup}, $f = \Gamma$, which is the claim.
+\end{proof}
+
+\begin{corollary}[$\Gamma(\tfrac12)$ and the Gaussian integral]\label{cor:special-gamma-half}
+We have $\Gamma(\tfrac12) = \sqrt{\pi}$ and
+\[
+\int_{-\infty}^{\infty} e^{-s^2/2}\,\dd s = \sqrt{2\pi}.
+\]
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:beta,thm:gamma-props}, $\Gamma(\frac12)^2 = B(\frac12, \frac12)$. On
+$[\alpha,\beta] \subseteq (0, \pi/2)$ the map $\theta \mapsto \sin^2\theta$ is strictly increasing
+(\cref{thm:pi}) with derivative $2\sin\theta\cos\theta$ (\cref{lem:special-trig-basic}), and
+$\sin^2\theta(1 - \sin^2\theta) = (\sin\theta\cos\theta)^2$ with $\sin\theta\cos\theta > 0$. So
+\cref{thm:change-variable} gives
+\[
+\int_{\sin^2\alpha}^{\sin^2\beta} \frac{\dd t}{\sqrt{t(1-t)}} = \int_\alpha^\beta 2\,\dd\theta
+= 2(\beta - \alpha).
+\]
+As $\alpha \to 0^+$ and $\beta \to (\pi/2)^-$, the endpoints $\sin^2\alpha$, $\sin^2\beta$ tend to
+$0$ and $1$, so $B(\frac12,\frac12) = \pi$. Since $\Gamma(\frac12) > 0$, $\Gamma(\frac12) =
+\sqrt\pi$.
+
+For the second claim substitute $t = s^2/2$ on compact subintervals of $(0,\infty)$
+(\cref{thm:change-variable}): $t^{-1/2}e^{-t}\,\dd t$ becomes $\sqrt2\, e^{-s^2/2}\,\dd s$. Hence
+$\int_0^\infty e^{-s^2/2}\,\dd s = \Gamma(\frac12)/\sqrt2 = \sqrt{\pi/2}$, and the reflection
+$s \mapsto -s$ doubles this on the whole line.
+\end{proof}
+
+Our last goal is the asymptotic size of $\Gamma(x+1)$, and hence of $n!$. After a change of
+variables, the integrand defining $\Gamma(x+1)$ becomes, near its peak, close to a Gaussian. Two
+lemmas make this precise.
+
+\begin{lemma}[Estimates for $u - \log(1+u)$]\label{lem:special-phi-bounds}
+Let $\phi(u) = u - \log(1 + u)$ for $u > -1$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:special-phi-neg} $\phi(u) \ge u^2/2$ for $-1 < u \le 0$;
+  \item\label{item:special-phi-small} $\phi(u) \ge u^2/4$ for $0 \le u \le 1$;
+  \item\label{item:special-phi-large} $\phi(u) \ge u/4$ for $u \ge 1$;
+  \item\label{item:special-phi-taylor} $\abs{\phi(u) - u^2/2} \le 3\abs{u}^3$ for
+  $\abs{u} \le \frac12$.
+\end{enumerate}
+In particular $\phi \ge 0$.
+\end{lemma}
+
+\begin{proof}
+By \cref{thm:log-props}, $\phi'(u) = 1 - 1/(1+u) = u/(1+u)$. Each of (a)--(c) compares $\phi$ with
+a function having the same value at an endpoint, via \cref{thm:mvt}.
+
+(a) $\chi_1(u) = \phi(u) - u^2/2$ has $\chi_1(0) = 0$ and
+$\chi_1'(u) = u/(1+u) - u = -u^2/(1+u) \le 0$, so $\chi_1$ is nonincreasing and $\chi_1 \ge 0$ on
+$(-1, 0]$.
+
+(b) $\chi_2(u) = \phi(u) - u^2/4$ has $\chi_2(0) = 0$ and
+$\chi_2'(u) = u(1 - u)/(2(1+u)) \ge 0$ on $[0,1]$.
+
+(c) $\chi_3(u) = \phi(u) - u/4 = \frac34 u - \log(1+u)$ has $\chi_3'(u) = \frac34 - \frac1{1+u} > 0$
+for $u \ge 1$, and $\chi_3(1) = \frac34 - \log 2 > 0$, because
+$E(\frac34) \ge 1 + \frac34 + \frac{9}{32} > 2$ (\cref{def:exp}) and $\log$ is increasing.
+
+(d) $\phi(0) = \phi'(0) = 0$, $\phi''(u) = (1+u)^{-2}$ so $\phi''(0) = 1$, and
+$\phi'''(u) = -2(1+u)^{-3}$, which has modulus at most $16$ for $\abs{u} \le \frac12$. By Taylor's
+theorem (\cref{thm:taylor}), $\phi(u) = u^2/2 + \phi'''(\xi)u^3/6$ for some $\xi$ between $0$ and
+$u$, so $\abs{\phi(u) - u^2/2} \le \frac{16}{6}\abs{u}^3 \le 3\abs{u}^3$.
+\end{proof}
+
+\begin{lemma}[Passing to the limit under a dominated improper integral]\label{lem:special-tail-convergence}
+Let $G \ge 0$ be continuous on $\R$ with $\int_{-\infty}^{\infty} G$ convergent. For each real
+$x \ge 1$ let $g_x \colon \R \to [0, \infty)$ be integrable on every compact interval with
+$g_x \le G$, and suppose that $g_x \to g$ uniformly on every interval $[-A, A]$ as $x \to \infty$,
+where $g$ is continuous. Then $\int_{-\infty}^{\infty} g_x$ and $\int_{-\infty}^{\infty} g$
+converge, and $\int_{-\infty}^{\infty} g_x \to \int_{-\infty}^{\infty} g$ as $x \to \infty$.
+\end{lemma}
+
+\begin{proof}
+Since $0 \le g \le G$, all the integrals converge by \cref{lem:special-improper-comparison}. Let
+$\eps > 0$. By \cref{def:special-improper} there is $A > 0$ with
+$\int_{-\infty}^{-A} G + \int_A^\infty G < \eps$. By \cref{def:uniform} there is $x_1$ such that
+$\abs{g_x - g} < \eps/(2A)$ on $[-A, A]$ for $x \ge x_1$. Splitting the integrals at $\pm A$ and
+using \cref{thm:integral-props,lem:special-improper-comparison},
+\[
+\Bigl\lvert \int_{-\infty}^\infty g_x - \int_{-\infty}^\infty g \Bigr\rvert
+\le \int_{-A}^{A}\abs{g_x - g} + \int_{\abs{s} \ge A} (g_x + g)
+< \eps + 2\eps
+\]
+for $x \ge x_1$, which proves the claim (\cref{def:limits-at-infinity}).
+\end{proof}
+
+\begin{theorem}[Stirling's formula]\label{thm:stirling}
+\[
+\lim_{x \to \infty} \frac{\Gamma(x+1)}{(x/e)^x\sqrt{2\pi x}} = 1 .
+\]
+In particular $n! \big/ \bigl((n/e)^n \sqrt{2\pi n}\bigr) \to 1$ as $n \to \infty$.
+\end{theorem}
+
+\begin{proof}
+Let $x \ge 1$. In $\Gamma(x+1) = \int_0^\infty t^x e^{-t}\,\dd t$ substitute $t = x + s\sqrt{x}$,
+which maps $(-\sqrt{x}, \infty)$ increasingly onto $(0, \infty)$; on each compact subinterval
+\cref{thm:change-variable} applies. With $\phi$ as in \cref{lem:special-phi-bounds},
+\cref{prop:special-power-rules} and \cref{thm:log-props} give
+\[
+t^x e^{-t} = x^x e^{-x}\Bigl(1 + \frac{s}{\sqrt x}\Bigr)^x e^{-s\sqrt x}
+= x^x e^{-x} \exp\Bigl(-x\,\phi\bigl(s/\sqrt{x}\bigr)\Bigr).
+\]
+Define $g_x(s) = \exp(-x\phi(s/\sqrt x))$ for $s > -\sqrt x$ and $g_x(s) = 0$ for
+$s \le -\sqrt x$. Letting the compact subintervals exhaust $(-\sqrt x, \infty)$
+(\cref{def:special-improper}), we obtain
+\begin{equation}\label{eq:special-stirling-rescaled}
+\frac{\Gamma(x+1)}{x^x e^{-x}\sqrt{x}} = \int_{-\infty}^{\infty} g_x(s)\,\dd s .
+\end{equation}
+Each $g_x$ is continuous except at $-\sqrt x$, hence integrable on compact intervals
+(\cref{thm:finite-discontinuities-integrable}).
+
+\emph{Domination.} By \cref{lem:special-phi-bounds} with $u = s/\sqrt x$: for
+$-\sqrt x < s \le 0$, $x\phi(u) \ge s^2/2$; for $0 \le s \le \sqrt x$, $x\phi(u) \ge s^2/4$; and for
+$s \ge \sqrt x$, $x\phi(u) \ge \sqrt{x}\, s/4 \ge s/4$. As $E$ is increasing,
+$g_x(s) \le G(s) := e^{-s^2/4} + e^{-\abs{s}/4}$ for all $s$. Since $s^2 - \abs{s} + 1 > 0$, we
+have $e^{-s^2/4} \le e^{1/4}e^{-\abs{s}/4}$, and $\int_0^d e^{-s/4}\,\dd s = 4(1 - e^{-d/4}) \le 4$
+(\cref{thm:ftc-2}); so $\int_{-\infty}^\infty G$ converges by \cref{lem:special-improper-comparison}.
+
+\emph{Local uniform convergence.} Let $A > 0$ and $x \ge 4A^2$. For $\abs{s} \le A$ we have
+$\abs{s/\sqrt x} \le \frac12$, so by \cref{item:special-phi-taylor},
+$\abs{x\phi(s/\sqrt x) - s^2/2} \le 3A^3/\sqrt x$. Both exponents are nonnegative, and
+$\abs{e^{-a} - e^{-b}} \le \abs{a - b}$ for $a, b \ge 0$ by \cref{thm:mvt}, since $0 < E \le 1$ on
+$(-\infty, 0]$. Hence $g_x(s) \to e^{-s^2/2}$ uniformly on $[-A, A]$.
+
+By \cref{lem:special-tail-convergence} and \cref{cor:special-gamma-half}, the right side of
+\eqref{eq:special-stirling-rescaled} tends to $\sqrt{2\pi}$. Finally $x^x e^{-x} = (x/e)^x$ by
+\cref{prop:special-power-rules}, and $\Gamma(n+1) = n!$ by \cref{thm:gamma-props}.
+\end{proof}
+
+\begin{remark}
+Stirling's formula is a statement about ratios: the difference
+$n! - (n/e)^n\sqrt{2\pi n}$ tends to infinity. A refinement of the argument, which we do not carry
+out, shows that the ratio is $1 + \frac{1}{12n} + O(n^{-2})$.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Let $f(x) = E(-1/x)$ for $x > 0$ and $f(x) = 0$ for $x \le 0$. Show that $f$ has
+  derivatives of all orders on $\R$ with $f^{(k)}(0) = 0$ for every $k$. Conclude that a function with derivatives of all orders
+  need not be the sum of its Taylor series about $0$, and contrast this with
+  \cref{cor:power-series-coeffs}.
+  \item Let $f(x) = \sum c_n x^n$ converge on $(-R, R)$ and suppose $f(-x) = f(x)$ for all $x$ in
+  some interval $(0, \delta)$. Prove that $c_n = 0$ for every odd $n$.
+  \item Let $a_n = (-1)^n/(n+1)$. Show that if the Cauchy product of $\sum a_n$ with itself
+  converges, then its sum is $(\log 2)^2$; use \cref{cor:special-abel-product} and
+  \cref{ex:special-log2}.
+  \item Prove that $\sum_{n=0}^\infty (-1)^n/(2n+1) = \pi/4$ using \cref{thm:abel} applied to a
+  power series for the inverse of the tangent on $(-1, 1)$, and compare with
+  \cref{ex:special-sawtooth}.
+  \item Show that $\lim_{n\to\infty} (1 + x/n)^n = E(x)$ for every real $x$, by computing
+  $n\log(1 + x/n)$ with the help of \cref{thm:log-props}.
+  \item Prove that $\abs{\sin x} \le \abs{x}$ for all real $x$ and that
+  $\frac{2}{\pi} x \le \sin x$ for $0 \le x \le \frac{\pi}{2}$.
+  \item Prove that the tangent $\sin x/\cos x$ is a strictly increasing bijection of
+  $(-\pi/2, \pi/2)$ onto $\R$, and that its inverse has derivative $1/(1+y^2)$.
+  \item Let $P$ be a polynomial with real coefficients. Show that its non-real roots occur in
+  conjugate pairs, and deduce that $P$ is a product of real polynomials of degree at most $2$.
+  \item Show that every $w \in \C \setminus \set{0}$ equals $E(z)$ for some $z$, and describe all
+  such $z$ using \cref{thm:trig-props}.
+  \item Compute the Fourier coefficients of $f(x) = \abs{x}$ on $[-\pi, \pi]$ and use
+  \cref{thm:parseval} to evaluate $\sum_{n\ge1} 1/n^4$.
+  \item Let $f$ be continuous with period $2\pi$ and suppose $\sum \abs{\hat f(n)} < \infty$. Prove
+  that $s_N(f) \to f$ uniformly on $\R$.
+  \item Prove that $\frac{1}{2\pi}\int_{-\pi}^{\pi}\abs{D_N(t)}\,\dd t \to \infty$ as
+  $N \to \infty$, where $D_N$ is the kernel of \cref{thm:dirichlet-kernel}. (Use
+  $\abs{\sin(t/2)} \le \abs{t}/2$.)
+  \item Show that if $f$ is integrable with period $2\pi$ and all its Fourier coefficients vanish,
+  then $\int_{-\pi}^{\pi}\abs{f}^2 = 0$. Must $f$ vanish at every point of continuity?
+  \item Evaluate $\Gamma(n + \frac12)$ in closed form for integers $n \ge 0$, and check your
+  formula against \cref{thm:stirling} for large $n$.
+  \item Show that $\int_0^{\pi/2} \sin^{2m-1}\theta \cos^{2n-1}\theta\,\dd\theta = \frac12 B(m, n)$
+  for $m, n > 0$, and evaluate $\int_0^{\pi/2}\sin^{6}\theta\,\dd\theta$.
+  \item Prove the duplication formula
+  $\Gamma(x)\Gamma(x + \frac12) = 2^{1-2x}\sqrt{\pi}\,\Gamma(2x)$ by checking that the right side,
+  divided by a suitable factor, satisfies the hypotheses of \cref{thm:bohr-mollerup}.
+  \item Show that $\log \Gamma(x) - \bigl(x - \frac12\bigr)\log x + x$ converges as $x \to \infty$,
+  and identify the limit with \cref{thm:stirling}.
+  \item Use \cref{thm:stirling} to find the limit of $\binom{2n}{n}\sqrt{n}/4^n$ as $n \to \infty$.
+\end{enumerate}

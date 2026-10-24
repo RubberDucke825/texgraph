@@ -1,0 +1,1147 @@
+\chapter{Differentiation}\label{ch:differentiation}
+
+The derivative measures how fast a function changes. For a real function of one real variable it
+is the limit of the slopes of secant lines, and its whole theory rests on two earlier facts: limits
+of functions (\cref{def:function-limit}) and the existence of maxima for continuous functions on
+compact sets (\cref{thm:extreme-value}). From these we obtain the mean value theorem, and from the
+mean value theorem nearly everything else in this chapter: monotonicity tests, the intermediate
+value property of derivatives, l'H\^opital's rule, Taylor's formula and the elementary theory of
+convex functions. The last section treats functions with values in $\R^k$, where the mean value
+theorem survives only as an inequality. Derivatives of functions of several variables are the
+subject of \cref{ch:several}.
+
+Throughout the chapter an \emph{interval} means a set $I \subseteq \R$ with at least two points
+such that $x, z \in I$ and $x < y < z$ imply $y \in I$. Every point of an interval is a limit
+point of it, so limits $t \to x$ through $I$ make sense for every $x \in I$.
+
+\section{The derivative}\label{sec:differentiation-derivative}
+
+\begin{definition}[Derivative]\label{def:derivative}
+Let $I$ be an interval, $f \colon I \to \R$ and $x \in I$. For $t \in I$ with $t \ne x$ put
+\[
+  Q_x(t) = \frac{f(t) - f(x)}{t - x}.
+\]
+If the limit $\lim_{t \to x} Q_x(t)$ exists in the sense of \cref{def:function-limit} (with $t$
+ranging over $I \setminus \set{x}$), we call it the \emph{derivative of $f$ at $x$}, write it
+$f'(x)$, and say that $f$ is \emph{differentiable at $x$}. If $f$ is differentiable at every point
+of a set $E \subseteq I$, it is \emph{differentiable on $E$}, and the function $x \mapsto f'(x)$
+defined on $E$ is the \emph{derivative} of $f$.
+\end{definition}
+
+\begin{remark}
+At an endpoint of $I$ the difference quotient is only defined on one side, so the derivative there
+is automatically a one-sided limit. For instance, a function on $[a, b]$ is differentiable at $a$
+precisely when $Q_a(t)$ has a limit as $t$ decreases to $a$.
+\end{remark}
+
+\begin{example}[Constants and the identity]\label{ex:differentiation-basic}
+If $f(t) = c$ for all $t \in I$, every difference quotient is $0$, so $f'(x) = 0$ at every
+$x \in I$ by \cref{def:derivative}. If $f(t) = t$, every difference quotient equals $1$, so
+$f'(x) = 1$ for all $x$. If $f(t) = mt + c$, the quotient is the constant $m$ and $f' = m$.
+\end{example}
+
+\begin{example}[The absolute value]\label{ex:differentiation-abs}
+Let $f(t) = \abs{t}$ on $\R$. For $x > 0$ and $t > 0$ we have $Q_x(t) = 1$, and since all $t$
+close enough to $x$ are positive, $f'(x) = 1$; similarly $f'(x) = -1$ for $x < 0$. At $x = 0$,
+\[
+  Q_0(t) = \frac{\abs{t}}{t} = \begin{cases} 1, & t > 0, \\ -1, & t < 0, \end{cases}
+\]
+so every interval around $0$ contains points where $Q_0 = 1$ and points where $Q_0 = -1$. No number
+$L$ is within distance $1$ of both $1$ and $-1$, so the limit in \cref{def:derivative} fails to
+exist with $\eps = 1$ in \cref{def:function-limit}. Thus $f$ is continuous on $\R$ but not
+differentiable at $0$.
+\end{example}
+
+The next lemma rewrites differentiability as a factorisation. It turns most rules of calculus into
+statements about continuous functions, to which the results of \cref{ch:continuity} apply.
+
+\begin{lemma}[Slope function]\label{lem:differentiation-slope-function}
+Let $f \colon I \to \R$ and $x \in I$. Then $f$ is differentiable at $x$ if and only if there is a
+function $\varphi \colon I \to \R$ that is continuous at $x$ and satisfies
+\begin{equation}\label{eq:differentiation-slope}
+  f(t) - f(x) = \varphi(t)\,(t - x) \qquad (t \in I).
+\end{equation}
+In that case $\varphi(x) = f'(x)$, and $\varphi$ is uniquely determined.
+\end{lemma}
+
+\begin{proof}
+Suppose $f'(x)$ exists. Put $\varphi(t) = Q_x(t)$ for $t \ne x$ and $\varphi(x) = f'(x)$. Then
+\eqref{eq:differentiation-slope} holds for $t \ne x$ by the definition of $Q_x$, and trivially for
+$t = x$. Given $\eps > 0$, \cref{def:derivative,def:function-limit} give $\delta > 0$ with
+$\abs{\varphi(t) - f'(x)} < \eps$ whenever $t \in I$ and $0 < \abs{t - x} < \delta$; as
+$\varphi(x) = f'(x)$, this says that $\varphi$ is continuous at $x$ (\cref{def:continuous}).
+
+Conversely, if $\varphi$ is continuous at $x$ and satisfies \eqref{eq:differentiation-slope}, then
+$Q_x(t) = \varphi(t)$ for every $t \ne x$. Continuity at $x$ means that for each $\eps > 0$ there is
+$\delta > 0$ with $\abs{\varphi(t) - \varphi(x)} < \eps$ whenever $\abs{t - x} < \delta$; hence
+$Q_x(t) \to \varphi(x)$ as $t \to x$, that is, $f'(x) = \varphi(x)$. Uniqueness: any two such
+functions agree with $Q_x$ off $x$ and with $f'(x)$ at $x$.
+\end{proof}
+
+\begin{theorem}[Differentiable functions are continuous]\label{thm:differentiable-continuous}
+If $f \colon I \to \R$ is differentiable at $x \in I$, then $f$ is continuous at $x$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:differentiation-slope-function}, $f(t) = f(x) + \varphi(t)(t - x)$ with $\varphi$
+continuous at $x$. The functions $t \mapsto f(x)$ and $t \mapsto t - x$ are continuous, so by
+\cref{thm:continuous-algebra} the right side is continuous at $x$.
+\end{proof}
+
+\begin{remark}
+\Cref{ex:differentiation-abs} shows that the converse of \cref{thm:differentiable-continuous} is
+false. Much worse is possible: \cref{ch:functions} exhibits a continuous function on $\R$ that is
+differentiable at no point at all.
+\end{remark}
+
+\begin{theorem}[Sum, product and quotient rules]\label{thm:derivative-algebra}
+Let $f, g \colon I \to \R$ be differentiable at $x \in I$ and let $c \in \R$. Then $f + g$, $cf$
+and $fg$ are differentiable at $x$, and
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:differentiation-sum} $(f + g)'(x) = f'(x) + g'(x)$ and $(cf)'(x) = c f'(x)$;
+  \item\label{item:differentiation-product} $(fg)'(x) = f'(x) g(x) + f(x) g'(x)$;
+  \item\label{item:differentiation-quotient} if $g(t) \ne 0$ for all $t \in I$, then $f/g$ is
+    differentiable at $x$ and
+    \[
+      \Bigl(\frac{f}{g}\Bigr)'(x) = \frac{f'(x) g(x) - f(x) g'(x)}{g(x)^2}.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:differentiation-slope-function} write $f(t) - f(x) = \varphi(t)(t - x)$ and
+$g(t) - g(x) = \psi(t)(t - x)$ with $\varphi, \psi$ continuous at $x$, $\varphi(x) = f'(x)$ and
+$\psi(x) = g'(x)$. In each case we exhibit a slope function and invoke the lemma again; its
+continuity at $x$ follows from \cref{thm:continuous-algebra}.
+
+(a) The slope functions of $f + g$ and $cf$ are $\varphi + \psi$ and $c\varphi$.
+
+(b) We have
+\[
+  f(t)g(t) - f(x)g(x) = \bigl(f(t) - f(x)\bigr) g(t) + f(x)\bigl(g(t) - g(x)\bigr)
+  = \bigl(\varphi(t) g(t) + f(x)\psi(t)\bigr)(t - x).
+\]
+Since $g$ is continuous at $x$ by \cref{thm:differentiable-continuous}, the bracket is continuous at
+$x$, with value $f'(x)g(x) + f(x)g'(x)$ there.
+
+(c) First take $f \equiv 1$. Then
+\[
+  \frac{1}{g(t)} - \frac{1}{g(x)} = -\frac{g(t) - g(x)}{g(t)g(x)}
+  = -\frac{\psi(t)}{g(t)g(x)}\,(t - x),
+\]
+and the coefficient is continuous at $x$ (again $g$ is continuous at $x$ and never zero), with value
+$-g'(x)/g(x)^2$. So $(1/g)'(x) = -g'(x)/g(x)^2$. For general $f$ write $f/g = f \cdot (1/g)$ and
+apply (b):
+$(f/g)'(x) = f'(x)/g(x) - f(x)g'(x)/g(x)^2$, which is the stated formula.
+\end{proof}
+
+\begin{corollary}[Powers and rational functions]\label{cor:differentiation-polynomials}
+For every integer $n \ge 1$ the function $t \mapsto t^n$ is differentiable on $\R$ with derivative
+$n t^{n-1}$, and $t \mapsto t^{-n}$ is differentiable on $\R \setminus \set{0}$ with derivative
+$-n t^{-n-1}$. Consequently every polynomial is differentiable on $\R$, and every rational function
+$p/q$ is differentiable at each point where $q \ne 0$.
+\end{corollary}
+
+\begin{proof}
+For $n = 1$ this is \cref{ex:differentiation-basic}. If $(t^n)' = n t^{n-1}$, then by
+\cref{thm:derivative-algebra}\,\ref{item:differentiation-product},
+$(t^{n+1})' = (t \cdot t^n)' = t^n + t \cdot n t^{n-1} = (n + 1) t^n$, and induction finishes the
+positive powers. For negative powers apply part \ref{item:differentiation-quotient} of
+\cref{thm:derivative-algebra} on an interval not containing $0$:
+$(1/t^n)' = -n t^{n-1}/t^{2n} = -n t^{-n-1}$. Polynomials are finite sums of constant multiples of
+powers, so part \ref{item:differentiation-sum} applies; rational functions then follow from part
+\ref{item:differentiation-quotient}, applied on any interval on which $q$ does not vanish.
+\end{proof}
+
+\begin{theorem}[Chain rule]\label{thm:chain-rule}
+Let $I, J$ be intervals, $f \colon I \to \R$ with $f(I) \subseteq J$, and $g \colon J \to \R$.
+If $f$ is differentiable at $x \in I$ and $g$ is differentiable at $y = f(x)$, then
+$h = g \circ f$ is differentiable at $x$ and
+\[
+  h'(x) = g'(f(x))\, f'(x).
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:differentiation-slope-function} there are $\varphi$ on $I$, continuous at $x$, and
+$\psi$ on $J$, continuous at $y$, with $f(t) - f(x) = \varphi(t)(t - x)$ for $t \in I$ and
+$g(s) - g(y) = \psi(s)(s - y)$ for $s \in J$. Substituting $s = f(t)$,
+\[
+  h(t) - h(x) = \psi(f(t))\bigl(f(t) - f(x)\bigr) = \psi(f(t))\,\varphi(t)\,(t - x).
+\]
+The function $f$ is continuous at $x$ by \cref{thm:differentiable-continuous}, so $\psi \circ f$ is
+continuous at $x$ by \cref{thm:composition-continuous}, and the product $(\psi \circ f)\varphi$ is
+continuous at $x$ by \cref{thm:continuous-algebra}. By the lemma once more, $h'(x)$ exists and
+equals $\psi(f(x))\varphi(x) = g'(y) f'(x)$.
+\end{proof}
+
+\begin{example}[Using the rules]\label{ex:differentiation-chain-example}
+Let $h(t) = (1 + t^2)^{-3}$. With $f(t) = 1 + t^2$ and $g(s) = s^{-3}$ on $(0, \infty)$,
+\cref{cor:differentiation-polynomials} gives $f'(t) = 2t$ and $g'(s) = -3 s^{-4}$, so by
+\cref{thm:chain-rule}
+\[
+  h'(t) = -3(1 + t^2)^{-4} \cdot 2t = -\frac{6t}{(1 + t^2)^4} \qquad (t \in \R).
+\]
+\end{example}
+
+One-sided versions of the derivative are often convenient at points where a function is assembled
+from two pieces.
+
+\begin{definition}[One-sided derivatives]\label{def:differentiation-one-sided}
+Let $f \colon I \to \R$ and let $x \in I$ be a point that is not the right endpoint of $I$. If the
+difference quotient $Q_x(t)$ of \cref{def:derivative} has a limit as $t \to x$ through
+$I \cap (x, \infty)$, this limit is the \emph{right derivative} $f'_+(x)$. The \emph{left
+derivative} $f'_-(x)$ is defined in the same way using $t \in I \cap (-\infty, x)$.
+\end{definition}
+
+\begin{proposition}[Gluing one-sided derivatives]\label{prop:differentiation-one-sided}
+Let $x$ be an interior point of $I$. Then $f'(x)$ exists if and only if $f'_+(x)$ and $f'_-(x)$
+both exist and are equal, and then all three coincide.
+\end{proposition}
+
+\begin{proof}
+If $f'(x) = L$ exists, every $\delta$ that works for $L$ in \cref{def:function-limit} over
+$I \setminus \set{x}$ works over each of the two one-sided sets, so
+$f'_+(x) = f'_-(x) = L$ by \cref{def:differentiation-one-sided}. Conversely, if both one-sided
+limits equal $L$, take $\eps > 0$ and choose $\delta_+$ and $\delta_-$ for the two sides; then
+$\delta = \min(\delta_+, \delta_-)$ satisfies $\abs{Q_x(t) - L} < \eps$ for all $t \in I$ with
+$0 < \abs{t - x} < \delta$, so $f'(x) = L$ by \cref{def:derivative}.
+\end{proof}
+
+\begin{example}[A function differentiable once but not twice]\label{ex:differentiation-x-abs-x}
+Let $f(t) = t\abs{t}$ on $\R$. For $t > 0$ we have $f(t) = t^2$ and for $t < 0$ we have
+$f(t) = -t^2$, so by \cref{cor:differentiation-polynomials} $f'(t) = 2\abs{t}$ for $t \ne 0$ (the
+derivative only depends on values near $t$). At $0$ both one-sided quotients equal
+$f(t)/t = \abs{t}$, which tends to $0$; by \cref{prop:differentiation-one-sided}, $f'(0) = 0$.
+Hence $f' = 2\abs{\,\cdot\,}$ on all of $\R$, and $f'$ is continuous but, by
+\cref{ex:differentiation-abs}, not differentiable at $0$.
+\end{example}
+
+\section{Local extrema and the mean value theorems}\label{sec:differentiation-mvt}
+
+Information about the sign of $f'$ at a single point is local and weak; information about $f'$ on
+a whole interval is strong. The bridge between the two is the mean value theorem.
+
+\begin{proposition}[Sign of the derivative at a point]\label{prop:differentiation-pointwise-sign}
+Let $f \colon I \to \R$ be differentiable at $c \in I$ with $f'(c) > 0$. Then there is $\delta > 0$
+such that for $t \in I$,
+\[
+  c - \delta < t < c \implies f(t) < f(c), \qquad c < t < c + \delta \implies f(t) > f(c).
+\]
+If $f'(c) < 0$, the same holds with both inequalities between function values reversed.
+\end{proposition}
+
+\begin{proof}
+Apply \cref{def:function-limit} to the limit in \cref{def:derivative} with $\eps = f'(c)$: there is
+$\delta > 0$ with $\abs{Q_c(t) - f'(c)} < f'(c)$, hence $Q_c(t) > 0$, whenever $t \in I$ and
+$0 < \abs{t - c} < \delta$. A positive quotient $(f(t) - f(c))/(t - c)$ means that $f(t) - f(c)$
+has the sign of $t - c$ (\cref{prop:ordered-field}). If $f'(c) < 0$, apply this to $-f$, whose
+derivative is $-f'(c) > 0$ by \cref{thm:derivative-algebra}.
+\end{proof}
+
+\begin{remark}
+\Cref{prop:differentiation-pointwise-sign} compares $f(t)$ only with $f(c)$. It does \emph{not}
+say that $f$ is increasing on a neighbourhood of $c$, and indeed there are differentiable functions
+with $f'(0) > 0$ that are monotone on no interval around $0$ (see the exercises).
+\end{remark}
+
+\begin{definition}[Local maximum and minimum]\label{def:local-max}
+Let $X$ be a metric space with metric $d$, $f \colon X \to \R$, and $p \in X$. We say that $f$ has
+a \emph{local maximum} at $p$ if there is $\delta > 0$ such that $f(q) \le f(p)$ for all $q \in X$
+with $d(p, q) < \delta$, that is, on the ball of radius $\delta$ about $p$ (\cref{def:ball}). A
+\emph{local minimum} is defined with $f(q) \ge f(p)$. If the inequalities are strict for $q \ne p$
+the extremum is \emph{strict}.
+\end{definition}
+
+\begin{theorem}[Interior extrema are critical points]\label{thm:local-extremum}
+Let $f \colon [a, b] \to \R$ have a local maximum or a local minimum at a point $x \in (a, b)$. If
+$f'(x)$ exists, then $f'(x) = 0$.
+\end{theorem}
+
+\begin{proof}
+Suppose $f$ has a local maximum at $x$, with $\delta$ as in \cref{def:local-max}; shrinking
+$\delta$ we may assume $(x - \delta, x + \delta) \subseteq (a, b)$. If $f'(x) > 0$,
+\cref{prop:differentiation-pointwise-sign} yields points $t \in (x, x + \delta)$ with
+$f(t) > f(x)$, which is impossible. If $f'(x) < 0$, the same proposition yields such points in
+$(x - \delta, x)$. Hence $f'(x) = 0$. For a local minimum apply this to $-f$, using
+\cref{thm:derivative-algebra}.
+\end{proof}
+
+\begin{example}[The hypotheses matter]\label{ex:differentiation-critical}
+The function $t \mapsto t$ on $[0, 1]$ attains its maximum at the endpoint $1$ although its
+derivative there is $1$ (\cref{ex:differentiation-basic}); \cref{thm:local-extremum} concerns
+interior points only. Conversely, $f(t) = t^3$ has $f'(0) = 0$ by
+\cref{cor:differentiation-polynomials}, but no local extremum at $0$, since $f(t) < 0 < f(s)$ for
+$t < 0 < s$. A zero of the derivative is a candidate for an extremum, not a guarantee.
+\end{example}
+
+\begin{theorem}[Rolle's theorem]\label{thm:differentiation-rolle}
+Let $f \colon [a, b] \to \R$ be continuous, differentiable on $(a, b)$, and suppose $f(a) = f(b)$.
+Then $f'(x) = 0$ for some $x \in (a, b)$.
+\end{theorem}
+
+\begin{proof}
+The interval $[a, b]$ is compact (\cref{thm:k-cell-compact}), so by \cref{thm:extreme-value} $f$
+attains a largest value $M$ and a smallest value $m$ on it. If $M = m$, then $f$ is constant and
+$f'(x) = 0$ for every $x \in (a, b)$ by \cref{ex:differentiation-basic}. Otherwise one of $M, m$
+differs from the common value $f(a) = f(b)$, so it is attained at some $x \in (a, b)$. A global
+extremum is in particular a local one (\cref{def:local-max}), and \cref{thm:local-extremum} gives
+$f'(x) = 0$.
+\end{proof}
+
+\begin{theorem}[Generalized mean value theorem]\label{thm:generalized-mvt}
+Let $f, g \colon [a, b] \to \R$ be continuous and differentiable on $(a, b)$. Then there is
+$x \in (a, b)$ with
+\begin{equation}\label{eq:differentiation-cauchy-mvt}
+  \bigl(f(b) - f(a)\bigr) g'(x) = \bigl(g(b) - g(a)\bigr) f'(x).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Define $h \colon [a, b] \to \R$ by
+\[
+  h(t) = \bigl(f(b) - f(a)\bigr) g(t) - \bigl(g(b) - g(a)\bigr) f(t).
+\]
+It is continuous by \cref{thm:continuous-algebra} and differentiable on $(a, b)$ by
+\cref{thm:derivative-algebra}, with
+$h'(t) = (f(b) - f(a)) g'(t) - (g(b) - g(a)) f'(t)$. Expanding,
+\[
+  h(a) = f(b) g(a) - f(a) g(b) = h(b).
+\]
+By \cref{thm:differentiation-rolle} there is $x \in (a, b)$ with $h'(x) = 0$, which is
+\eqref{eq:differentiation-cauchy-mvt}.
+\end{proof}
+
+\begin{remark}
+Identity \eqref{eq:differentiation-cauchy-mvt} is unchanged if $a$ and $b$ are interchanged (both
+sides change sign). We shall use it in that form, with ``$x$ strictly between $a$ and $b$'', when the
+order of the two endpoints is not known in advance.
+\end{remark}
+
+\begin{theorem}[Mean value theorem]\label{thm:mvt}
+Let $f \colon [a, b] \to \R$ be continuous and differentiable on $(a, b)$. Then there is
+$x \in (a, b)$ with
+\[
+  f(b) - f(a) = (b - a)\, f'(x).
+\]
+\end{theorem}
+
+\begin{proof}
+Apply \cref{thm:generalized-mvt} with $g(t) = t$, for which $g'(x) = 1$ by
+\cref{ex:differentiation-basic}.
+\end{proof}
+
+\begin{corollary}[Bounded derivatives give Lipschitz bounds]\label{cor:differentiation-lipschitz}
+Let $f \colon [a, b] \to \R$ be continuous and differentiable on $(a, b)$, with $\abs{f'(t)} \le M$
+for all $t \in (a, b)$. Then
+\[
+  \abs{f(y) - f(x)} \le M \abs{y - x} \qquad (x, y \in [a, b]).
+\]
+In particular $f$ is uniformly continuous on $[a, b]$.
+\end{corollary}
+
+\begin{proof}
+For $x < y$, \cref{thm:mvt} on $[x, y]$ gives $\xi \in (x, y)$ with
+$\abs{f(y) - f(x)} = \abs{f'(\xi)}(y - x) \le M(y - x)$, using \cref{thm:abs-props}. For uniform
+continuity (\cref{def:uniformly-continuous}), given $\eps > 0$ take $\delta = \eps/(M + 1)$.
+\end{proof}
+
+\begin{theorem}[Monotonicity from the sign of the derivative]\label{thm:monotone-derivative}
+Let $f$ be differentiable on an open interval $(a, b)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:differentiation-increasing} If $f'(x) \ge 0$ for all $x \in (a, b)$, then $f$ is
+    monotonically increasing on $(a, b)$; if $f'(x) > 0$ for all $x$, it is strictly increasing.
+  \item\label{item:differentiation-constant} If $f'(x) = 0$ for all $x \in (a, b)$, then $f$ is
+    constant on $(a, b)$.
+  \item\label{item:differentiation-decreasing} If $f'(x) \le 0$ for all $x \in (a, b)$, then $f$ is
+    monotonically decreasing on $(a, b)$; if $f'(x) < 0$ for all $x$, it is strictly decreasing.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $a < x_1 < x_2 < b$. The function $f$ is continuous on $[x_1, x_2]$ by
+\cref{thm:differentiable-continuous}, so \cref{thm:mvt} provides $\xi \in (x_1, x_2)$ with
+$f(x_2) - f(x_1) = (x_2 - x_1) f'(\xi)$. Since $x_2 - x_1 > 0$, the difference $f(x_2) - f(x_1)$
+has the sign of $f'(\xi)$ (\cref{prop:ordered-field}): it is $\ge 0$, $> 0$, $= 0$, $\le 0$ or
+$< 0$ according to the hypothesis in force. This proves all three statements.
+\end{proof}
+
+\begin{corollary}[Equal derivatives]\label{cor:differentiation-equal-derivatives}
+If $f$ and $g$ are differentiable on $(a, b)$ and $f' = g'$ there, then $f - g$ is constant on
+$(a, b)$.
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:derivative-algebra}, $(f - g)' = f' - g' = 0$, so
+\cref{thm:monotone-derivative}\,\ref{item:differentiation-constant} applies.
+\end{proof}
+
+\begin{example}[Limits of the monotonicity test]\label{ex:differentiation-monotone-converse}
+\begin{enumerate}[label=(\alph*)]
+  \item The function $t \mapsto t^3$ is strictly increasing on $\R$, because
+    $y^3 - x^3 = (y - x)\bigl((x + y/2)^2 + 3y^2/4\bigr)$ and the second factor is positive unless
+    $x = y = 0$. Yet its derivative vanishes at $0$. So the strict version of
+    \cref{thm:monotone-derivative}\,\ref{item:differentiation-increasing} has no converse.
+  \item On the set $E = (0, 1) \cup (2, 3)$, which is not an interval, the function equal to $0$ on
+    $(0, 1)$ and to $1$ on $(2, 3)$ has derivative $0$ at every point but is not constant. The proof
+    of \cref{thm:monotone-derivative} uses the mean value theorem on $[x_1, x_2]$, which needs every
+    point between $x_1$ and $x_2$ in the domain.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Bounds for differences of powers]\label{ex:differentiation-power-bounds}
+Let $n \ge 2$ and $0 < x < y$. By \cref{thm:mvt} and \cref{cor:differentiation-polynomials},
+$y^n - x^n = n\xi^{n-1}(y - x)$ for some $\xi \in (x, y)$, and $x^{n-1} < \xi^{n-1} < y^{n-1}$.
+Hence
+\[
+  n x^{n-1}(y - x) < y^n - x^n < n y^{n-1}(y - x).
+\]
+For example, with $n = 3$, $x = 2$, $y = 2.1$ we get $1.2 < 2.1^3 - 8 < 1.323$; the true value is
+$1.261$.
+\end{example}
+
+\section{Intermediate values of derivatives}\label{sec:differentiation-darboux}
+
+A derivative need not be continuous, but it cannot be arbitrary: like a continuous function on an
+interval, it takes every value between any two of its values. This is the content of the next
+theorem, which uses no continuity of $f'$ whatever.
+
+\begin{theorem}[Darboux's theorem]\label{thm:darboux}
+Let $f$ be differentiable on $[a, b]$, and let $\lambda$ lie strictly between $f'(a)$ and $f'(b)$.
+Then $f'(x) = \lambda$ for some $x \in (a, b)$.
+\end{theorem}
+
+\begin{proof}
+Suppose first $f'(a) < \lambda < f'(b)$, and put $g(t) = f(t) - \lambda t$. By
+\cref{thm:derivative-algebra} and \cref{ex:differentiation-basic}, $g$ is differentiable on
+$[a, b]$ with $g'(a) = f'(a) - \lambda < 0$ and $g'(b) = f'(b) - \lambda > 0$. By
+\cref{prop:differentiation-pointwise-sign}, there are points $t$ slightly to the right of $a$ with
+$g(t) < g(a)$, and points $s$ slightly to the left of $b$ with $g(s) < g(b)$.
+
+Now $g$ is continuous on the compact set $[a, b]$ (\cref{thm:differentiable-continuous,thm:k-cell-compact}), so by \cref{thm:extreme-value} it attains its minimum at some $x \in [a, b]$.
+The previous paragraph shows $x \ne a$ and $x \ne b$. Thus $x \in (a, b)$ is a local minimum of $g$
+(\cref{def:local-max}), and \cref{thm:local-extremum} gives $g'(x) = 0$, that is,
+$f'(x) = \lambda$.
+
+If instead $f'(a) > \lambda > f'(b)$, apply the first case to $-f$ and $-\lambda$.
+\end{proof}
+
+\begin{corollary}[Derivatives have no jump discontinuities]\label{cor:derivative-no-simple-discontinuity}
+If $f$ is differentiable on $[a, b]$, then $f'$ has no simple discontinuity (discontinuity of the
+first kind, \cref{def:discontinuity-kinds}) on $[a, b]$.
+\end{corollary}
+
+\begin{proof}
+Let $x \in [a, b)$ and suppose the right-hand limit $A = f'(x+)$ exists. We show $A = f'(x)$; the
+corresponding statement for left-hand limits at points of $(a, b]$ is proved in the same way, and
+together they rule out a simple discontinuity.
+
+Suppose $A > f'(x)$ and choose $\lambda$ with $f'(x) < \lambda < A$. By the definition of the
+one-sided limit (\cref{def:discontinuity-kinds,def:function-limit}) there is $\delta > 0$ with
+$x + \delta \le b$ and $f'(t) > \lambda$ for all $t \in (x, x + \delta)$. Fix
+$y \in (x, x + \delta)$. Then $f'(x) < \lambda < f'(y)$, and \cref{thm:darboux} on $[x, y]$ yields
+$s \in (x, y)$ with $f'(s) = \lambda$, contradicting $f'(s) > \lambda$. If $A < f'(x)$, the same
+argument with the inequalities reversed gives a contradiction. Hence $A = f'(x)$.
+\end{proof}
+
+\begin{corollary}[The range of a derivative is an interval]\label{cor:differentiation-derivative-range}
+If $f$ is differentiable on an interval $I$, then $f'(I)$ is an interval or a single point: whenever
+$u, v \in f'(I)$ and $u < \lambda < v$, also $\lambda \in f'(I)$.
+\end{corollary}
+
+\begin{proof}
+Write $u = f'(p)$ and $v = f'(q)$ with $p, q \in I$; then $p \ne q$. Apply \cref{thm:darboux} on the
+closed interval with endpoints $p$ and $q$, which lies in $I$.
+\end{proof}
+
+\begin{corollary}[Nonvanishing derivatives]\label{cor:differentiation-nonvanishing}
+Let $g$ be differentiable on an open interval $(a, b)$ with $g'(x) \ne 0$ for every $x$. Then either
+$g' > 0$ on $(a, b)$ and $g$ is strictly increasing, or $g' < 0$ on $(a, b)$ and $g$ is strictly
+decreasing. In particular $g$ is one-to-one.
+\end{corollary}
+
+\begin{proof}
+If $g'$ took a positive and a negative value, \cref{cor:differentiation-derivative-range} would
+force it to take the value $0$. So $g'$ has constant sign, and
+\cref{thm:monotone-derivative} gives strict monotonicity.
+\end{proof}
+
+\begin{corollary}[Monotone derivatives are continuous]\label{cor:differentiation-monotone-derivative}
+If $f$ is differentiable on $(a, b)$ and $f'$ is monotonic there, then $f'$ is continuous on
+$(a, b)$.
+\end{corollary}
+
+\begin{proof}
+Let $x \in (a, b)$ and choose $[c, d] \subseteq (a, b)$ with $c < x < d$. Since $f'$ is monotonic,
+its one-sided limits $f'(x+)$ and $f'(x-)$ exist by \cref{thm:monotone-one-sided-limits}. If $f'$
+were discontinuous at $x$, this would be a simple discontinuity of the derivative of $f$ on
+$[c, d]$, which \cref{cor:derivative-no-simple-discontinuity} forbids.
+\end{proof}
+
+\begin{example}[Not every function is a derivative]\label{ex:differentiation-not-derivative}
+Let $\sigma(t) = -1$ for $t < 0$ and $\sigma(t) = 1$ for $t \ge 0$. There is no differentiable
+$F \colon [-1, 1] \to \R$ with $F' = \sigma$: the range of $\sigma$ is $\set{-1, 1}$, which is not an
+interval, contradicting \cref{cor:differentiation-derivative-range}. (Equivalently, $\sigma$ has a
+simple discontinuity at $0$, which \cref{cor:derivative-no-simple-discontinuity} rules out.)
+\end{example}
+
+Derivatives can nevertheless be discontinuous. To build an example without appealing to the
+trigonometric functions of \cref{ch:special}, we use a periodic polynomial bump. For real $u$ let
+$\lfloor u \rfloor$ be the largest integer $\le u$; it exists by \cref{thm:archimedean}.
+
+\begin{example}[A derivative with a discontinuity of the second kind]\label{ex:differentiation-discontinuous-derivative}
+Let $p(s) = s^2 (1 - s)^2$ for $s \in [0, 1]$, so that $p(0) = p(1) = 0$,
+$0 \le p \le \tfrac{1}{16}$, and by \cref{cor:differentiation-polynomials}
+\[
+  p'(s) = 2s(1 - s)(1 - 2s), \qquad p'(0) = p'(1) = 0, \qquad
+  p'\bigl(\tfrac14\bigr) = \tfrac{3}{16}, \qquad p'\bigl(\tfrac34\bigr) = -\tfrac{3}{16}.
+\]
+Define $h(u) = p(u - \lfloor u \rfloor)$ for $u \in \R$; it has period $1$.
+
+\emph{$h$ is differentiable on $\R$, with $h'(u) = p'(u - \lfloor u \rfloor)$.} On each open interval
+$(k, k + 1)$, $k \in \Z$, we have $h(u) = p(u - k)$, which is differentiable by
+\cref{thm:chain-rule}. At an integer $k$, write $u = k + s$. For $0 < s < 1$ the difference quotient
+is $p(s)/s = s(1 - s)^2$, and for $-1 < s < 0$ it is $p(1 + s)/s = (1 + s)^2 s$. Both tend to $0$ as
+$s \to 0$, so $h'(k) = 0 = p'(0)$ by \cref{prop:differentiation-one-sided}. Moreover $h$ and $h'$
+are bounded, with $\abs{h'} \le \tfrac12$.
+
+Now define $f(x) = x^2 h(1/x)$ for $x \ne 0$ and $f(0) = 0$.
+\begin{enumerate}[label=(\alph*)]
+  \item For $x \ne 0$, \cref{thm:derivative-algebra,thm:chain-rule,cor:differentiation-polynomials}
+    give
+    \begin{equation}\label{eq:differentiation-bump-derivative}
+      f'(x) = 2x\,h(1/x) + x^2 h'(1/x)\Bigl(-\frac{1}{x^2}\Bigr) = 2x\,h(1/x) - h'(1/x).
+    \end{equation}
+  \item At $0$, the difference quotient is $f(t)/t = t\,h(1/t)$, whose absolute value is at most
+    $\abs{t}/16$; hence $f'(0) = 0$.
+  \item Put $x_n = 1/(n + \tfrac14)$ and $y_n = 1/(n + \tfrac34)$. Both sequences tend to $0$, and by
+    \eqref{eq:differentiation-bump-derivative} and periodicity,
+    $f'(x_n) = 2x_n h(1/x_n) - \tfrac{3}{16} \to -\tfrac{3}{16}$ while
+    $f'(y_n) \to \tfrac{3}{16}$. By \cref{thm:limit-sequential}, $f'(t)$ has no limit as $t \to 0^+$.
+\end{enumerate}
+Thus $f$ is differentiable on all of $\R$, $f'$ is bounded, and $f'$ is discontinuous at $0$. As
+\cref{cor:derivative-no-simple-discontinuity} predicts, the discontinuity is of the second kind.
+\end{example}
+
+\section{Inverse functions}\label{sec:differentiation-inverse}
+
+\begin{lemma}[Inverses of monotone continuous functions]\label{lem:differentiation-monotone-inverse}
+Let $I$ be an interval and $f \colon I \to \R$ continuous and strictly increasing. Then $J = f(I)$
+is an interval, $f$ is a bijection of $I$ onto $J$, and the inverse $g = f^{-1} \colon J \to I$ is
+strictly increasing and continuous. The same holds with ``decreasing'' in place of ``increasing''.
+\end{lemma}
+
+\begin{proof}
+An interval is connected (\cref{thm:connected-interval}), so $J$ is connected by
+\cref{thm:continuous-image-connected}, and is therefore an interval by \cref{thm:connected-interval}
+again (it has at least two points since $f$ is one-to-one). Strict monotonicity makes $f$ one-to-one,
+and if $y < y'$ in $J$ then $g(y) < g(y')$, since $g(y) \ge g(y')$ would give $y \ge y'$.
+
+For continuity, fix $y_0 \in J$, put $x_0 = g(y_0)$, and let $\eps > 0$. If $x_0$ is not the right
+endpoint of $I$, choose $x_1 \in I$ with $x_0 < x_1 < x_0 + \eps$ and put $\delta_1 = f(x_1) - y_0 > 0$;
+otherwise put $\delta_1 = 1$. Similarly, if $x_0$ is not the left endpoint, choose
+$x_{-1} \in I$ with $x_0 - \eps < x_{-1} < x_0$ and put $\delta_{-1} = y_0 - f(x_{-1}) > 0$; otherwise
+$\delta_{-1} = 1$. Let $\delta = \min(\delta_1, \delta_{-1})$ and let $y \in J$ with
+$\abs{y - y_0} < \delta$. If $y > y_0$, then $x_0$ is not the right endpoint (as $g(y) > x_0$), and
+$y < f(x_1)$ gives $x_0 < g(y) < x_1$; if $y < y_0$, symmetrically $x_{-1} < g(y) < x_0$. In all
+cases $\abs{g(y) - x_0} < \eps$, so $g$ is continuous at $y_0$ by \cref{def:continuous}. For
+decreasing $f$ apply this to $-f$ and note $(-f)^{-1}(y) = g(-y)$.
+\end{proof}
+
+\begin{theorem}[Derivative of an inverse function]\label{thm:differentiation-inverse-derivative}
+Let $f \colon I \to \R$ be continuous and strictly monotone on an interval $I$, and let $g$ be its
+inverse on $J = f(I)$. If $f$ is differentiable at $x_0 \in I$ with $f'(x_0) \ne 0$, then $g$ is
+differentiable at $y_0 = f(x_0)$ and
+\[
+  g'(y_0) = \frac{1}{f'(x_0)} = \frac{1}{f'(g(y_0))}.
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:differentiation-slope-function} there is $\varphi$ on $I$, continuous at $x_0$, with
+$f(t) - f(x_0) = \varphi(t)(t - x_0)$ and $\varphi(x_0) = f'(x_0) \ne 0$. For $t \ne x_0$,
+$\varphi(t) = (f(t) - f(x_0))/(t - x_0) \ne 0$ because $f$ is one-to-one; so $\varphi$ never
+vanishes. Putting $t = g(s)$ for $s \in J$ gives $s - y_0 = \varphi(g(s))(g(s) - x_0)$, that is,
+\[
+  g(s) - g(y_0) = \frac{1}{\varphi(g(s))}\,(s - y_0) \qquad (s \in J).
+\]
+The function $g$ is continuous at $y_0$ by \cref{lem:differentiation-monotone-inverse}, so
+$\varphi \circ g$ is continuous at $y_0$ (\cref{thm:composition-continuous}), and so is its
+reciprocal (\cref{thm:continuous-algebra}). By \cref{lem:differentiation-slope-function}, $g$ is
+differentiable at $y_0$ with $g'(y_0) = 1/\varphi(x_0) = 1/f'(x_0)$.
+\end{proof}
+
+\begin{remark}
+The condition $f'(x_0) \ne 0$ cannot be dropped: if $g$ were differentiable at $y_0$, then
+\cref{thm:chain-rule} applied to $g \circ f = \id$ would give $1 = g'(y_0) f'(x_0)$.
+\end{remark}
+
+\begin{example}[Roots and rational powers]\label{ex:differentiation-roots}
+Let $n \ge 1$ be an integer. The map $f(t) = t^n$ is continuous and strictly increasing on
+$[0, \infty)$, and its inverse is the positive $n$-th root $s \mapsto s^{1/n}$ of
+\cref{thm:nth-root}. For $s > 0$, \cref{thm:differentiation-inverse-derivative} and
+\cref{cor:differentiation-polynomials} give
+\[
+  \bigl(s^{1/n}\bigr)' = \frac{1}{n\,(s^{1/n})^{n-1}} = \frac1n\, s^{\frac1n - 1}.
+\]
+If $r = m/n$ with $m \in \Z$, then $s^r = (s^{1/n})^m$, and \cref{thm:chain-rule} yields
+$(s^r)' = m (s^{1/n})^{m-1} \cdot \frac1n s^{\frac1n - 1} = r s^{r - 1}$ for $s > 0$, using the
+rules for rational exponents that follow from the uniqueness in \cref{thm:nth-root}.
+\end{example}
+
+\begin{example}[Failure at a point where $f' = 0$]\label{ex:differentiation-root-at-zero}
+For $n \ge 2$ the function $g(s) = s^{1/n}$ on $[0, \infty)$ is not differentiable at $0$: its
+difference quotient is $g(t)/t = t^{\frac1n - 1} = 1/t^{(n-1)/n}$, which exceeds any given $M > 0$
+once $0 < t < M^{-n/(n-1)}$. This matches the remark after
+\cref{thm:differentiation-inverse-derivative}, since $f(t) = t^n$ has $f'(0) = 0$.
+\end{example}
+
+\section{L'H\^opital's rule}\label{sec:differentiation-lhopital}
+
+L'H\^opital's rule computes limits of quotients $f/g$ in which numerator and denominator both tend
+to $0$, or the denominator becomes unbounded, by passing to $f'/g'$. We prove it for limits from the
+right; limits from the left follow by the reflection $t \mapsto -t$, and two-sided limits by
+combining the two sides. Limits may be finite or
+$\pm\infty$, in the sense of \cref{def:limits-at-infinity}; we write $t \to a^+$ for the limit
+through $(a, b)$.
+
+\begin{lemma}[The quotient case $0/0$]\label{lem:differentiation-lhopital-zero}
+Let $a < b$ be real, let $f, g$ be differentiable on $(a, b)$ with $g'(t) \ne 0$ for all $t$, and
+suppose $f(t) \to 0$ and $g(t) \to 0$ as $t \to a^+$. If $f'(t)/g'(t) \to L$ as $t \to a^+$, where
+$-\infty \le L \le +\infty$, then $g(t) \ne 0$ on $(a, b)$ and $f(t)/g(t) \to L$ as $t \to a^+$.
+\end{lemma}
+
+\begin{proof}
+Extend $f$ and $g$ to $[a, b)$ by $f(a) = g(a) = 0$; the extended functions are continuous at $a$ by
+\cref{def:continuous}, and continuous on $(a, b)$ by \cref{thm:differentiable-continuous}. Fix
+$x \in (a, b)$. By \cref{thm:mvt} on $[a, x]$, $g(x) = g(x) - g(a) = (x - a)g'(\eta)$ for some
+$\eta \in (a, x)$, so $g(x) \ne 0$. By \cref{thm:generalized-mvt} on $[a, x]$ there is
+$\xi_x \in (a, x)$ with $f(x) g'(\xi_x) = g(x) f'(\xi_x)$, that is,
+\begin{equation}\label{eq:differentiation-lhopital-zero}
+  \frac{f(x)}{g(x)} = \frac{f'(\xi_x)}{g'(\xi_x)}, \qquad a < \xi_x < x.
+\end{equation}
+If $L$ is finite and $\eps > 0$, choose $c \in (a, b)$ with $\abs{f'(t)/g'(t) - L} < \eps$ for all
+$t \in (a, c)$. For $x \in (a, c)$ also $\xi_x \in (a, c)$, so \eqref{eq:differentiation-lhopital-zero}
+gives $\abs{f(x)/g(x) - L} < \eps$. If $L = +\infty$ and $M \in \R$, choose $c$ with
+$f'(t)/g'(t) > M$ on $(a, c)$; then $f(x)/g(x) > M$ on $(a, c)$ for the same reason. The case
+$L = -\infty$ is identical with the inequalities reversed.
+\end{proof}
+
+\begin{lemma}[The quotient case $\cdot/\infty$]\label{lem:differentiation-lhopital-infinite}
+Let $a < b$ be real, let $f, g$ be differentiable on $(a, b)$ with $g'(t) \ne 0$ for all $t$, and
+suppose $\abs{g(t)} \to +\infty$ as $t \to a^+$. If $f'(t)/g'(t) \to L \in [-\infty, +\infty]$ as
+$t \to a^+$, then $f(t)/g(t) \to L$ as $t \to a^+$.
+\end{lemma}
+
+\begin{proof}
+By \cref{cor:differentiation-nonvanishing}, $g$ is one-to-one on $(a, b)$, and since
+$\abs{g(t)} \to \infty$ there is $c_0 \in (a, b)$ with $g(t) \ne 0$ on $(a, c_0)$. Let
+$a < x < y < b$ with $x < c_0$. By \cref{thm:generalized-mvt} on $[x, y]$ there is $\xi \in (x, y)$
+with $(f(y) - f(x)) g'(\xi) = (g(y) - g(x)) f'(\xi)$; since $g(y) \ne g(x)$ and $g'(\xi) \ne 0$, the
+number $q = f'(\xi)/g'(\xi)$ satisfies $f(x) - f(y) = q\,(g(x) - g(y))$. Dividing by $g(x)$,
+\begin{equation}\label{eq:differentiation-lhopital-identity}
+  \frac{f(x)}{g(x)} = q\Bigl(1 - \frac{g(y)}{g(x)}\Bigr) + \frac{f(y)}{g(x)}.
+\end{equation}
+For fixed $y$, both $g(y)/g(x)$ and $f(y)/g(x)$ tend to $0$ as $x \to a^+$, because
+$\abs{g(x)} \to \infty$.
+
+\emph{$L$ finite.} Let $0 < \eps < 1$. Choose $y \in (a, b)$ with $\abs{f'(t)/g'(t) - L} < \eps$ for
+$t \in (a, y)$, then $c \in (a, \min(y, c_0))$ with $\abs{g(y)/g(x)} < \eps$ and
+$\abs{f(y)/g(x)} < \eps$ for $x \in (a, c)$. For such $x$ the point $\xi$ lies in $(x, y)$, so
+$\abs{q - L} < \eps$ and $\abs{q} < \abs{L} + 1$. Rearranging
+\eqref{eq:differentiation-lhopital-identity} and using \cref{thm:abs-props},
+\[
+  \Bigl\lvert \frac{f(x)}{g(x)} - L \Bigr\rvert
+  \le \abs{q - L} + \abs{q}\,\Bigl\lvert\frac{g(y)}{g(x)}\Bigr\rvert
+      + \Bigl\lvert\frac{f(y)}{g(x)}\Bigr\rvert
+  < \bigl(\abs{L} + 3\bigr)\eps .
+\]
+Since $\eps$ was arbitrary, $f(x)/g(x) \to L$.
+
+\emph{$L = +\infty$.} Let $M > 0$. Choose $y$ with $f'(t)/g'(t) > 4M$ on $(a, y)$, then $c$ with
+$\abs{g(y)/g(x)} < \tfrac12$ and $\abs{f(y)/g(x)} < M$ for $x \in (a, c)$. Then $q > 4M$ and
+$1 - g(y)/g(x) > \tfrac12$, so \eqref{eq:differentiation-lhopital-identity} gives
+$f(x)/g(x) > 2M - M = M$.
+
+\emph{$L = -\infty$.} Apply the previous case to $-f$.
+\end{proof}
+
+\begin{theorem}[L'H\^opital's rule]\label{thm:lhopital}
+Let $-\infty \le a < b \le +\infty$, let $f, g$ be differentiable on $(a, b)$ with $g'(t) \ne 0$ for
+all $t \in (a, b)$, and suppose that
+\[
+  \frac{f'(t)}{g'(t)} \to L \quad \text{as } t \to a^+, \qquad -\infty \le L \le +\infty.
+\]
+If either $f(t) \to 0$ and $g(t) \to 0$ as $t \to a^+$, or $\abs{g(t)} \to +\infty$ as
+$t \to a^+$, then
+\[
+  \frac{f(t)}{g(t)} \to L \quad \text{as } t \to a^+.
+\]
+The analogous statement holds for $t \to b^-$.
+\end{theorem}
+
+\begin{proof}
+If $a$ is finite, shrink $b$ to a finite number if necessary and apply
+\cref{lem:differentiation-lhopital-zero} or \cref{lem:differentiation-lhopital-infinite}.
+
+Let $a = -\infty$. Choose a real $b' < \min(b, 0)$ and put $\beta = -1/b' > 0$. The map
+$t \mapsto -1/t$ is a strictly increasing bijection of $(0, \beta)$ onto $(-\infty, b')$, and
+$-1/t \to -\infty$ as $t \to 0^+$ (\cref{def:limits-at-infinity}). Define $F(t) = f(-1/t)$ and
+$G(t) = g(-1/t)$ on $(0, \beta)$. By \cref{thm:chain-rule,cor:differentiation-polynomials},
+\[
+  F'(t) = \frac{f'(-1/t)}{t^2}, \qquad G'(t) = \frac{g'(-1/t)}{t^2} \ne 0,
+\]
+so $F'(t)/G'(t) = f'(-1/t)/g'(-1/t) \to L$ as $t \to 0^+$, and the hypotheses on $f, g$ at
+$-\infty$ become the corresponding hypotheses on $F, G$ at $0^+$. The finite case gives
+$F(t)/G(t) \to L$ as $t \to 0^+$, which is $f(x)/g(x) \to L$ as $x \to -\infty$. The statement for
+$t \to b^-$ follows by applying what was proved to $t \mapsto f(-t)$ and $t \mapsto g(-t)$, again
+using \cref{thm:chain-rule}.
+\end{proof}
+
+\begin{example}[Two applications]\label{ex:differentiation-lhopital-examples}
+\begin{enumerate}[label=(\alph*)]
+  \item By \cref{ex:differentiation-roots}, $(t^{1/3})' = \frac13 t^{-2/3}$, so as $t \to 1$
+    \[
+      \frac{t^{1/3} - 1}{t - 1} \to \frac{\frac13 \cdot 1}{1} = \frac13
+    \]
+    by \cref{thm:lhopital} applied from each side. (Of course this is just the derivative of
+    $t^{1/3}$ at $1$.)
+  \item Let $f(t) = (1 + t)^{1/2} - 1 - t/2$ and $g(t) = t^2$ on $(0, 1)$. Then $f, g \to 0$ as
+    $t \to 0^+$, and $f'(t)/g'(t) = \bigl(\frac12 (1 + t)^{-1/2} - \frac12\bigr)/(2t)$, again of
+    the form $0/0$. The second quotient is
+    $f''(t)/g''(t) = -\tfrac14 (1 + t)^{-3/2}/2 \to -\tfrac18$. Applying \cref{thm:lhopital} first to
+    $f', g'$ and then to $f, g$ gives $f(t)/t^2 \to -\tfrac18$.
+\end{enumerate}
+\end{example}
+
+\begin{example}[The rule has no converse]\label{ex:differentiation-lhopital-converse}
+Let $f$ be the function of \cref{ex:differentiation-discontinuous-derivative} and $g(t) = t$ on
+$(0, 1)$. Then $f(t)/g(t) = t\,h(1/t) \to 0$ as $t \to 0^+$, whereas $f'(t)/g'(t) = f'(t)$ has no
+limit. Thus $f/g$ may converge while $f'/g'$ does not; \cref{thm:lhopital} only applies when the
+quotient of derivatives converges.
+\end{example}
+
+\section{Higher derivatives and Taylor's theorem}\label{sec:differentiation-taylor}
+
+\begin{definition}[Higher derivatives]\label{def:higher-derivatives}
+Let $f \colon I \to \R$. Put $f^{(0)} = f$. If $f^{(n-1)}$ is defined on all of $I$ and is
+differentiable at $x \in I$, set $f^{(n)}(x) = \bigl(f^{(n-1)}\bigr)'(x)$, the \emph{$n$-th
+derivative} of $f$ at $x$; we also write $f'' = f^{(2)}$ and $f''' = f^{(3)}$. The function $f$ is
+\emph{$n$ times differentiable on $I$} if $f^{(n)}(x)$ exists for every $x \in I$, and it is
+\emph{of class $C^n$ on $I$} if moreover $f^{(n)}$ is continuous on $I$.
+\end{definition}
+
+\begin{remark}
+For $f^{(n)}(x)$ to exist, $f^{(n-1)}$ must exist on a neighbourhood of $x$ in $I$, and by
+\cref{thm:differentiable-continuous} the derivatives $f, f', \dots, f^{(n-2)}$ are then continuous
+near $x$. \Cref{ex:differentiation-x-abs-x} gives a $C^1$ function on $\R$ that is not twice
+differentiable, and \cref{ex:differentiation-discontinuous-derivative} a differentiable function that
+is not $C^1$.
+\end{remark}
+
+\begin{proposition}[Leibniz's rule for second derivatives]\label{prop:differentiation-second-product}
+If $f, g$ are twice differentiable on $I$, then so is $fg$, and
+$(fg)'' = f''g + 2f'g' + fg''$.
+\end{proposition}
+
+\begin{proof}
+By \cref{thm:derivative-algebra}, $(fg)' = f'g + fg'$ on $I$. Each of $f', g, f, g'$ is
+differentiable on $I$ (\cref{def:higher-derivatives}), so applying the same theorem again,
+$(fg)'' = (f''g + f'g') + (f'g' + fg'')$.
+\end{proof}
+
+The heart of Taylor's theorem is a telescoping identity for the derivative of the error term,
+viewed as a function of the base point.
+
+\begin{lemma}[Telescoping derivative]\label{lem:differentiation-taylor-telescoping}
+Let $n \ge 1$, let $f$ be $n$ times differentiable on an open interval containing the point $t$,
+and fix $\beta \in \R$. Define
+\[
+  F(t) = f(\beta) - \sum_{k=0}^{n-1} \frac{f^{(k)}(t)}{k!}\,(\beta - t)^k.
+\]
+Then
+\begin{equation}\label{eq:differentiation-telescoping}
+  F'(t) = -\frac{f^{(n)}(t)}{(n-1)!}\,(\beta - t)^{n-1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The $k = 0$ term is $f(t)$, with derivative $f'(t)$. For $1 \le k \le n - 1$,
+\cref{thm:derivative-algebra,thm:chain-rule,cor:differentiation-polynomials} give
+\[
+  \frac{\dd}{\dd t}\Bigl[\frac{f^{(k)}(t)}{k!}(\beta - t)^k\Bigr]
+  = \frac{f^{(k+1)}(t)}{k!}(\beta - t)^k - \frac{f^{(k)}(t)}{(k-1)!}(\beta - t)^{k-1}.
+\]
+Writing $a_k = f^{(k)}(t)(\beta - t)^{k-1}/(k-1)!$ for $1 \le k \le n$, the $k$-th term has derivative
+$a_{k+1} - a_k$, and the $k = 0$ term has derivative $a_1$. Summing over $0 \le k \le n - 1$, all
+terms cancel except $a_n$, so the sum has derivative $a_n$ and $F'(t) = -a_n$, which is
+\eqref{eq:differentiation-telescoping}.
+\end{proof}
+
+\begin{theorem}[Taylor's theorem]\label{thm:taylor}
+Let $n \ge 1$, let $f \colon [a, b] \to \R$, suppose $f^{(n-1)}$ is continuous on $[a, b]$ and
+$f^{(n)}(t)$ exists for every $t \in (a, b)$. Let $\alpha, \beta$ be distinct points of $[a, b]$ and
+define the \emph{Taylor polynomial}
+\[
+  P(t) = \sum_{k=0}^{n-1} \frac{f^{(k)}(\alpha)}{k!}\,(t - \alpha)^k.
+\]
+Then there is a point $x$ strictly between $\alpha$ and $\beta$ with
+\begin{equation}\label{eq:differentiation-taylor}
+  f(\beta) = P(\beta) + \frac{f^{(n)}(x)}{n!}\,(\beta - \alpha)^n.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $F$ be as in \cref{lem:differentiation-taylor-telescoping} and $G(t) = (\beta - t)^n$, both on
+the closed interval with endpoints $\alpha$ and $\beta$. The functions $f^{(k)}$ with $k \le n - 2$
+are differentiable on $[a, b]$ and hence continuous (\cref{thm:differentiable-continuous}), and
+$f^{(n-1)}$ is continuous by hypothesis; so $F$ and $G$ are continuous by
+\cref{thm:continuous-algebra}. Strictly between $\alpha$ and $\beta$ they are differentiable, with
+$F'$ given by \eqref{eq:differentiation-telescoping} and $G'(t) = -n(\beta - t)^{n-1}$
+(\cref{thm:chain-rule}).
+
+Note that $F(\beta) = 0$ (only the $k = 0$ term survives at $t = \beta$), $G(\beta) = 0$,
+$F(\alpha) = f(\beta) - P(\beta)$ and $G(\alpha) = (\beta - \alpha)^n$. By
+\cref{thm:generalized-mvt}, in its symmetric form, there is $x$ strictly between $\alpha$ and $\beta$
+with $(F(\beta) - F(\alpha))G'(x) = (G(\beta) - G(\alpha))F'(x)$, that is,
+\[
+  F(\alpha)\, n(\beta - x)^{n-1} = (\beta - \alpha)^n\, \frac{f^{(n)}(x)}{(n-1)!}\,(\beta - x)^{n-1}.
+\]
+Since $x \ne \beta$, we can divide by $n(\beta - x)^{n-1}$ and obtain
+$f(\beta) - P(\beta) = f^{(n)}(x)(\beta - \alpha)^n/n!$.
+\end{proof}
+
+\begin{remark}
+For $n = 1$, \cref{thm:taylor} is exactly \cref{thm:mvt}. The theorem says nothing about whether
+$P(\beta) \to f(\beta)$ as $n \to \infty$; for functions defined by power series this question is
+taken up in \cref{ch:special}, and it can fail even for functions of class $C^n$ for every $n$.
+\end{remark}
+
+\begin{corollary}[Taylor error bound]\label{cor:differentiation-taylor-bound}
+Under the hypotheses of \cref{thm:taylor}, if $\abs{f^{(n)}(t)} \le M$ for all $t \in (a, b)$, then
+\[
+  \abs{f(\beta) - P(\beta)} \le \frac{M}{n!}\,\abs{\beta - \alpha}^n.
+\]
+\end{corollary}
+
+\begin{proof}
+Take absolute values in \eqref{eq:differentiation-taylor} and use \cref{thm:abs-props}.
+\end{proof}
+
+\begin{corollary}[Functions with vanishing $n$-th derivative]\label{cor:differentiation-polynomial-characterization}
+Let $f$ be $n$ times differentiable on an open interval $I$ with $f^{(n)} = 0$ on $I$. Then $f$
+agrees on $I$ with a polynomial of degree less than $n$.
+\end{corollary}
+
+\begin{proof}
+Fix $\alpha \in I$ and let $P$ be the Taylor polynomial of \cref{thm:taylor} at $\alpha$. For
+$\beta \in I \setminus \set{\alpha}$ choose a closed interval $[a, b] \subseteq I$ containing both
+points. On it $f^{(n-1)}$ is continuous by \cref{thm:differentiable-continuous}, so
+\cref{thm:taylor} applies, and \eqref{eq:differentiation-taylor} with $f^{(n)}(x) = 0$ gives
+$f(\beta) = P(\beta)$.
+\end{proof}
+
+\begin{theorem}[Higher derivative test]\label{thm:differentiation-higher-derivative-test}
+Let $n \ge 2$, let $f$ be $n$ times differentiable on $(a, b)$ and $c \in (a, b)$. Suppose
+$f'(c) = \dots = f^{(n-1)}(c) = 0$, that $f^{(n)}(c) \ne 0$, and that $f^{(n)}$ is continuous at $c$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $n$ is even and $f^{(n)}(c) > 0$, then $f$ has a strict local minimum at $c$; if $n$ is
+    even and $f^{(n)}(c) < 0$, a strict local maximum.
+  \item If $n$ is odd, $f$ has no local extremum at $c$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose $f^{(n)}(c) > 0$ (otherwise replace $f$ by $-f$, which interchanges maxima and minima). By
+\cref{def:continuous} with $\eps = f^{(n)}(c)$ there is $\delta > 0$ with
+$[c - \delta, c + \delta] \subseteq (a, b)$ and $f^{(n)} > 0$ on it. Let $0 < \abs{h} < \delta$. All
+Taylor coefficients at $c$ of order $1, \dots, n - 1$ vanish, so \cref{thm:taylor} with $\alpha = c$
+and $\beta = c + h$ gives
+\[
+  f(c + h) - f(c) = \frac{f^{(n)}(x)}{n!}\,h^n
+\]
+for some $x$ between $c$ and $c + h$, where $f^{(n)}(x) > 0$. If $n$ is even, $h^n > 0$ and
+$f(c + h) > f(c)$ for all such $h$: a strict local minimum (\cref{def:local-max}). If $n$ is odd,
+$h^n$ has the sign of $h$, so $f(c + h) - f(c)$ takes both signs in every neighbourhood of $c$, and
+$c$ is neither a local maximum nor a local minimum.
+\end{proof}
+
+\begin{example}[Estimating a square root]\label{ex:differentiation-sqrt-estimate}
+Let $f(t) = (1 + t)^{1/2}$ on $(-1, \infty)$. By \cref{ex:differentiation-roots} and
+\cref{thm:chain-rule}, $f'(t) = \tfrac12 (1 + t)^{-1/2}$ and $f''(t) = -\tfrac14 (1 + t)^{-3/2}$,
+which is continuous. For $t > 0$, \cref{thm:taylor} with $n = 2$, $\alpha = 0$, $\beta = t$ gives
+\[
+  (1 + t)^{1/2} = 1 + \frac{t}{2} - \frac{t^2}{8}\,(1 + x)^{-3/2}, \qquad 0 < x < t,
+\]
+and since $0 < (1 + x)^{-3/2} < 1$,
+\[
+  1 + \frac t2 - \frac{t^2}{8} < (1 + t)^{1/2} < 1 + \frac t2 \qquad (t > 0).
+\]
+With $t = 0.02$ this pins $\sqrt{1.02}$ between $1.00995$ and $1.01$.
+\end{example}
+
+\section{Convex functions}\label{sec:differentiation-convex}
+
+Convexity is a global shape condition that, for differentiable functions, turns out to be
+equivalent to monotonicity of the derivative.
+
+\begin{definition}[Convex function]\label{def:differentiation-convex}
+A function $f$ on an interval $I$ is \emph{convex} if
+\[
+  f\bigl((1 - \lambda)x + \lambda z\bigr) \le (1 - \lambda) f(x) + \lambda f(z)
+\]
+for all $x, z \in I$ and all $\lambda \in [0, 1]$. Geometrically: the graph lies below each of its
+chords.
+\end{definition}
+
+\begin{lemma}[Ordered slopes]\label{lem:differentiation-slopes}
+Let $f$ be convex on $I$ and $x < y < z$ in $I$. Then
+\begin{equation}\label{eq:differentiation-slopes}
+  \frac{f(y) - f(x)}{y - x} \le \frac{f(z) - f(x)}{z - x} \le \frac{f(z) - f(y)}{z - y}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $\lambda = (y - x)/(z - x) \in (0, 1)$, so that $y = (1 - \lambda)x + \lambda z$ and
+$1 - \lambda = (z - y)/(z - x)$. By \cref{def:differentiation-convex},
+$f(y) \le (1 - \lambda) f(x) + \lambda f(z)$. Subtracting $f(x)$ gives
+$f(y) - f(x) \le \lambda(f(z) - f(x))$, and dividing by $y - x > 0$ gives the first inequality.
+Subtracting $f(z)$ instead gives $f(y) - f(z) \le (1 - \lambda)(f(x) - f(z))$, i.e.
+$f(z) - f(y) \ge \frac{z - y}{z - x}(f(z) - f(x))$, and dividing by $z - y > 0$ gives the second.
+Only the rules of \cref{prop:ordered-field} were used.
+\end{proof}
+
+\begin{theorem}[Convexity and the derivative]\label{thm:differentiation-convex-derivative}
+Let $f$ be differentiable on an open interval $I$. Then $f$ is convex on $I$ if and only if $f'$ is
+monotonically increasing on $I$.
+\end{theorem}
+
+\begin{proof}
+Suppose $f$ is convex and let $x < z$ in $I$; write $s = (f(z) - f(x))/(z - x)$. For
+$t \in (x, z)$, \cref{lem:differentiation-slopes} (with $y = t$) gives
+$Q_x(t) \le s \le Q_z(t)$, where $Q$ denotes difference quotients as in \cref{def:derivative}.
+If $f'(x) > s$, then by \cref{def:function-limit} we would have $Q_x(t) > s$ for $t$ close to $x$,
+which is false; so $f'(x) \le s$. In the same way, letting $t \to z$ from the left, $f'(z) \ge s$.
+Hence $f'(x) \le f'(z)$.
+
+Conversely suppose $f'$ is increasing. Let $x < z$ in $I$, $\lambda \in (0, 1)$ and
+$y = (1 - \lambda)x + \lambda z$. By \cref{thm:mvt} there are $\xi_1 \in (x, y)$ and
+$\xi_2 \in (y, z)$ with $f(y) - f(x) = f'(\xi_1)(y - x)$ and $f(z) - f(y) = f'(\xi_2)(z - y)$.
+As $\xi_1 < \xi_2$, $f'(\xi_1) \le f'(\xi_2)$. Using $y - x = \lambda(z - x)$ and
+$z - y = (1 - \lambda)(z - x)$,
+\[
+  \frac{f(y) - f(x)}{\lambda} \le \frac{f(z) - f(y)}{1 - \lambda},
+\]
+which rearranges to $f(y) \le (1 - \lambda) f(x) + \lambda f(z)$. The cases $\lambda \in \set{0, 1}$
+are trivial, so $f$ is convex by \cref{def:differentiation-convex}.
+\end{proof}
+
+\begin{corollary}[Second derivative test for convexity]\label{cor:differentiation-second-derivative-convex}
+If $f$ is twice differentiable on an open interval $I$ and $f'' \ge 0$ on $I$, then $f$ is convex
+on $I$.
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:monotone-derivative}\,\ref{item:differentiation-increasing} applied to $f'$, the
+derivative $f'$ is increasing; now use \cref{thm:differentiation-convex-derivative}.
+\end{proof}
+
+\begin{corollary}[Tangent lines lie below]\label{cor:differentiation-tangent-line}
+If $f$ is convex and differentiable on an open interval $I$, then
+\[
+  f(y) \ge f(x) + f'(x)(y - x) \qquad (x, y \in I).
+\]
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:differentiation-convex-derivative}, $f'$ is increasing. If $y > x$, \cref{thm:mvt}
+gives $\xi \in (x, y)$ with $f(y) - f(x) = f'(\xi)(y - x) \ge f'(x)(y - x)$. If $y < x$, it gives
+$\xi \in (y, x)$ with $f(x) - f(y) = f'(\xi)(x - y) \le f'(x)(x - y)$, which is the same inequality.
+The case $y = x$ is trivial.
+\end{proof}
+
+\begin{example}[Bernoulli's inequality and power means]\label{ex:differentiation-convex-examples}
+\begin{enumerate}[label=(\alph*)]
+  \item For an integer $n \ge 1$, $f(t) = (1 + t)^n$ satisfies $f''(t) = n(n-1)(1 + t)^{n-2} \ge 0$
+    on $(-1, \infty)$, so $f$ is convex there by
+    \cref{cor:differentiation-second-derivative-convex}. The tangent line at $0$ is $1 + nt$, and
+    \cref{cor:differentiation-tangent-line} gives $(1 + t)^n \ge 1 + nt$ for $t > -1$.
+  \item For rational $r \ge 1$, the function $t \mapsto t^r$ on $(0, \infty)$ has second derivative
+    $r(r - 1)t^{r-2} \ge 0$ by \cref{ex:differentiation-roots}, so it is convex, and with
+    $\lambda = \frac12$ in \cref{def:differentiation-convex},
+    \[
+      \Bigl(\frac{u + v}{2}\Bigr)^r \le \frac{u^r + v^r}{2} \qquad (u, v > 0).
+    \]
+\end{enumerate}
+\end{example}
+
+\section{Vector-valued functions}\label{sec:differentiation-vector}
+
+We now let functions take values in the euclidean space $\R^k$ of \cref{def:euclidean-space}, with
+its norm $\abs{\,\cdot\,}$ and inner product $x \cdot y$. Complex-valued functions are included by
+identifying $\C$ with $\R^2$ (\cref{def:complex,def:complex-abs}).
+
+\begin{definition}[Derivative of a vector-valued function]\label{def:differentiation-vector-derivative}
+Let $I$ be an interval and $\mathbf{f} \colon I \to \R^k$. We say that $\mathbf{f}$ is
+\emph{differentiable at $x \in I$} with derivative $\mathbf{f}'(x) \in \R^k$ if
+\[
+  \lim_{t \to x} \frac{\mathbf{f}(t) - \mathbf{f}(x)}{t - x} = \mathbf{f}'(x)
+\]
+in the metric space $\R^k$, in the sense of \cref{def:function-limit}; that is, for every $\eps > 0$
+there is $\delta > 0$ with
+$\bigl\lvert (\mathbf{f}(t) - \mathbf{f}(x))/(t - x) - \mathbf{f}'(x) \bigr\rvert < \eps$ whenever
+$t \in I$ and $0 < \abs{t - x} < \delta$. For $k = 1$ this is \cref{def:derivative}.
+\end{definition}
+
+\begin{proposition}[Componentwise differentiation]\label{prop:differentiation-vector-components}
+Write $\mathbf{f} = (f_1, \dots, f_k)$ with real functions $f_j$ on $I$. Then $\mathbf{f}$ is
+differentiable at $x$ if and only if every $f_j$ is, and then
+$\mathbf{f}'(x) = (f_1'(x), \dots, f_k'(x))$.
+\end{proposition}
+
+\begin{proof}
+The $j$-th component of the difference quotient of $\mathbf{f}$ is the difference quotient of $f_j$.
+By \cref{thm:limit-sequential}, both conditions can be tested on sequences $t_m \to x$ with
+$t_m \ne x$, and for such sequences \cref{thm:rk-convergence} says that a sequence in $\R^k$
+converges to a vector exactly when each component converges to the corresponding component.
+\end{proof}
+
+\begin{proposition}[Rules for vector-valued derivatives]\label{prop:differentiation-vector-rules}
+Let $\mathbf{f}, \mathbf{g} \colon I \to \R^k$ and $\lambda \colon I \to \R$ be differentiable at
+$x \in I$. Then $\mathbf{f}$ is continuous at $x$, and $\mathbf{f} + \mathbf{g}$,
+$\lambda \mathbf{f}$ and the real function $\mathbf{f} \cdot \mathbf{g}$ are differentiable at $x$,
+with
+\[
+  (\lambda\mathbf{f})'(x) = \lambda'(x)\mathbf{f}(x) + \lambda(x)\mathbf{f}'(x), \qquad
+  (\mathbf{f} \cdot \mathbf{g})'(x) = \mathbf{f}'(x) \cdot \mathbf{g}(x)
+    + \mathbf{f}(x) \cdot \mathbf{g}'(x),
+\]
+and $(\mathbf{f} + \mathbf{g})'(x) = \mathbf{f}'(x) + \mathbf{g}'(x)$.
+\end{proposition}
+
+\begin{proof}
+By \cref{prop:differentiation-vector-components} each component $f_j$ is differentiable at $x$,
+hence continuous there (\cref{thm:differentiable-continuous}), and then $\mathbf{f}$ is continuous
+at $x$ by \cref{thm:continuous-components}. The components of $\mathbf{f} + \mathbf{g}$ and
+$\lambda\mathbf{f}$ are $f_j + g_j$ and $\lambda f_j$, and
+$\mathbf{f} \cdot \mathbf{g} = \sum_j f_j g_j$; so all formulas follow from
+\cref{thm:derivative-algebra} and \cref{prop:differentiation-vector-components}.
+\end{proof}
+
+The mean value theorem in the form of \cref{thm:mvt} does not survive the passage to vector values.
+
+\begin{example}[The mean value equality fails in $\R^2$]\label{ex:differentiation-mvt-fails}
+Let $\mathbf{f}(t) = (t^2, t^3)$ for $t \in [0, 1]$. By
+\cref{prop:differentiation-vector-components,cor:differentiation-polynomials},
+$\mathbf{f}'(x) = (2x, 3x^2)$. If $\mathbf{f}(1) - \mathbf{f}(0) = (1 - 0)\,\mathbf{f}'(x)$ for some
+$x \in (0, 1)$, then $(1, 1) = (2x, 3x^2)$, so $x = \tfrac12$ and $x^2 = \tfrac13$, which is
+impossible. In complex notation: $f(t) = t^2 + i t^3$ satisfies $f(1) - f(0) \ne f'(x)$ for every
+$x \in (0, 1)$. The equality of \cref{thm:mvt} holds for each component separately, but at
+different points $x$.
+\end{example}
+
+What survives is an inequality, which is all that most applications require.
+
+\begin{theorem}[Mean value inequality]\label{thm:vector-valued-mvt-inequality}
+Let $\mathbf{f} \colon [a, b] \to \R^k$ be continuous and differentiable on $(a, b)$. Then there is
+$x \in (a, b)$ with
+\[
+  \abs{\mathbf{f}(b) - \mathbf{f}(a)} \le (b - a)\,\abs{\mathbf{f}'(x)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\mathbf{z} = \mathbf{f}(b) - \mathbf{f}(a)$. If $\mathbf{z} = \mathbf{0}$ any $x$ works. Otherwise
+consider the real function $\varphi(t) = \mathbf{z} \cdot \mathbf{f}(t)$ on $[a, b]$. It is
+continuous by \cref{thm:continuous-components,thm:continuous-algebra}, and by
+\cref{prop:differentiation-vector-rules} (with the constant function $\mathbf{z}$, whose derivative
+is $\mathbf{0}$) it is differentiable on $(a, b)$ with
+$\varphi'(t) = \mathbf{z} \cdot \mathbf{f}'(t)$. By \cref{thm:mvt} there is $x \in (a, b)$ with
+$\varphi(b) - \varphi(a) = (b - a)\varphi'(x)$. The left side equals
+$\mathbf{z} \cdot \mathbf{z} = \abs{\mathbf{z}}^2$, while by \cref{thm:cauchy-schwarz} the right
+side is at most $(b - a)\abs{\mathbf{z}}\,\abs{\mathbf{f}'(x)}$. Dividing by
+$\abs{\mathbf{z}} > 0$ gives the claim.
+\end{proof}
+
+\begin{corollary}[Lipschitz bound for curves]\label{cor:differentiation-vector-lipschitz}
+Let $\mathbf{f} \colon [a, b] \to \R^k$ be continuous, differentiable on $(a, b)$, with
+$\abs{\mathbf{f}'(t)} \le M$ for all $t \in (a, b)$. Then
+$\abs{\mathbf{f}(y) - \mathbf{f}(x)} \le M\abs{y - x}$ for all $x, y \in [a, b]$. In particular, if
+$\mathbf{f}' = \mathbf{0}$ on $(a, b)$ then $\mathbf{f}$ is constant.
+\end{corollary}
+
+\begin{proof}
+For $x < y$ apply \cref{thm:vector-valued-mvt-inequality} on $[x, y]$; the case $x = y$ is
+trivial, and the norm is symmetric (\cref{thm:euclidean-norm}). If $M = 0$, the bound forces
+$\mathbf{f}(y) = \mathbf{f}(x)$.
+\end{proof}
+
+\begin{example}[Speed and displacement]\label{ex:differentiation-speed}
+Let $\mathbf{f}(t) = \bigl(t, \tfrac23 t^{3/2}\bigr)$ on $[0, 1]$. By
+\cref{prop:differentiation-vector-components} and \cref{ex:differentiation-roots},
+$\mathbf{f}'(t) = (1, t^{1/2})$ for $t > 0$, so $\abs{\mathbf{f}'(t)} = (1 + t)^{1/2} \le \sqrt2$.
+\Cref{cor:differentiation-vector-lipschitz} gives
+$\abs{\mathbf{f}(1) - \mathbf{f}(0)} \le \sqrt2$, and indeed
+$\abs{(1, \tfrac23)} = \tfrac{\sqrt{13}}{3} \approx 1.20$. The length of the curve itself, which lies
+between these two numbers, is computed by integration in \cref{ch:integration}.
+\end{example}
+
+\begin{remark}
+L'H\^opital's rule also fails for vector-valued or complex-valued functions in general, since its
+proof rests on \cref{thm:generalized-mvt}, an equality. Taylor's theorem survives in the weaker form
+of \cref{cor:differentiation-taylor-bound}, by the same argument as in
+\cref{thm:vector-valued-mvt-inequality}; see the exercises.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Let $f(x) = x^2$ for rational $x$ and $f(x) = 0$ for irrational $x$. Show that $f$ is
+    differentiable at $0$ and at no other point of $\R$.
+  \item Suppose $f \colon \R \to \R$ satisfies $\abs{f(x) - f(y)} \le \abs{x - y}^{3/2}$ for all
+    $x, y$. Prove that $f$ is constant.
+  \item Let $f$ be differentiable on $(a, b)$ with $f'$ bounded. Show that $f(a+)$ and $f(b-)$
+    exist. (Use \cref{cor:differentiation-lipschitz} and the Cauchy criterion.)
+  \item Let $f$ be continuous on $[0, \infty)$, differentiable on $(0, \infty)$, with $f(0) = 0$ and
+    $f'$ increasing. Prove that $x \mapsto f(x)/x$ is increasing on $(0, \infty)$.
+  \item Prove that $x^5 + 2x - 5 = 0$ has exactly one real solution. (Combine \cref{thm:ivt} with
+    \cref{thm:differentiation-rolle}.)
+  \item Let $f \colon \R \to \R$ be differentiable with $f'(x) \ne 1$ for every $x$. Show that $f$
+    has at most one fixed point. If instead $\abs{f'(x)} \le c < 1$ for all $x$, show that $f$ has
+    exactly one fixed point, and that the iterates $x_{n+1} = f(x_n)$ converge to it from any
+    starting point.
+  \item Suppose $f$ is twice differentiable on $(a, b)$ and vanishes at three distinct points.
+    Show that $f''$ vanishes somewhere in $(a, b)$. Generalize to $n + 1$ zeros and $f^{(n)}$.
+  \item Using \cref{thm:taylor}, prove that
+    $1 + \tfrac{t}{3} - \tfrac{t^2}{9} < (1 + t)^{1/3} < 1 + \tfrac{t}{3}$ for $t > 0$, and use it to
+    locate $\sqrt[3]{1.03}$ within $10^{-4}$.
+  \item Modify \cref{ex:differentiation-discontinuous-derivative} to obtain a function that is
+    differentiable on $\R$ but whose derivative is unbounded on every neighbourhood of $0$. (Try
+    $x^2 h(1/x^2)$.)
+  \item Let $g(x) = x + 8x^2 h(1/x)$ for $x \ne 0$ and $g(0) = 0$, with $h$ as in
+    \cref{ex:differentiation-discontinuous-derivative}. Show that $g'(0) = 1$ but that $g$ is not
+    monotone on any interval containing $0$. Compare with
+    \cref{prop:differentiation-pointwise-sign}.
+  \item Show that if $f'(x)$ exists then $\bigl(f(x + h) - f(x - h)\bigr)/(2h) \to f'(x)$ as
+    $h \to 0$, and give an example where this limit exists although $f'(x)$ does not. If $f''(x)$
+    exists, show that $\bigl(f(x + h) - 2f(x) + f(x - h)\bigr)/h^2 \to f''(x)$.
+  \item Let $\mathbf{f} \colon I \to \R^k$ be differentiable with $\abs{\mathbf{f}(t)}$ constant.
+    Prove that $\mathbf{f}(t) \cdot \mathbf{f}'(t) = 0$ for every $t$.
+  \item (Newton's method.) Let $f$ be twice differentiable on $[a, b]$ with $f(a) < 0 < f(b)$,
+    $f' \ge m > 0$ and $\abs{f''} \le M$. Let $\xi$ be the zero of $f$. For $x_1 \in [a, b]$ define
+    $x_{n+1} = x_n - f(x_n)/f'(x_n)$ as long as $x_n \in [a, b]$. Use \cref{thm:taylor} to show
+    $\abs{x_{n+1} - \xi} \le \frac{M}{2m}\abs{x_n - \xi}^2$.
+  \item Prove that a convex function on an open interval is continuous. (Use
+    \cref{lem:differentiation-slopes} to bound difference quotients near each point.) Show by an
+    example that this fails on a closed interval.
+  \item Let $f$ be twice differentiable on $\R$ with $f'' \ge 0$, and suppose $f$ is bounded. Prove
+    that $f$ is constant.
+  \item Prove Leibniz's rule: if $f, g$ are $n$ times differentiable on $I$, then
+    $(fg)^{(n)} = \sum_{k=0}^{n} \binom{n}{k} f^{(k)} g^{(n-k)}$, extending
+    \cref{prop:differentiation-second-product}.
+  \item Let $\mathbf{f} \colon [a, b] \to \R^k$ be continuous, with $\mathbf{f}''$ existing and
+    $\abs{\mathbf{f}''} \le M$ on $(a, b)$, and suppose $\mathbf{f}'$ is continuous on $[a, b]$.
+    Prove that
+    $\abs{\mathbf{f}(b) - \mathbf{f}(a) - (b - a)\mathbf{f}'(a)} \le \frac{M}{2}(b - a)^2$.
+    (Imitate the proof of \cref{thm:vector-valued-mvt-inequality}.)
+\end{enumerate}

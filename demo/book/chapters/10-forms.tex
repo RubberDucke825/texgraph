@@ -1,0 +1,1870 @@
+\chapter{Integration of Differential Forms}\label{ch:forms}
+
+The fundamental theorem of calculus says that integrating a derivative over an interval only
+requires knowing a function at the two endpoints. This chapter extends that statement to any
+number of dimensions. Doing so needs three ingredients. First, an integral for continuous
+functions of several variables, together with a change of variables formula for it. Second, a
+language in which ``derivative'' and ``boundary'' match up: this is the calculus of differential
+forms, with its product, its exterior derivative and its pullback under smooth maps. Third, a
+supply of oriented pieces of surface over which forms are integrated, namely simplexes and
+chains. With these in hand Stokes' theorem,
+\[
+  \int_\Psi \dd\omega = \int_{\partial\Psi} \omega,
+\]
+is proved by a direct computation on a single standard simplex. The classical theorems of Green,
+Gauss and Stokes, and the Poincar\'e lemma on closed and exact forms, follow from it.
+
+Throughout, $e_1, \dots, e_k$ denotes the standard basis of $\R^k$ (\cref{def:euclidean-space}),
+and a \emph{$k$-cell} is a product $[a_1, b_1] \times \dots \times [a_k, b_k]$ with $a_j < b_j$;
+such a set is compact by \cref{thm:k-cell-compact}.
+
+\section{Integration over cells and simplices}\label{sec:forms-integration}
+
+The integral of a continuous function over a $k$-cell is defined by integrating one variable at
+a time. Two facts make this work: the partial integrals are again continuous, and the order of the
+variables does not matter. The first fact is a general statement about integrals depending on a
+parameter.
+
+\begin{lemma}[Continuity of parameter integrals]\label{lem:forms-parameter-integral}
+Let $X \subseteq \R^m$, let $a < b$, and let $g \colon [a, b] \times X \to \R$ be continuous. Then
+\[
+  G(x) = \int_a^b g(t, x)\,\dd t
+\]
+is defined for every $x \in X$, and $G$ is continuous on $X$.
+\end{lemma}
+
+\begin{proof}
+For fixed $x$ the function $t \mapsto g(t, x)$ is continuous on $[a, b]$, hence integrable by
+\cref{thm:continuous-integrable}. Fix $x_0 \in X$ and $\eps > 0$. For every $s \in [a, b]$,
+continuity of $g$ at $(s, x_0)$ (\cref{def:continuous}) gives $\delta_s > 0$ such that
+$\abs{g(t, x) - g(s, x_0)} < \eps/2$ whenever $(t, x) \in [a, b] \times X$ lies within distance
+$2\delta_s$ of $(s, x_0)$; by the triangle inequality of \cref{thm:euclidean-norm} this is the
+case as soon as $\abs{t - s} < \delta_s$ and $\abs{x - x_0} < \delta_s$. The open intervals
+$(s - \delta_s/2, s + \delta_s/2)$ cover the compact set $[a, b]$ (\cref{thm:heine-borel}), so
+finitely many of them, centred at $s_1, \dots, s_N$, already cover it (\cref{def:compact}). Let
+$\delta = \min_i \delta_{s_i}/2$.
+
+Let $x \in X$ with $\abs{x - x_0} < \delta$ and let $t \in [a, b]$. Choose $i$ with
+$\abs{t - s_i} < \delta_{s_i}/2$. Both $(t, x)$ and $(t, x_0)$ then satisfy the two inequalities
+above relative to $s_i$, so each of $g(t, x)$ and $g(t, x_0)$ is within $\eps/2$ of
+$g(s_i, x_0)$, and $\abs{g(t, x) - g(t, x_0)} < \eps$. Integrating over $t$ with the help of
+\cref{thm:integral-props} gives $\abs{G(x) - G(x_0)} \le (b - a)\eps$.
+\end{proof}
+
+\begin{definition}[Integrals over cells and over $\R^k$]\label{def:integration-rk}
+Let $\Omega = [a_1, b_1] \times \dots \times [a_k, b_k]$ be a $k$-cell and $f \in C(\Omega)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-iterated} For an ordering $\pi = (\pi(1), \dots, \pi(k))$ of
+    $\set{1, \dots, k}$, the \emph{iterated integral} $\Lambda^\pi_\Omega(f)$ is obtained by
+    integrating $f$ first with respect to $x_{\pi(1)}$ over $[a_{\pi(1)}, b_{\pi(1)}]$, then the
+    result with respect to $x_{\pi(2)}$ over $[a_{\pi(2)}, b_{\pi(2)}]$, and so on, the other
+    variables being held fixed at each stage. By \cref{lem:forms-parameter-integral}, applied
+    once per stage, each intermediate function is continuous on the cell formed by the
+    remaining variables, so every stage makes sense. For the ordering $(k, k - 1, \dots, 1)$
+    we write simply $\Lambda_\Omega(f)$ or $\int_\Omega f$.
+  \item\label{item:forms-compact-support} For a function $f$ on $\R^k$ the \emph{support} of $f$
+    is $\supp f = \cl{\set{x : f(x) \ne 0}}$, and $C_c(\R^k)$ denotes the set of continuous
+    $f \colon \R^k \to \R$ whose support is compact. For $f \in C_c(\R^k)$ we define
+    \[
+      \int_{\R^k} f = \int_{\R^k} f(x)\,\dd x = \Lambda_\Omega(f)
+    \]
+    where $\Omega$ is any $k$-cell containing $\supp f$ (one exists, a compact set being
+    bounded). We show below that the value does not depend on the cell chosen.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Elementary properties of iterated integrals]\label{lem:forms-iterated-props}
+Let $\Omega$ be a $k$-cell with volume $\operatorname{vol}(\Omega) = \prod_j (b_j - a_j)$, and let
+$\pi$ be an ordering of $\set{1, \dots, k}$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-iterated-linear} $\Lambda^\pi_\Omega$ is linear on $C(\Omega)$, and
+    $f \le g$ implies $\Lambda^\pi_\Omega(f) \le \Lambda^\pi_\Omega(g)$.
+  \item\label{item:forms-iterated-bound} $\abs{\Lambda^\pi_\Omega(f)} \le
+    \operatorname{vol}(\Omega) \sup_\Omega \abs{f}$.
+  \item\label{item:forms-iterated-product} If $f(x) = h_1(x_1) h_2(x_2) \cdots h_k(x_k)$ with
+    each $h_j$ continuous on $[a_j, b_j]$, then $\Lambda^\pi_\Omega(f) = \prod_{j=1}^k
+    \int_{a_j}^{b_j} h_j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each stage of \cref{def:integration-rk} is a one-variable integral, which is linear and monotone
+by \cref{thm:integral-props}; a composition of linear monotone operations is linear and monotone,
+which is \ref{item:forms-iterated-linear}. With $c = \sup_\Omega \abs{f}$ we have $-c \le f \le c$,
+and the iterated integral of the constant $c$ is $c\operatorname{vol}(\Omega)$, so
+\ref{item:forms-iterated-bound} follows from \ref{item:forms-iterated-linear}. For
+\ref{item:forms-iterated-product}, the first stage integrates $h_{\pi(1)}$ while the other factors
+are constants, leaving $\bigl(\int h_{\pi(1)}\bigr) \prod_{j \ne \pi(1)} h_j(x_j)$; repeating this
+$k$ times gives the product of the integrals.
+\end{proof}
+
+\begin{theorem}[Fubini's theorem for continuous functions]\label{thm:fubini-continuous}
+If $\Omega$ is a $k$-cell and $f \in C(\Omega)$, then $\Lambda^\pi_\Omega(f)$ has the same value
+for every ordering $\pi$ of $\set{1, \dots, k}$.
+\end{theorem}
+
+\begin{proof}
+Let $\pi, \pi'$ be two orderings. For a monomial $x_1^{m_1} \cdots x_k^{m_k}$,
+\cref{item:forms-iterated-product} of \cref{lem:forms-iterated-props} shows that
+$\Lambda^\pi_\Omega$ and $\Lambda^{\pi'}_\Omega$ agree, and by linearity
+(\cref{lem:forms-iterated-props}) they agree on every polynomial in $x_1, \dots, x_k$.
+
+The polynomials form an algebra of real continuous functions on the compact set $\Omega$
+(\cref{def:algebra}). It contains the constants, so it vanishes at no point, and it separates
+points, since two distinct points differ in some coordinate $x_j$, which is itself a polynomial
+(\cref{def:separates-points}). By the Stone--Weierstrass theorem (\cref{thm:stone-weierstrass})
+there is, for every $\eps > 0$, a polynomial $P$ with $\abs{f - P} < \eps$ on $\Omega$. Then, by
+\cref{lem:forms-iterated-props},
+\[
+  \abs{\Lambda^\pi_\Omega(f) - \Lambda^{\pi'}_\Omega(f)}
+  \le \abs{\Lambda^\pi_\Omega(f - P)} + \abs{\Lambda^{\pi'}_\Omega(f - P)}
+  \le 2\eps\operatorname{vol}(\Omega).
+\]
+As $\eps$ was arbitrary, the two iterated integrals are equal.
+\end{proof}
+
+\begin{proposition}[The integral over $\R^k$ is well defined]\label{prop:forms-cell-independent}
+Let $f \in C_c(\R^k)$, and let $\Omega$, $\Omega'$ be $k$-cells containing $\supp f$. Then
+$\Lambda_\Omega(f) = \Lambda_{\Omega'}(f)$. Consequently $f \mapsto \int_{\R^k} f$ is a linear
+and monotone function on $C_c(\R^k)$, and the iterated integral defining it may be taken in any
+order.
+\end{proposition}
+
+\begin{proof}
+If $f = 0$ there is nothing to prove. Otherwise $\set{f \ne 0}$ is a non-empty open set
+(\cref{thm:continuous-preimage-open}) contained in $\Omega \cap \Omega'$, so this intersection is
+again a $k$-cell containing $\supp f$. It therefore suffices to treat $\Omega \subseteq \Omega'$,
+say $\Omega = \prod [a_j, b_j]$ and $\Omega' = \prod [a'_j, b'_j]$.
+
+Let $f_j$ and $f'_j$ be the functions of the first $j$ variables produced by the iteration of
+\cref{def:integration-rk} on $\Omega$ and on $\Omega'$, so $f_k = f|_\Omega$ and
+$f'_k = f|_{\Omega'}$. We claim, for $j = k, k - 1, \dots, 0$: the function $f'_j$ vanishes at
+points of $\prod_{i \le j}[a'_i, b'_i]$ outside $\prod_{i \le j}[a_i, b_i]$, and agrees with $f_j$
+on $\prod_{i \le j}[a_i, b_i]$. For $j = k$ this holds because $f = 0$ off $\Omega$. If it holds
+for $j$, then for fixed $x'$ the function $t \mapsto f'_j(x', t)$ vanishes for
+$t \notin [a_j, b_j]$, so by \cref{thm:integral-props}
+\[
+  f'_{j - 1}(x') = \int_{a'_j}^{b'_j} f'_j(x', t)\,\dd t = \int_{a_j}^{b_j} f'_j(x', t)\,\dd t;
+\]
+this equals $f_{j - 1}(x')$ if $x' \in \prod_{i < j}[a_i, b_i]$, and is $0$ otherwise because the
+integrand then vanishes identically. For $j = 0$ the claim reads $\Lambda_{\Omega'}(f) =
+\Lambda_\Omega(f)$.
+
+Given finitely many functions in $C_c(\R^k)$, one cell contains all their supports, so linearity
+and monotonicity follow from \cref{lem:forms-iterated-props}, and the freedom in the order of
+integration from \cref{thm:fubini-continuous}.
+\end{proof}
+
+We shall also need a version of the substitution rule that allows decreasing changes of
+variable; it follows from the two halves of the fundamental theorem of calculus.
+
+\begin{lemma}[Substitution]\label{lem:forms-substitution}
+Let $\varphi$ be continuously differentiable on $[\alpha, \beta]$ and let $f$ be continuous on an
+interval containing $\varphi([\alpha, \beta])$. Then
+\[
+  \int_\alpha^\beta f(\varphi(t))\,\varphi'(t)\,\dd t = \int_{\varphi(\alpha)}^{\varphi(\beta)}
+  f(s)\,\dd s,
+\]
+with the usual convention $\int_c^d = -\int_d^c$.
+\end{lemma}
+
+\begin{proof}
+Let $F(y) = \int_{\varphi(\alpha)}^y f(s)\,\dd s$. Since $f$ is continuous, $F' = f$ by
+\cref{thm:ftc-1}, so the chain rule (\cref{thm:chain-rule}) gives $(F \circ \varphi)' =
+(f \circ \varphi)\varphi'$, a continuous function. By \cref{thm:ftc-2} its integral over
+$[\alpha, \beta]$ is $F(\varphi(\beta)) - F(\varphi(\alpha)) = F(\varphi(\beta))$.
+\end{proof}
+
+\subsection*{The standard simplex}
+
+Differential forms will be integrated over images of the \emph{standard simplex}
+\[
+  Q^k = \set{u \in \R^k : u_1 \ge 0, \dots, u_k \ge 0,\ u_1 + \dots + u_k \le 1} \qquad (k \ge 1),
+\]
+a closed bounded subset of the unit cube $[0, 1]^k$, hence compact (\cref{thm:heine-borel}). We
+put $Q^0 = \R^0 = \set{0}$. For $u \in \R^k$ we write $\abs{u}_1 = \sum_i \abs{u_i}$, which on
+$Q^k$ is just $u_1 + \dots + u_k$. A function $f \in C(Q^k)$ is not continuous on $[0, 1]^k$ once
+extended by zero, so \cref{def:integration-rk} does not apply directly; instead we integrate
+one variable at a time, exactly as before, and check that nothing goes wrong at the slanted face.
+
+To single out one coordinate, for $1 \le r \le k$, $w \in \R^{k - 1}$ and $t \in \R$ let
+$\iota_r(w, t)$ be the point of $\R^k$ whose $r$-th coordinate is $t$ and whose other coordinates
+are $w_1, \dots, w_{k - 1}$, in this order. Note that $\iota_r(w, t) \in Q^k$ if and only if
+$w \in Q^{k - 1}$ and $0 \le t \le 1 - \abs{w}_1$. Finally $\tilde f$ denotes the extension of $f$
+to $[0, 1]^k$ by zero.
+
+\begin{lemma}[Slicing a simplex]\label{lem:forms-simplex-slice}
+Let $k \ge 1$, $f \in C(Q^k)$ and $1 \le r \le k$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-slice-integrable} For every $w \in [0, 1]^{k - 1}$ the function
+    $t \mapsto \tilde f(\iota_r(w, t))$ is integrable on $[0, 1]$, and
+    \[
+      \int_0^1 \tilde f(\iota_r(w, t))\,\dd t = \tilde G_r(w),
+    \]
+    where $G_r(w) = \int_0^{1 - \abs{w}_1} f(\iota_r(w, t))\,\dd t$ for $w \in Q^{k - 1}$.
+  \item\label{item:forms-slice-continuous} $G_r \in C(Q^{k - 1})$ and
+    $\sup \abs{G_r} \le \sup \abs{f}$.
+\end{enumerate}
+(For $k = 1$, $G_r$ is the number $\int_0^1 f$, a function on the one-point set $Q^0$.)
+\end{lemma}
+
+\begin{proof}
+\ref{item:forms-slice-integrable}: If $w \notin Q^{k - 1}$, then $\abs{w}_1 > 1$, no point
+$\iota_r(w, t)$ with $t \ge 0$ lies in $Q^k$, and the integrand is identically zero. If
+$w \in Q^{k - 1}$, the integrand is continuous on $[0, 1 - \abs{w}_1]$ and zero on
+$(1 - \abs{w}_1, 1]$; having at most one discontinuity it is integrable
+(\cref{thm:finite-discontinuities-integrable}), and splitting the interval
+(\cref{thm:integral-props}) gives the value $G_r(w)$.
+
+\ref{item:forms-slice-continuous}: For $w \in Q^{k - 1}$ put $c(w) = 1 - \abs{w}_1 \in [0, 1]$.
+Substituting $t = c(w)s$ (\cref{lem:forms-substitution}) gives
+\[
+  G_r(w) = c(w) \int_0^1 f\bigl(\iota_r(w, c(w)s)\bigr)\,\dd s .
+\]
+The integrand is a continuous function of $(s, w) \in [0, 1] \times Q^{k - 1}$, being a
+composition of continuous maps (\cref{thm:composition-continuous,thm:continuous-algebra}) whose
+values $\iota_r(w, c(w)s)$ lie in $Q^k$. So $G_r$ is continuous by
+\cref{lem:forms-parameter-integral}. Finally $\abs{G_r(w)} \le c(w)\sup\abs{f} \le \sup\abs{f}$.
+\end{proof}
+
+\begin{definition}[Integral over the standard simplex]\label{def:forms-integral-simplex}
+Let $f \in C(Q^k)$ and let $\pi$ be an ordering of $\set{1, \dots, k}$. If $k = 1$, set
+$\Lambda^\pi(f) = \int_0^1 f$. If $k \ge 2$, let $G = G_{\pi(1)} \in C(Q^{k - 1})$ be the function of
+\cref{lem:forms-simplex-slice}, and let $\pi'$ be the ordering of $\set{1, \dots, k - 1}$ that
+lists the remaining coordinates (renumbered in their natural order) in the order
+$\pi(2), \dots, \pi(k)$; set $\Lambda^\pi(f) = \Lambda^{\pi'}(G)$. By
+\cref{item:forms-slice-integrable} of \cref{lem:forms-simplex-slice}, applied at each stage,
+$\Lambda^\pi(f)$ is precisely the iterated integral of $\tilde f$ over $[0, 1]^k$ taken in the order
+$x_{\pi(1)}, \dots, x_{\pi(k)}$. For $k = 0$ we set $\int_{Q^0} f = f(0)$.
+\end{definition}
+
+\begin{proposition}[Integration over $Q^k$]\label{prop:forms-simplex-integral}
+Let $k \ge 1$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-simplex-linear} Each $\Lambda^\pi$ is linear and monotone on $C(Q^k)$,
+    and $\abs{\Lambda^\pi(f)} \le \sup\abs{f}$.
+  \item\label{item:forms-simplex-order} $\Lambda^\pi(f)$ does not depend on $\pi$. We write it
+    $\int_{Q^k} f = \int_{Q^k} f(u)\,\dd u$.
+  \item\label{item:forms-simplex-slice-formula} For every $r$, $\int_{Q^k} f = \int_{Q^{k - 1}}
+    G_r$, with $G_r$ as in \cref{lem:forms-simplex-slice}.
+  \item\label{item:forms-simplex-compact} If $h \in C_c(\R^k)$ and $\supp h \subseteq Q^k$, then
+    $\int_{Q^k} h = \int_{\R^k} h$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\ref{item:forms-simplex-linear}: By induction on $k$. The case $k = 1$ is
+\cref{thm:integral-props}. For $k \ge 2$, the map $f \mapsto G_{\pi(1)}$ is linear and monotone
+(again by \cref{thm:integral-props}) and does not increase the supremum
+(\cref{lem:forms-simplex-slice}); compose with $\Lambda^{\pi'}$ and use the induction hypothesis.
+
+\ref{item:forms-simplex-order}: First suppose that $\tilde g$ is continuous on $[0, 1]^k$. By
+\cref{def:forms-integral-simplex}, $\Lambda^\pi(g)$ is then the iterated integral
+$\Lambda^\pi_{[0, 1]^k}(\tilde g)$ of \cref{def:integration-rk}, which is independent of $\pi$ by
+\cref{thm:fubini-continuous}.
+
+Now let $f \in C(Q^k)$ be arbitrary, $\norm{f} = \sup \abs{f}$, and $0 < \delta < 1$. Put
+$h_\delta(u) = \min\set{1, (1 - \abs{u}_1)/\delta}$ for $u \in Q^k$ and $g = f h_\delta$. The zero
+extension $\tilde g$ is continuous on $[0, 1]^k$: near a point with $\abs{u}_1 > 1$ it vanishes
+identically, near a point of $Q^k$ with $\abs{u}_1 < 1$ it coincides with the continuous function
+$g$, and at a point with $\abs{u}_1 = 1$ it is $0$ while $\abs{\tilde g(v)} \le \norm{f}
+\max\set{0, 1 - \abs{v}_1}/\delta$, which tends to $0$ as $v$ approaches that point. So all
+$\Lambda^\pi(g)$ coincide.
+
+The difference $f - g = f(1 - h_\delta)$ satisfies $\abs{f - g} \le \norm{f}$ and vanishes where
+$\abs{u}_1 \le 1 - \delta$. Hence in the first stage of $\Lambda^\pi(f - g)$, for
+$w \in Q^{k - 1}$ the integrand $t \mapsto (f - g)(\iota_{\pi(1)}(w, t))$ vanishes outside an
+interval of length at most $\delta$, and the resulting function $G$ obeys $\abs{G} \le
+\norm{f}\delta$. By \ref{item:forms-simplex-linear}, $\abs{\Lambda^\pi(f - g)} =
+\abs{\Lambda^{\pi'}(G)} \le \norm{f}\delta$ (for $k = 1$ this is immediate). Therefore, for any two
+orderings,
+\[
+  \abs{\Lambda^\pi(f) - \Lambda^{\rho}(f)} \le \abs{\Lambda^\pi(f - g)} + \abs{\Lambda^{\rho}(f - g)}
+  \le 2\norm{f}\delta,
+\]
+and letting $\delta \to 0$ proves \ref{item:forms-simplex-order}.
+
+\ref{item:forms-simplex-slice-formula}: Choose $\pi$ with $\pi(1) = r$. Then
+$\int_{Q^k} f = \Lambda^\pi(f) = \Lambda^{\pi'}(G_r) = \int_{Q^{k - 1}} G_r$, the last step by
+\ref{item:forms-simplex-order} in dimension $k - 1$ (or by \cref{def:forms-integral-simplex} if
+$k = 1$).
+
+\ref{item:forms-simplex-compact}: The zero extension of $h|_{Q^k}$ is $h$ itself on $[0, 1]^k$,
+which is continuous, so $\int_{Q^k} h = \Lambda_{[0, 1]^k}(h) = \int_{\R^k} h$ by the first step
+of the proof of \ref{item:forms-simplex-order} and \cref{prop:forms-cell-independent}.
+\end{proof}
+
+\begin{example}[Volume of the standard simplex]\label{ex:forms-simplex-volume}
+For integers $m \ge 0$ and $k \ge 1$,
+\begin{equation}\label{eq:forms-simplex-moments}
+  \int_{Q^k} (1 - \abs{u}_1)^m\,\dd u = \frac{m!}{(m + k)!};
+  \qquad\text{in particular}\quad \int_{Q^k} 1 = \frac{1}{k!}.
+\end{equation}
+For $k = 1$ the left side is $\int_0^1 (1 - t)^m\,\dd t = 1/(m + 1)$ by \cref{thm:ftc-2}. For
+$k \ge 2$ slice in the last variable (\cref{prop:forms-simplex-integral},
+\cref{item:forms-simplex-slice-formula}): since $\abs{\iota_k(w, t)}_1 = \abs{w}_1 + t$,
+\[
+  G_k(w) = \int_0^{1 - \abs{w}_1} (1 - \abs{w}_1 - t)^m\,\dd t = \frac{(1 - \abs{w}_1)^{m + 1}}{m + 1},
+\]
+and the formula for the pair $(k - 1, m + 1)$, applied to $G_k$, gives
+$\frac{1}{m + 1}\cdot\frac{(m + 1)!}{(m + k)!} = \frac{m!}{(m + k)!}$.
+\end{example}
+
+\section{Primitive mappings and partitions of unity}\label{sec:forms-primitive}
+
+The change of variables formula will be proved by splitting a general map, locally, into maps
+that move only one coordinate at a time, and then patching the local statements together with
+continuous functions that add up to one. This section supplies both tools.
+
+For $0 \le m \le n$ let $P_m$ be the projection of $\R^n$ onto the span of $e_1, \dots, e_m$, so
+$P_m x = x_1e_1 + \dots + x_me_m$ and $P_0 = 0$.
+
+\begin{definition}[Primitive mappings and flips]\label{def:primitive-mapping}
+Let $E \subseteq \R^n$ be open. A map $G \colon E \to \R^n$ is \emph{primitive} if there are an
+index $m$ and a real function $g$ on $E$ such that
+\[
+  G(x) = x + \bigl(g(x) - x_m\bigr)e_m \qquad (x \in E),
+\]
+that is, $G$ changes at most the $m$-th coordinate, replacing $x_m$ by $g(x)$. A \emph{flip} is a
+linear map $B \in \Lin(\R^n)$ that interchanges two coordinates: for some $i \ne j$, $Be_i = e_j$,
+$Be_j = e_i$ and $Be_l = e_l$ for $l \ne i, j$ (\cref{def:linear-map}).
+\end{definition}
+
+\begin{lemma}[Jacobians of primitive maps and flips]\label{lem:forms-primitive-jacobian}
+If $G(x) = x + (g(x) - x_m)e_m$ is primitive (\cref{def:primitive-mapping}) and of class $C^1$ on $E$, then $J_G(x) =
+(D_mg)(x)$. If $B$ is a flip, then $B^2 = I$ and $\det B = -1$.
+\end{lemma}
+
+\begin{proof}
+By \cref{thm:jacobian} the matrix of $G'(x)$ has entries $D_jG_i(x)$. For $i \ne m$, $G_i(x) =
+x_i$, so row $i$ is the $i$-th row of the identity matrix, while row $m$ is $(D_1g, \dots,
+D_ng)(x)$. In the permutation expansion of the determinant (\cref{def:determinant}) a term is
+non-zero only if it uses the diagonal entry in every row $i \ne m$; the only such permutation is
+the identity, so $J_G(x) = (D_mg)(x)$ (\cref{def:jacobian-determinant}). A flip $B$ satisfies
+$B^2e_l = e_l$ for all $l$, so $B^2 = I$. Its matrix is the identity with two columns
+interchanged; exactly one permutation (the transposition of $i$ and $j$) contributes to the
+expansion, and it is odd, so $\det B = -1$.
+\end{proof}
+
+The next lemma is the inductive step of the decomposition: it peels off one primitive map and
+one flip.
+
+\begin{lemma}[One step of the decomposition]\label{lem:forms-primitive-step}
+Let $1 \le m \le n - 1$, let $V$ be an open neighbourhood of $0$ in $\R^n$, and let $F \colon V \to
+\R^n$ be of class $C^1$ with $F(0) = 0$, $F'(0)$ invertible and $P_{m - 1}F(x) = P_{m - 1}x$ for
+$x \in V$. Then there are a flip or identity map $B$, an open set $U \ni 0$ in $V$, a primitive map
+$G$ of class $C^1$ that changes only the $m$-th coordinate and maps $U$ bijectively onto an open
+set $V' \ni 0$ with $G(0) = 0$ and $J_G \ne 0$ on $U$, and a $C^1$ map $F^\sharp \colon V' \to
+\R^n$ with $F^\sharp(0) = 0$, $(F^\sharp)'(0)$ invertible, such that
+\[
+  P_mF^\sharp(y) = P_my \quad (y \in V') \qquad\text{and}\qquad F(x) = BF^\sharp(G(x)) \quad
+  (x \in U).
+\]
+\end{lemma}
+
+\begin{proof}
+By hypothesis $F(x) = P_{m - 1}x + \sum_{i = m}^n \alpha_i(x)e_i$ with real $C^1$ functions
+$\alpha_i$ (\cref{def:c1}). Then $F'(0)e_m = \sum_{i \ge m} (D_m\alpha_i)(0)e_i$, by
+\cref{thm:jacobian}, because $D_m$ of $P_{m - 1}x$ is zero. This vector is non-zero, $F'(0)$
+being invertible, so there is $k \ge m$ with $(D_m\alpha_k)(0) \ne 0$. Let $B$ be the flip
+interchanging coordinates $m$ and $k$ (the identity if $k = m$), and put
+\[
+  G(x) = x + \bigl(\alpha_k(x) - x_m\bigr)e_m \qquad (x \in V).
+\]
+$G$ is primitive and $C^1$; $G(0) = 0$ because $\alpha_k(0)$ is a coordinate of $F(0) = 0$; and
+$J_G(0) = (D_m\alpha_k)(0) \ne 0$ by \cref{lem:forms-primitive-jacobian}. By the inverse function
+theorem (\cref{thm:inverse-function}, with \cref{thm:determinant-props} to pass between
+invertibility and non-vanishing determinant) there are open sets $U \ni 0$ and $V' \ni 0$ such
+that $G$ maps $U$ bijectively onto $V'$, $G'(x)$ is invertible for $x \in U$, and the inverse
+$G^{-1} \colon V' \to U$ is $C^1$.
+
+Set $F^\sharp = BF \circ G^{-1}$ on $V'$. By the chain rule (\cref{thm:chain-rule-several})
+$F^\sharp$ is $C^1$ with $(F^\sharp)'(0) = BF'(0)(G^{-1})'(0)$, a product of invertible maps, and
+$F^\sharp(0) = 0$. Since $B^2 = I$ (\cref{lem:forms-primitive-jacobian}), $F = BF^\sharp \circ G$
+on $U$. Finally let $x \in U$. As $B$ only exchanges coordinates $m$ and $k \ge m$, the first
+$m - 1$ coordinates of $BF(x)$ are those of $x$, and its $m$-th coordinate is the $k$-th
+coordinate $\alpha_k(x)$ of $F(x)$. Hence $P_mBF(x) = P_{m - 1}x + \alpha_k(x)e_m = P_mG(x)$, that
+is, $P_mF^\sharp(G(x)) = P_mG(x)$. As $G(U) = V'$, this is the claim.
+\end{proof}
+
+\begin{theorem}[Decomposition into primitive mappings]\label{thm:primitive-decomposition}
+Let $E \subseteq \R^n$ be open with $0 \in E$, and let $F \colon E \to \R^n$ be of class $C^1$
+with $F(0) = 0$ and $F'(0)$ invertible. Then there are open sets $W_1, \dots, W_{n + 1}$
+containing $0$, with $W_1 \subseteq E$, primitive $C^1$ maps $G_1, \dots, G_n$ and maps
+$B_1, \dots, B_{n - 1}$, each a flip or the identity, such that each $G_m$ maps $W_m$
+bijectively onto $W_{m + 1}$ with $J_{G_m} \ne 0$ on $W_m$, and
+\begin{equation}\label{eq:forms-primitive-decomposition}
+  F(x) = B_1B_2 \cdots B_{n - 1}\,G_n \circ G_{n - 1} \circ \dots \circ G_1(x) \qquad (x \in W_1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+If $n = 1$, $F$ itself is primitive; by the inverse function theorem
+(\cref{thm:inverse-function}) it maps some open $W_1 \ni 0$ bijectively onto an open set $W_2$
+with $F' \ne 0$ on $W_1$, and we take $G_1 = F$. Let $n \ge 2$ and $F_1 = F$, $V_1 = E$; since
+$P_0 = 0$, the hypothesis of \cref{lem:forms-primitive-step} holds for $m = 1$. Applying that
+lemma for $m = 1, 2, \dots, n - 1$ in turn produces open sets $U_m \ni 0$, primitive maps $G_m$
+mapping $U_m$ bijectively onto open sets $V_{m + 1}$, flips or identities $B_m$, and $C^1$ maps
+$F_{m + 1}$ on $V_{m + 1}$, such that $F_m = B_mF_{m + 1} \circ G_m$ on $U_m$ and
+$P_mF_{m + 1}(y) = P_my$.
+
+For $m = n$ we have $P_{n - 1}F_n(y) = P_{n - 1}y$, so $F_n$ changes only the last coordinate: it
+is primitive. Its Jacobian at $0$ is non-zero, since $F_n'(0)$ is invertible
+(\cref{thm:determinant-props}); by \cref{thm:inverse-function} it maps an open $U_n \ni 0$
+bijectively onto an open set, with non-vanishing Jacobian on $U_n$. Let $G_n = F_n|_{U_n}$.
+
+Let $W_1$ be the set of $x \in U_1$ such that $G_1x \in U_2$, $G_2G_1x \in U_3$, \dots,
+$G_{n - 1}\cdots G_1x \in U_n$. Each condition defines an open set
+(\cref{thm:continuous-preimage-open}) containing $0$, so $W_1$ is an open neighbourhood of $0$.
+Put $W_{m + 1} = G_m(W_m)$; these sets contain $0$ and are open, because $G_m$ restricted to
+$U_m$ has a continuous inverse, so $G_m(W_m)$ is the preimage of the open set $W_m$ under that
+inverse. Now for $x \in W_1$,
+\[
+  F(x) = B_1F_2(G_1x) = B_1B_2F_3(G_2G_1x) = \dots = B_1 \cdots B_{n - 1}F_n(G_{n - 1}\cdots G_1x),
+\]
+which is \eqref{eq:forms-primitive-decomposition}.
+\end{proof}
+
+\begin{remark}
+Flips are linear with determinant $-1$, and composing with them merely renames coordinates; they
+are included so that at each step the coordinate being changed can be chosen freely.
+\end{remark}
+
+We turn to partitions of unity. They are built from the following tent-shaped functions.
+
+\begin{lemma}[Bump functions]\label{lem:forms-bump}
+Let $a \in \R^n$ and $0 < \rho < r$. The function
+\[
+  \varphi(x) = \min\Bigl\{1, \max\Bigl\{0, \frac{r - \abs{x - a}}{r - \rho}\Bigr\}\Bigr\}
+\]
+is continuous on $\R^n$, satisfies $0 \le \varphi \le 1$, equals $1$ on the closed ball
+$\abs{x - a} \le \rho$, and vanishes outside the open ball $B(a, r)$. In particular $\supp \varphi$
+is contained in the closed ball $\abs{x - a} \le r$ and is compact.
+\end{lemma}
+
+\begin{proof}
+The map $x \mapsto \abs{x - a}$ is continuous, by the triangle inequality of
+\cref{thm:euclidean-norm}, and $\max$ and $\min$ of continuous real functions are continuous
+(\cref{thm:continuous-algebra}, since $\max\set{s, t} = \frac12(s + t + \abs{s - t})$); so
+$\varphi$ is continuous by \cref{thm:composition-continuous}. The other properties are read off
+from the formula. The closed ball is closed and bounded, hence contains the closure of
+$\set{\varphi \ne 0}$ and is compact (\cref{thm:heine-borel}).
+\end{proof}
+
+\begin{definition}[Partition of unity]\label{def:partition-unity}
+Let $K \subseteq \R^n$ be compact and let $\set{V_\alpha}$ be an open cover of $K$
+(\cref{def:open-cover}). A \emph{partition of unity on $K$ subordinate to $\set{V_\alpha}$} is a
+finite collection of continuous functions $\psi_1, \dots, \psi_s \colon \R^n \to [0, 1]$ such that
+each $\supp\psi_i$ is compact and contained in some $V_\alpha$, and
+\[
+  \psi_1(x) + \dots + \psi_s(x) = 1 \qquad (x \in K).
+\]
+\end{definition}
+
+\begin{theorem}[Existence of partitions of unity]\label{thm:partition-unity}
+Let $K \subseteq \R^n$ be compact and $\set{V_\alpha}$ an open cover of $K$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-pu-exists} There is a partition of unity on $K$ subordinate to
+    $\set{V_\alpha}$ (\cref{def:partition-unity}).
+  \item\label{item:forms-pu-split} If $\psi_1, \dots, \psi_s$ is such a partition and $f$ is a
+    continuous function on $\R^n$ vanishing outside $K$, then $f = \sum_i \psi_if$, and each
+    $\psi_if$ is continuous with compact support inside some $V_\alpha$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:forms-pu-exists}: For each $x \in K$ choose $\alpha(x)$ with $x \in V_{\alpha(x)}$ and,
+the set being open, $r_x > 0$ such that the closed ball of radius $r_x$ about $x$ lies in
+$V_{\alpha(x)}$ (\cref{def:open}). The open balls $B(x, r_x/2)$, $x \in K$, cover $K$; by
+compactness (\cref{def:compact}) finitely many of them, centred at $x_1, \dots, x_s$ with radii
+$r_i/2$, cover $K$. Let $\varphi_i$ be the bump function of \cref{lem:forms-bump} with $a = x_i$,
+$\rho = r_i/2$, $r = r_i$, and define
+\[
+  \psi_1 = \varphi_1, \qquad \psi_i = (1 - \varphi_1)(1 - \varphi_2)\cdots(1 - \varphi_{i - 1})
+  \varphi_i \quad (2 \le i \le s).
+\]
+These are continuous with values in $[0, 1]$, and $\supp\psi_i \subseteq \supp\varphi_i$, which is
+compact and lies in $V_{\alpha(x_i)}$. By induction on $j$,
+\[
+  \psi_1 + \dots + \psi_j = 1 - (1 - \varphi_1)\cdots(1 - \varphi_j),
+\]
+since adding $\psi_{j + 1}$ to the right side multiplies the product by $1 - \varphi_{j + 1}$.
+Every $x \in K$ lies in some $B(x_i, r_i/2)$, where $\varphi_i(x) = 1$, so the product vanishes at
+$x$ and the sum of all $\psi_i$ is $1$.
+
+\ref{item:forms-pu-split}: On $K$, $\sum_i\psi_if = f\sum_i\psi_i = f$; off $K$ both sides vanish.
+Each $\psi_if$ is continuous (\cref{thm:continuous-algebra}), and its support lies in the support
+of $\psi_i$.
+\end{proof}
+
+\section{Change of variables}\label{sec:forms-change-variables}
+
+In one variable, substituting $y = T(x)$ multiplies the integrand by $T'(x)$. In $\R^k$ the factor
+is $\abs{J_T(x)}$, the absolute value of the Jacobian determinant. We first record what an
+injective map with non-vanishing Jacobian does to open sets and to supports.
+
+\begin{lemma}[Injective maps with non-vanishing Jacobian]\label{lem:forms-diffeo}
+Let $E \subseteq \R^k$ be open and let $T \colon E \to \R^k$ be of class $C^1$, injective, with
+$J_T(x) \ne 0$ for all $x \in E$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-diffeo-open} $T(U)$ is open for every open $U \subseteq E$;
+  \item\label{item:forms-diffeo-inverse} $T^{-1} \colon T(E) \to E$ is continuous;
+  \item\label{item:forms-diffeo-support} if $h \colon \R^k \to \R$ is continuous and vanishes
+    outside a compact set $K \subseteq T(E)$, then the function equal to $h(T(x))$ for $x \in E$
+    and to $0$ off $E$ belongs to $C_c(\R^k)$, and its support lies in the compact set
+    $T^{-1}(K) \subseteq E$;
+  \item\label{item:forms-diffeo-compose} if $S \colon V \to \R^k$ has the same three properties
+    as $T$ on an open set $V \supseteq T(E)$, then so does $S \circ T$ on $E$, and
+    $J_{S \circ T}(x) = J_S(T(x))J_T(x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\det T'(x) \ne 0$, $T'(x)$ is invertible (\cref{thm:determinant-props}). By the inverse
+function theorem (\cref{thm:inverse-function}) every $x \in E$ has an open neighbourhood
+$U_x \subseteq E$ that $T$ maps bijectively onto an open set $V_x$, with continuous inverse
+$g_x \colon V_x \to U_x$.
+
+\ref{item:forms-diffeo-open}: $T(U) = \bigcup_{x \in U} T(U \cap U_x)$, and $T(U \cap U_x) =
+g_x^{-1}(U \cap U_x)$ is open in the open set $V_x$ (\cref{thm:continuous-preimage-open}), hence
+open; a union of open sets is open (\cref{thm:union-intersection-open}).
+
+\ref{item:forms-diffeo-inverse}: Because $T$ is injective, $T^{-1} = g_x$ on the open set $V_x$,
+and these sets cover $T(E)$; continuity is a local property.
+
+\ref{item:forms-diffeo-support}: $T^{-1}(K)$ is compact by \ref{item:forms-diffeo-inverse} and
+\cref{thm:continuous-image-compact}, hence closed (\cref{thm:compact-closed}). The function
+described is continuous at points of the open set $E$ by \cref{thm:composition-continuous}; it
+vanishes on $E \setminus T^{-1}(K)$; and a point outside $E$ lies outside the closed set
+$T^{-1}(K)$, so it has a neighbourhood on which the function is identically $0$.
+
+\ref{item:forms-diffeo-compose}: $S \circ T$ is injective and of class $C^1$ by the chain rule
+(\cref{thm:chain-rule-several}), and $(S \circ T)'(x) = S'(T(x))T'(x)$, so the product rule for
+determinants (\cref{thm:determinant-props}) gives $J_{S \circ T}(x) = J_S(T(x))J_T(x) \ne 0$
+(\cref{def:jacobian-determinant}).
+\end{proof}
+
+\begin{definition}[The change of variables formula]\label{def:forms-cv-formula}
+Let $E \subseteq \R^k$ be open. A map $T \colon E \to \R^k$ is \emph{admissible} on $E$ if it is of
+class $C^1$, injective, and $J_T(x) \ne 0$ for all $x \in E$. An admissible $T$ \emph{satisfies
+the change of variables formula on $E$} if
+\begin{equation}\label{eq:forms-cv}
+  \int_{\R^k} f(y)\,\dd y = \int_{\R^k} f(T(x))\,\abs{J_T(x)}\,\dd x
+\end{equation}
+for every $f \in C_c(\R^k)$ with $\supp f \subseteq T(E)$, the integrand on the right being
+understood as $0$ outside $E$. By \cref{item:forms-diffeo-support} of \cref{lem:forms-diffeo},
+applied to $h = f$, the function $f \circ T$ vanishes outside a compact subset of $E$; multiplying
+it by the continuous function $\abs{J_T}$ on $E$ preserves this, so the integrand lies in
+$C_c(\R^k)$ and the right side is defined (\cref{def:integration-rk}). If $T$ satisfies the
+formula on $E$, it also does on every open subset of $E$.
+\end{definition}
+
+We verify the formula for flips, then for primitive maps, then for compositions; the
+decomposition theorem and a partition of unity do the rest.
+
+\begin{lemma}[Flips and translations]\label{lem:forms-cov-flip}
+Every flip $B$ satisfies the change of variables formula on $\R^k$, that is,
+$\int_{\R^k} f(Bx)\,\dd x = \int_{\R^k} f$ for $f \in C_c(\R^k)$.
+\end{lemma}
+
+\begin{proof}
+$B$ is linear and invertible, hence admissible, and $\abs{J_B} = 1$ by
+\cref{lem:forms-primitive-jacobian}. Let $B$ interchange coordinates $i$ and $j$, and take a cube
+$\Omega = [-c, c]^k$ containing $\supp f$; then $B(\Omega) = \Omega$ contains $\supp(f \circ B)$.
+Integrating $f \circ B$ over $\Omega$ in some order is the same computation as integrating $f$
+over $\Omega$ in the order with $x_i$ and $x_j$ exchanged, only with the names of two variables
+changed. Both orders give the same value by \cref{thm:fubini-continuous}, and the values are
+$\int f \circ B$ and $\int f$ by \cref{prop:forms-cell-independent}.
+\end{proof}
+
+\begin{lemma}[Primitive maps]\label{lem:forms-cov-primitive}
+Let $E \subseteq \R^k$ be open and let $G(x) = x + (g(x) - x_m)e_m$ be a primitive map which is
+admissible on $E$. Then $G$ satisfies the change of variables formula on $E$.
+\end{lemma}
+
+\begin{proof}
+Let $f \in C_c(\R^k)$ with $\supp f \subseteq G(E)$. By \cref{lem:forms-primitive-jacobian},
+$\abs{J_G} = \abs{D_mg}$; let $h$ be $(f \circ G)\abs{D_mg}$ on $E$ and $0$ elsewhere, which lies in
+$C_c(\R^k)$ with $\supp h \subseteq E$ by \cref{lem:forms-diffeo}. By
+\cref{prop:forms-cell-independent} both integrals in \eqref{eq:forms-cv} may be computed with
+$x_m$ as the innermost variable. Fix the other $k - 1$ coordinates $z$ and use the notation
+$\iota_m(z, t)$ of \cref{sec:forms-integration}. It suffices to prove
+\begin{equation}\label{eq:forms-cv-line}
+  \int_{\R} h(\iota_m(z, t))\,\dd t = \int_{\R} f(\iota_m(z, s))\,\dd s ,
+\end{equation}
+where each integral is over any interval outside which its integrand vanishes; integrating
+\eqref{eq:forms-cv-line} over $z$ then gives \eqref{eq:forms-cv}.
+
+Let $O = \set{t : \iota_m(z, t) \in E}$, an open subset of $\R$, and $\varphi(t) =
+g(\iota_m(z, t))$ for $t \in O$. Since $G(\iota_m(z, t)) = \iota_m(z, \varphi(t))$ and $G$ is
+injective, $\varphi$ is injective on $O$; it is $C^1$ with $\varphi' = D_mg \ne 0$. The set
+$C = \set{t : \iota_m(z, t) \in \supp h}$ is closed and bounded, hence compact, and $C \subseteq
+O$. Every point of $C$ is the centre of an open interval contained in $O$; finitely many of these
+cover $C$ (\cref{def:compact}), and merging overlapping ones we obtain pairwise disjoint open
+intervals $J_1, \dots, J_N \subseteq O$ covering $C$. Each $C \cap J_l = C \setminus
+\bigcup_{l' \ne l} J_{l'}$ is compact, so it lies in a closed interval $[\alpha_l, \beta_l]
+\subseteq J_l$.
+
+On the interval $J_l$, $\varphi'$ is continuous and never zero, so it has constant sign by the
+intermediate value theorem (\cref{thm:ivt}), and $\varphi$ is strictly monotone
+(\cref{thm:monotone-derivative}). By \cref{lem:forms-substitution}, in either case,
+\[
+  \int_{\alpha_l}^{\beta_l} f(\iota_m(z, \varphi(t)))\,\abs{\varphi'(t)}\,\dd t
+  = \int_{\varphi([\alpha_l, \beta_l])} f(\iota_m(z, s))\,\dd s .
+\]
+Summing over $l$, the left sides add up to the left side of \eqref{eq:forms-cv-line}, because
+$h(\iota_m(z, \cdot))$ vanishes off $\bigcup_l [\alpha_l, \beta_l]$ (\cref{thm:integral-props}).
+The intervals $\varphi([\alpha_l, \beta_l])$ are pairwise disjoint since $\varphi$ is injective.
+And if $f(\iota_m(z, s)) \ne 0$, then $\iota_m(z, s) = G(x)$ for some $x \in E$; as $G$ does not
+change the coordinates $z$, $x = \iota_m(z, t)$ with $t \in O$ and $\varphi(t) = s$, and
+$h(x) \ne 0$, so $t \in C$ and $s \in \bigcup_l \varphi([\alpha_l, \beta_l])$. Therefore the right
+sides add up to the right side of \eqref{eq:forms-cv-line}.
+\end{proof}
+
+\begin{lemma}[Compositions]\label{lem:forms-cov-compose}
+Let $T$ be admissible on the open set $E$ and $S$ admissible on an open set $V \supseteq T(E)$. If
+$T$ satisfies the change of variables formula on $E$ and $S$ satisfies it on $V$, then $S \circ T$
+satisfies it on $E$.
+\end{lemma}
+
+\begin{proof}
+$S \circ T$ is admissible with $\abs{J_{S \circ T}} = \abs{J_S \circ T}\,\abs{J_T}$ by
+\cref{item:forms-diffeo-compose} of \cref{lem:forms-diffeo}. Let $f \in C_c(\R^k)$ with
+$\supp f \subseteq S(T(E))$. Since $S(T(E)) \subseteq S(V)$, the formula for $S$ gives $\int f =
+\int f_1$, where $f_1 = (f \circ S)\abs{J_S}$ on $V$ and $0$ elsewhere. By \cref{lem:forms-diffeo},
+$f_1 \in C_c(\R^k)$ with support in $S^{-1}(\supp f) \subseteq T(E)$, the inclusion because $S$ is
+injective. The formula for $T$ (\cref{def:forms-cv-formula}) then gives
+\[
+  \int f_1 = \int f_1(T(x))\abs{J_T(x)}\,\dd x
+  = \int f(S(T(x)))\,\abs{J_S(T(x))}\,\abs{J_T(x)}\,\dd x ,
+\]
+which is the formula for $S \circ T$.
+\end{proof}
+
+\begin{lemma}[Local validity]\label{lem:forms-cov-local}
+Let $T$ be of class $C^1$ on the open set $E \subseteq \R^k$ and $a \in E$ with $J_T(a) \ne 0$. Then
+$a$ has an open neighbourhood $U \subseteq E$ on which $T$ is admissible and satisfies the change
+of variables formula.
+\end{lemma}
+
+\begin{proof}
+A translation $x \mapsto x + c$ is the composition of the $k$ primitive maps $x \mapsto x +
+c_me_m$, each admissible on $\R^k$ with Jacobian $1$; by
+\cref{lem:forms-cov-primitive,lem:forms-cov-compose}, translations satisfy the formula on every
+open set.
+
+Put $F(x) = T(x + a) - T(a)$ on the open set $E - a \ni 0$. Then $F(0) = 0$ and $F'(0) = T'(a)$ is
+invertible (\cref{thm:determinant-props}). \Cref{thm:primitive-decomposition} provides open sets
+$W_1, \dots, W_{k + 1}$ and maps with $F = B_1\cdots B_{k - 1}G_k \circ \dots \circ G_1$ on $W_1$,
+where $G_m$ is primitive and admissible on $W_m$ with $G_m(W_m) = W_{m + 1}$. Each $G_m$
+satisfies the formula on $W_m$ by \cref{lem:forms-cov-primitive}, and each $B_m$ on $\R^k$ by
+\cref{lem:forms-cov-flip}. Applying \cref{lem:forms-cov-compose} repeatedly (first to $G_2 \circ G_1$, then to $G_3 \circ G_2 \circ G_1$, and so on, the flips last) shows that $F$
+satisfies the formula on $W_1$. Finally $T(x) = F(x - a) + T(a)$, a composition of a translation,
+$F$, and another translation; by \cref{lem:forms-cov-compose} again, $T$ satisfies the formula on
+$U = W_1 + a$.
+\end{proof}
+
+\begin{theorem}[Change of variables in $\R^k$]\label{thm:change-variables-rk}
+Let $E \subseteq \R^k$ be open and let $T \colon E \to \R^k$ be of class $C^1$, injective, with
+$J_T(x) \ne 0$ for every $x \in E$. Then for every $f \in C_c(\R^k)$ with $\supp f \subseteq T(E)$,
+\begin{equation}\label{eq:forms-change-variables}
+  \int_{\R^k} f(y)\,\dd y = \int_{\R^k} f(T(x))\,\abs{J_T(x)}\,\dd x ,
+\end{equation}
+the integrand on the right being $0$ outside $E$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:forms-cov-local} every $x \in E$ has an open neighbourhood $U_x \subseteq E$ on which
+$T$ satisfies the formula (\cref{def:forms-cv-formula}). The sets $T(U_x)$ are open
+(\cref{lem:forms-diffeo}) and cover the compact set $K = \supp f \subseteq T(E)$. Let $\psi_1,
+\dots, \psi_s$ be a partition of unity on $K$ subordinate to this cover
+(\cref{thm:partition-unity}); then $f = \sum_i\psi_if$, where $\psi_if \in C_c(\R^k)$ has support
+in some $T(U_{x_i})$. Applying the formula for $T$ on $U_{x_i}$ to $\psi_if$ and adding, using the
+linearity of the integral (\cref{prop:forms-cell-independent}),
+\[
+  \int f = \sum_i \int \psi_if = \sum_i \int (\psi_if)(T(x))\abs{J_T(x)}\,\dd x
+  = \int f(T(x))\abs{J_T(x)}\,\dd x . \qedhere
+\]
+\end{proof}
+
+\begin{example}[Polar coordinates]\label{ex:forms-polar}
+Let $E = (0, \infty) \times (0, 2\pi)$ and $T(r, \theta) = (r\cos\theta, r\sin\theta)$, with the
+functions of \cref{def:trig}. Using $\cos' = -\sin$, $\sin' = \cos$ and $\cos^2 + \sin^2 = 1$
+(\cref{thm:trig-props}),
+\[
+  J_T(r, \theta) = \det\begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta
+  \end{pmatrix} = r > 0 .
+\]
+$T$ is injective on $E$: $r$ is recovered as $\abs{T(r, \theta)}$, and $\theta \in (0, 2\pi)$ is
+determined by $(\cos\theta, \sin\theta)$ (\cref{thm:pi,thm:trig-props}). The image $T(E)$ is the
+plane with the closed half-line $\set{(x, 0) : x \ge 0}$ removed. \Cref{thm:change-variables-rk}
+gives
+\[
+  \int_{\R^2} f(x, y)\,\dd x\,\dd y = \int_0^\infty\!\!\int_0^{2\pi}
+  f(r\cos\theta, r\sin\theta)\,r\,\dd\theta\,\dd r
+\]
+for every $f \in C_c(\R^2)$ whose support avoids that half-line.
+\end{example}
+
+\begin{remark}
+The restriction on the support in \cref{ex:forms-polar} is an artefact of working with continuous
+integrands of compact support. Once the Lebesgue integral of \cref{ch:lebesgue} is available, sets
+such as a half-line, which have measure zero, can be neglected, and the formula holds for every
+$f \in C_c(\R^2)$.
+\end{remark}
+
+\section{Differential forms}\label{sec:forms-forms}
+
+A differential form of order $k$ is something that can be integrated over a $k$-dimensional
+oriented surface. We introduce forms algebraically, through their coefficients, and then define
+their integrals. The bookkeeping of signs rests on one function.
+
+Fix $n \ge 1$. A \emph{$k$-index} is a list $J = (j_1, \dots, j_k)$ of integers in
+$\set{1, \dots, n}$; it is \emph{increasing} if $j_1 < j_2 < \dots < j_k$. If the entries of $J$
+are distinct, $J^\uparrow$ denotes the increasing $k$-index with the same entries. Concatenation
+of a $k$-index $I$ and an $l$-index $J$ is written $(I, J)$. The \emph{sign} of $J$ is
+\[
+  s(J) = \prod_{1 \le p < q \le k} \sgn(j_q - j_p).
+\]
+
+\begin{lemma}[The sign of an index]\label{lem:forms-sign}
+Let $I$ be a $k$-index and $J$ an $l$-index.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-sign-values} $s(J) = 0$ if and only if two entries of $J$ coincide, and
+    $s(J) = 1$ if $J$ is increasing.
+  \item\label{item:forms-sign-swap} Interchanging two adjacent entries of $J$ changes $s(J)$
+    into $-s(J)$.
+  \item\label{item:forms-sign-concat} $s(I, J) = s(I)\,s(J)\,c(I, J)$, where $c(I, J) =
+    \prod_{p, q}\sgn(j_q - i_p)$ is unchanged when the entries of $I$, or of $J$, are rearranged;
+    moreover $c(J, I) = (-1)^{kl}c(I, J)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:forms-sign-values} is clear, since $\sgn(t) = 0$ only for $t = 0$. For
+\ref{item:forms-sign-swap}, interchanging the entries in positions $p$ and $p + 1$ reverses the
+sign of the factor belonging to this pair of positions, and merely permutes the other factors:
+the factor of $(p, q)$ is exchanged with that of $(p + 1, q)$, and similarly for pairs ending at
+$p$ or $p + 1$. For \ref{item:forms-sign-concat}, split the pairs of positions of $(I, J)$ into
+pairs within $I$, pairs within $J$, and pairs with one position in each; the three partial
+products are $s(I)$, $s(J)$ and $c(I, J)$. The last one is a product over all pairs consisting of
+an entry of $I$ and an entry of $J$, so it ignores the order of the entries; and reversing the
+roles of $I$ and $J$ changes the sign of each of its $kl$ factors.
+\end{proof}
+
+\begin{definition}[Differential forms]\label{def:differential-form}
+Let $E \subseteq \R^n$ be open and $k \ge 1$. A \emph{differential form of order $k$}, or
+\emph{$k$-form}, on $E$ assigns to each increasing $k$-index $I$ a real function $a_I$ on $E$, its
+\emph{coefficient}; we write
+\begin{equation}\label{eq:forms-standard-presentation}
+  \omega = \sum_I a_I\,\dd x_I ,
+\end{equation}
+the sum over increasing $k$-indices, and call this the \emph{standard presentation} of $\omega$.
+Two $k$-forms are equal when all their coefficients are equal. The form is \emph{of class $C^r$}
+(continuous, if $r = 0$) when every $a_I$ is. Forms of the same order are added, and multiplied by
+real functions on $E$, coefficient by coefficient. A \emph{$0$-form} on $E$ is a real function on
+$E$. If $k > n$ there are no increasing $k$-indices, and the only $k$-form is $0$.
+\end{definition}
+
+\begin{definition}[Basic forms]\label{def:basic-k-forms}
+For an increasing $k$-index $I$, the \emph{basic $k$-form} $\dd x_I = \dd x_{i_1} \wedge \dots
+\wedge \dd x_{i_k}$ is the $k$-form with coefficient $1$ at $I$ and $0$ at every other increasing
+index. For an arbitrary $k$-index $J$ we set
+\[
+  \dd x_J = s(J)\,\dd x_{J^\uparrow} \quad\text{if the entries of $J$ are distinct}, \qquad
+  \dd x_J = 0 \quad\text{otherwise},
+\]
+which is consistent with the first sentence by \cref{lem:forms-sign}. An expression $\sum_J
+b_J\,\dd x_J$ with arbitrary $k$-indices $J$ then denotes a $k$-form (\cref{def:differential-form});
+we call it a \emph{presentation} of that form.
+\end{definition}
+
+\begin{lemma}[Rules for basic forms]\label{lem:forms-basic-rules}
+Let $J$ be a $k$-index.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-basic-swap} Interchanging two adjacent entries of $J$ changes $\dd x_J$
+    into $-\dd x_J$; if two entries of $J$ coincide, $\dd x_J = 0$.
+  \item\label{item:forms-basic-front} Moving the entry in position $p$ to the front gives
+    $\dd x_{(j_p, j_1, \dots, j_{p - 1}, j_{p + 1}, \dots, j_k)} = (-1)^{p - 1}\dd x_J$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:forms-basic-swap}: Interchanging adjacent entries does not change $J^\uparrow$ and
+reverses $s(J)$ (\cref{lem:forms-sign}); the second statement is part of
+\cref{def:basic-k-forms}. \ref{item:forms-basic-front} is $p - 1$ adjacent interchanges.
+\end{proof}
+
+The same sign appears when rows of a matrix are selected in a different order.
+
+\begin{lemma}[Minors with permuted rows]\label{lem:forms-minor-sign}
+Let $A$ be a real matrix with $n$ rows and $k$ columns, and for a $k$-index $J$ let $A_J$ be the
+$k \times k$ matrix whose $p$-th row is row $j_p$ of $A$. Then $\det A_J = s(J)\det A_{J^\uparrow}$
+if the entries of $J$ are distinct, and $\det A_J = 0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Interchanging two rows of a square matrix $M$ replaces $M$ by $BM$ with a flip $B$, so it
+changes the sign of the determinant, by \cref{thm:determinant-props} and
+\cref{lem:forms-primitive-jacobian}. If $J$ has distinct entries, sort it into $J^\uparrow$ by
+interchanges of adjacent entries; each one reverses both $\det A_J$ and $s(J)$
+(\cref{lem:forms-sign}), and at the end $s(J^\uparrow) = 1$. If two entries coincide, adjacent
+interchanges bring them next to each other, changing only the sign of $\det A_J$; interchanging
+the two equal rows then leaves the matrix unchanged but reverses its determinant, which must
+therefore be $0$.
+\end{proof}
+
+Next come the objects over which forms are integrated. Their parameter domain is always the
+standard simplex of \cref{sec:forms-integration}.
+
+\begin{definition}[$k$-surfaces]\label{def:forms-k-surface}
+Let $E \subseteq \R^n$ be open and $k \ge 1$. A \emph{$k$-surface} in $E$ (of class $C^r$, $r \ge
+1$) is a map $\Phi \colon U \to E$ of class $C^r$ defined on an open set $U \subseteq \R^k$ that
+contains $Q^k$. A $0$-surface in $E$ is a point of $E$, viewed as a map from $Q^0 = \set{0}$. For
+$u \in U$ and a $k$-index $I$ we write $\Phi'_I(u)$ for the $k \times k$ matrix with entries
+$(D_q\Phi_{i_p})(u)$, the rows of the Jacobian matrix of $\Phi$ (\cref{thm:jacobian}) selected by
+$I$.
+\end{definition}
+
+\begin{definition}[Integral of a form over a surface]\label{def:forms-integral-form}
+Let $\omega = \sum_I a_I\,\dd x_I$ be a continuous $k$-form on $E$, in standard presentation, and
+$\Phi$ a $k$-surface in $E$. For $k \ge 1$,
+\begin{equation}\label{eq:forms-integral-def}
+  \int_\Phi \omega = \int_{Q^k} \sum_I a_I(\Phi(u))\,\det\Phi'_I(u)\,\dd u ,
+\end{equation}
+the integral of \cref{prop:forms-simplex-integral}; the integrand is continuous, since a
+determinant is a polynomial in the entries (\cref{def:determinant}). For a $0$-form $f$ and a
+$0$-surface $p$, $\int_p f = f(p)$.
+\end{definition}
+
+By \cref{lem:forms-minor-sign} the right side of \eqref{eq:forms-integral-def} may be computed
+from any presentation $\omega = \sum_J b_J\,\dd x_J$: the factors $s(J)$ in $\dd x_J$ and in
+$\det\Phi'_J$ match. The integral is linear in $\omega$, by
+\cref{item:forms-simplex-linear} of \cref{prop:forms-simplex-integral}.
+
+\begin{example}[Line integrals]\label{ex:forms-line-integral}
+For $k = 1$ a $1$-surface is a $C^1$ curve $\gamma$ defined on an open interval containing
+$[0, 1]$, and for $\omega = \sum_i a_i\,\dd x_i$,
+\[
+  \int_\gamma \omega = \int_0^1 \sum_{i = 1}^n a_i(\gamma(t))\,\gamma_i'(t)\,\dd t .
+\]
+For instance, in $\R^2$ with coordinates $(x, y)$, $\gamma(t) = (t, t^2)$ and $\omega = y\,\dd x +
+x\,\dd y$, we get $\int_\gamma\omega = \int_0^1 (t^2 + 2t^2)\,\dd t = 1$.
+\end{example}
+
+A form is determined by its integrals, even over very simple surfaces.
+
+\begin{proposition}[Forms are determined by their integrals]\label{prop:forms-determined}
+Let $\omega$ be a continuous $k$-form on $E$, $1 \le k \le n$, and suppose $\int_\Phi\omega = 0$ for
+every $k$-surface of the form $\Phi(u) = p + \rho(u_1e_{i_1} + \dots + u_ke_{i_k})$ with $p \in E$,
+$\rho > 0$ and $I$ increasing. Then $\omega = 0$.
+\end{proposition}
+
+\begin{proof}
+Write $\omega = \sum_I a_I\,\dd x_I$ and suppose $a_I(p) > 0$ for some $I$ and $p$ (replace
+$\omega$ by $-\omega$ if a coefficient is negative). By continuity there is $\delta > 0$ such that
+the ball $B(p, \delta)$ lies in $E$ and $a_I > a_I(p)/2$ on it. Let $0 < \rho < \delta$ and let
+$\Phi$ be as in the statement; it is defined on the open set $\Phi^{-1}(E) \supseteq Q^k$, because
+for $u \in Q^k$ we have $\abs{\Phi(u) - p} \le \rho(u_1 + \dots + u_k) \le \rho$.
+
+The Jacobian matrix of $\Phi$ has entry $\rho$ in row $i_q$, column $q$, and zeros elsewhere. So
+$\Phi'_I$ is $\rho$ times the identity matrix and has determinant $\rho^k$. For an increasing $I' \ne I$ some entry of $I'$ is
+not an entry of $I$, and the corresponding row of $\Phi'_{I'}$ is zero, so $\det\Phi'_{I'} = 0$
+(\cref{def:determinant}). By \cref{def:forms-integral-form}, monotonicity
+(\cref{prop:forms-simplex-integral}) and \cref{ex:forms-simplex-volume},
+\[
+  \int_\Phi\omega = \rho^k\int_{Q^k} a_I(\Phi(u))\,\dd u \ge \rho^k\,\frac{a_I(p)}{2}\cdot\frac{1}{k!}
+  > 0,
+\]
+a contradiction.
+\end{proof}
+
+\subsection*{Products and derivatives of forms}
+
+\begin{definition}[Wedge product]\label{def:wedge}
+Let $\omega = \sum_I a_I\,\dd x_I$ be a $k$-form and $\lambda = \sum_J b_J\,\dd x_J$ an $l$-form on
+$E$, in standard presentation. Their \emph{wedge product} is the $(k + l)$-form
+\[
+  \omega \wedge \lambda = \sum_{I, J} a_Ib_J\,\dd x_{(I, J)} ,
+\]
+interpreted through \cref{def:basic-k-forms}. If $k = 0$, so that $\omega = f$ is a function, we
+put $f \wedge \lambda = \lambda \wedge f = f\lambda$.
+\end{definition}
+
+\begin{lemma}[Concatenation]\label{lem:forms-concat}
+For an arbitrary $k$-index $I$ and $l$-index $J$, $\dd x_I \wedge \dd x_J = \dd x_{(I, J)}$.
+Consequently the formula of \cref{def:wedge} holds for arbitrary presentations of $\omega$ and
+$\lambda$, and $\omega \wedge \lambda$ is linear in each factor, also with respect to
+multiplication by functions.
+\end{lemma}
+
+\begin{proof}
+If $I$ or $J$ has a repeated entry, both sides are $0$ (\cref{def:basic-k-forms}). Otherwise
+$\dd x_I = s(I)\dd x_{I^\uparrow}$ and $\dd x_J = s(J)\dd x_{J^\uparrow}$, so by
+\cref{def:wedge}, $\dd x_I \wedge \dd x_J = s(I)s(J)\,\dd x_{(I^\uparrow, J^\uparrow)}$. If $I$ and
+$J$ share an entry, $(I^\uparrow, J^\uparrow)$ and $(I, J)$ both have repeated entries and both
+sides vanish. If not, both indices have the same increasing rearrangement $K$, and by
+\cref{lem:forms-sign}, using $s(I^\uparrow) = s(J^\uparrow) = 1$,
+\[
+  s(I, J) = s(I)s(J)c(I, J) = s(I)s(J)c(I^\uparrow, J^\uparrow) = s(I)s(J)s(I^\uparrow, J^\uparrow).
+\]
+Hence $s(I)s(J)\,\dd x_{(I^\uparrow, J^\uparrow)} = s(I)s(J)s(I^\uparrow, J^\uparrow)\,\dd x_K =
+s(I, J)\,\dd x_K = \dd x_{(I, J)}$. The remaining assertions follow, because the product is defined
+coefficient by coefficient.
+\end{proof}
+
+\begin{theorem}[Properties of the wedge product]\label{thm:forms-wedge-props}
+Let $\omega$, $\lambda$, $\mu$ be forms on $E$ of orders $k$, $l$, $m$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-wedge-assoc} $(\omega \wedge \lambda) \wedge \mu = \omega \wedge
+    (\lambda \wedge \mu)$.
+  \item\label{item:forms-wedge-anticomm} $\lambda \wedge \omega = (-1)^{kl}\,\omega \wedge
+    \lambda$. In particular $\dd x_i \wedge \dd x_j = -\dd x_j \wedge \dd x_i$ and
+    $\dd x_i \wedge \dd x_i = 0$.
+  \item\label{item:forms-wedge-basic} For $1$-indices, $\dd x_{j_1} \wedge \dots \wedge
+    \dd x_{j_k} = \dd x_{(j_1, \dots, j_k)}$, which justifies the notation of
+    \cref{def:basic-k-forms}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By the bilinearity in \cref{lem:forms-concat} it suffices to consider basic forms. Then
+\ref{item:forms-wedge-assoc} holds because both sides equal $\dd x_{(I, J, K)}$, by two
+applications of \cref{lem:forms-concat}, and \ref{item:forms-wedge-basic} is the same lemma
+applied $k - 1$ times. For \ref{item:forms-wedge-anticomm}, $\dd x_J \wedge \dd x_I = \dd x_{(J, I)}$
+and $\dd x_I \wedge \dd x_J = \dd x_{(I, J)}$; if the entries are distinct these are $s(J, I)$ and
+$s(I, J)$ times the same basic form, and $s(J, I) = (-1)^{kl}s(I, J)$ by \cref{lem:forms-sign},
+while otherwise both vanish.
+\end{proof}
+
+\begin{definition}[Exterior derivative]\label{def:exterior-derivative}
+Let $E \subseteq \R^n$ be open. For a $0$-form $f$ of class $C^1$ on $E$,
+\[
+  \dd f = \sum_{i = 1}^n (D_if)\,\dd x_i
+\]
+(\cref{def:partial-derivatives}). For a $k$-form $\omega = \sum_I a_I\,\dd x_I$ of class $C^1$, in
+standard presentation, the \emph{exterior derivative} is the $(k + 1)$-form
+\[
+  \dd\omega = \sum_I (\dd a_I) \wedge \dd x_I .
+\]
+\end{definition}
+
+\begin{lemma}[$\dd$ in any presentation]\label{lem:forms-d-presentation}
+The map $\omega \mapsto \dd\omega$ is linear, and if $\omega = \sum_J b_J\,\dd x_J$ is any
+presentation with $C^1$ functions $b_J$, then $\dd\omega = \sum_J (\dd b_J) \wedge \dd x_J$.
+\end{lemma}
+
+\begin{proof}
+On functions $\dd$ is linear, since partial derivatives are (\cref{thm:derivative-algebra}); on
+$k$-forms it is then linear coefficient by coefficient. Writing $\dd x_J = s(J)\dd x_{J^\uparrow}$
+(or $0$), the standard coefficients are $a_I = \sum_{J^\uparrow = I} s(J)b_J$, so $\dd a_I =
+\sum_{J^\uparrow = I} s(J)\,\dd b_J$ and
+\[
+  \dd\omega = \sum_I\sum_{J^\uparrow = I} s(J)\,\dd b_J \wedge \dd x_I = \sum_J \dd b_J \wedge
+  \dd x_J ,
+\]
+by the bilinearity of \cref{lem:forms-concat}; indices with repeated entries contribute $0$ on
+both sides.
+\end{proof}
+
+\begin{theorem}[Product rule for $\dd$]\label{thm:d-product}
+If $\omega$ is a $k$-form and $\lambda$ an $l$-form, both of class $C^1$ on $E$, then
+\[
+  \dd(\omega \wedge \lambda) = (\dd\omega) \wedge \lambda + (-1)^k\,\omega \wedge \dd\lambda .
+\]
+\end{theorem}
+
+\begin{proof}
+Both sides are bilinear (\cref{lem:forms-concat,lem:forms-d-presentation}), so let
+$\omega = f\,\dd x_I$ and $\lambda = g\,\dd x_J$. Then $\omega \wedge \lambda = fg\,\dd x_{(I, J)}$,
+and $\dd(fg) = f\,\dd g + g\,\dd f$ because $D_i(fg) = fD_ig + gD_if$
+(\cref{thm:derivative-algebra}). By \cref{lem:forms-d-presentation} and
+\cref{thm:forms-wedge-props},
+\[
+  \dd(\omega \wedge \lambda) = (\dd f \wedge \dd x_I) \wedge (g\,\dd x_J) + f\,\dd g \wedge \dd x_I
+  \wedge \dd x_J .
+\]
+The first term is $\dd\omega \wedge \lambda$. In the second, $\dd g \wedge \dd x_I = (-1)^k\,\dd x_I
+\wedge \dd g$ (\cref{item:forms-wedge-anticomm} of \cref{thm:forms-wedge-props}), so it equals
+$(-1)^k (f\,\dd x_I) \wedge (\dd g \wedge \dd x_J) = (-1)^k\,\omega \wedge \dd\lambda$.
+\end{proof}
+
+\begin{theorem}[$\dd^2 = 0$]\label{thm:d-squared}
+If $\omega$ is a form of class $C^2$ on $E$, then $\dd(\dd\omega) = 0$.
+\end{theorem}
+
+\begin{proof}
+For a function $f$ of class $C^2$, \cref{lem:forms-d-presentation} gives
+\[
+  \dd(\dd f) = \sum_{i}\dd(D_if) \wedge \dd x_i = \sum_{i, j} (D_jD_if)\,\dd x_j \wedge \dd x_i .
+\]
+The terms with $i = j$ vanish, and for $i \ne j$ the terms indexed by $(i, j)$ and $(j, i)$ cancel,
+since $D_jD_if = D_iD_jf$ (\cref{thm:mixed-partials}) while $\dd x_j \wedge \dd x_i = -\dd x_i \wedge
+\dd x_j$ (\cref{thm:forms-wedge-props}). In particular $\dd(\dd x_I) = \dd(1) \wedge \dd x_I = 0$ for
+every basic form. For $\omega = \sum_I a_I\,\dd x_I$, \cref{thm:d-product} gives
+\[
+  \dd(\dd\omega) = \sum_I \dd\bigl(\dd a_I \wedge \dd x_I\bigr) = \sum_I \bigl(\dd(\dd a_I) \wedge
+  \dd x_I - \dd a_I \wedge \dd(\dd x_I)\bigr) = 0 . \qedhere
+\]
+\end{proof}
+
+\section{Pullbacks}\label{sec:forms-pullback}
+
+A smooth map $T$ from an open set of $\R^n$ into an open set of $\R^m$ transports forms on the
+target back to forms on the source, by substituting $y = T(x)$ and expanding $\dd y_i$ with the
+chain rule. This operation is compatible with everything defined so far, and it turns the
+integral over a surface into an integral over the standard simplex.
+
+\begin{definition}[Pullback]\label{def:pullback}
+Let $E \subseteq \R^n$ and $V \subseteq \R^m$ be open and let $T \colon E \to V$ be of class $C^1$,
+with components $t_1, \dots, t_m$. Write $y_1, \dots, y_m$ for the coordinates in $V$, and let
+$\dd t_i = \sum_{j = 1}^n (D_jt_i)\,\dd x_j$, a continuous $1$-form on $E$. For a continuous
+$k$-form $\omega = \sum_I b_I\,\dd y_I$ on $V$ in standard presentation, the \emph{pullback} of
+$\omega$ by $T$ is the $k$-form on $E$
+\[
+  T^*\omega = \sum_I (b_I \circ T)\,\dd t_{i_1} \wedge \dots \wedge \dd t_{i_k} ,
+\]
+and for a $0$-form $f$ on $V$, $T^*f = f \circ T$.
+\end{definition}
+
+\begin{lemma}[Pullbacks of basic forms]\label{lem:forms-pullback-top}
+In the setting of \cref{def:pullback}, let $I$ be any $k$-index with entries in $\set{1, \dots,
+m}$, and for an increasing $k$-index $J$ with entries in $\set{1, \dots, n}$ let $T'_{I, J}(x)$ be
+the $k \times k$ matrix with entries $(D_{j_q}t_{i_p})(x)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-pullback-minors} $\dd t_{i_1} \wedge \dots \wedge \dd t_{i_k} = \sum_J
+    \det T'_{I, J}\,\dd x_J$. In particular, if $n = k$, then $\dd t_{i_1} \wedge \dots \wedge
+    \dd t_{i_k} = \det T'_I\,\dd x_1 \wedge \dots \wedge \dd x_k$, with $T'_I$ as in
+    \cref{def:forms-k-surface}.
+  \item\label{item:forms-pullback-any} For every presentation $\omega = \sum_I b_I\,\dd y_I$ with
+    arbitrary $k$-indices, $T^*\omega = \sum_I (b_I \circ T)\,\dd t_{i_1} \wedge \dots \wedge
+    \dd t_{i_k}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:forms-pullback-minors}: Expanding the product of the $1$-forms $\dd t_{i_p} =
+\sum_q (D_qt_{i_p})\,\dd x_q$ by multilinearity and \cref{thm:forms-wedge-props},
+\[
+  \dd t_{i_1} \wedge \dots \wedge \dd t_{i_k} = \sum_{q_1, \dots, q_k} \Bigl(\prod_{p = 1}^k
+  D_{q_p}t_{i_p}\Bigr)\,\dd x_{(q_1, \dots, q_k)} .
+\]
+Lists with a repeated entry contribute $0$. The others are of the form $q_p = j_{\sigma(p)}$ for
+a unique increasing $J$ and a unique permutation $\sigma$ of $\set{1, \dots, k}$, and then
+$\dd x_{(q_1, \dots, q_k)} = s(\sigma(1), \dots, \sigma(k))\,\dd x_J$, because $j_{\sigma(b)} -
+j_{\sigma(a)}$ and $\sigma(b) - \sigma(a)$ have the same sign. The number $s(\sigma(1), \dots,
+\sigma(k))$ is the sign of $\sigma$, so the coefficient of $\dd x_J$ is $\sum_\sigma \sgn\sigma
+\prod_p M_{p\,\sigma(p)}$ with $M = T'_{I, J}$; reindexing by $\sigma^{-1}$, which has the same
+sign, this is $\det M$ (\cref{def:determinant}). If $n = k$ the only increasing $J$ is
+$(1, \dots, k)$, and $T'_{I, J} = T'_I$.
+
+\ref{item:forms-pullback-any}: By \cref{thm:forms-wedge-props} the $1$-forms $\dd t_i$
+anticommute, and $\dd t_i \wedge \dd t_i = 0$, so $\dd t_{i_1} \wedge \dots \wedge \dd t_{i_k}$ equals
+$s(I)$ times the same product taken in increasing order, and $0$ if $I$ has a repeated entry. This
+is the rule $\dd y_I = s(I)\,\dd y_{I^\uparrow}$ of \cref{def:basic-k-forms}, so collecting the
+terms of the presentation into the standard one does not change the right side.
+\end{proof}
+
+\begin{theorem}[Properties of pullbacks]\label{thm:pullback-props}
+Let $E \subseteq \R^n$, $V \subseteq \R^m$, $W \subseteq \R^p$ be open, $T \colon E \to V$ and
+$S \colon V \to W$ of class $C^1$, and let $\omega$, $\lambda$ be continuous forms on $V$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-pullback-linear} $T^*(\omega + \lambda) = T^*\omega + T^*\lambda$ for forms
+    of the same order, and $T^*(f\omega) = (f \circ T)\,T^*\omega$ for a function $f$.
+  \item\label{item:forms-pullback-wedge} $T^*(\omega \wedge \lambda) = T^*\omega \wedge
+    T^*\lambda$.
+  \item\label{item:forms-pullback-d} If $T$ is of class $C^2$ and $\omega$ of class $C^1$, then
+    $T^*(\dd\omega) = \dd(T^*\omega)$.
+  \item\label{item:forms-pullback-compose} For a continuous form $\mu$ on $W$, $(S \circ T)^*\mu =
+    T^*(S^*\mu)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:forms-pullback-linear} is immediate from \cref{def:pullback}. For
+\ref{item:forms-pullback-wedge}, by bilinearity (\cref{lem:forms-concat}) take $\omega = a\,\dd y_I$
+and $\lambda = b\,\dd y_J$; then $\omega \wedge \lambda = ab\,\dd y_{(I, J)}$, and by
+\cref{lem:forms-pullback-top} and associativity (\cref{thm:forms-wedge-props}),
+\[
+  T^*(\omega \wedge \lambda) = (a \circ T)(b \circ T)\,(\dd t_{i_1} \wedge \dots \wedge \dd t_{i_k})
+  \wedge (\dd t_{j_1} \wedge \dots \wedge \dd t_{j_l}) = T^*\omega \wedge T^*\lambda .
+\]
+
+\ref{item:forms-pullback-d}: For a $C^1$ function $f$ on $V$ the chain rule
+(\cref{thm:chain-rule-several,thm:jacobian}) gives $D_j(f \circ T) = \sum_i (D_if \circ T)\,D_jt_i$,
+hence
+\[
+  \dd(T^*f) = \sum_j\sum_i (D_if \circ T)(D_jt_i)\,\dd x_j = \sum_i (D_if \circ T)\,\dd t_i =
+  T^*(\dd f) .
+\]
+Since each $t_i$ is $C^2$, $\dd(\dd t_i) = 0$ by \cref{thm:d-squared}, and by \cref{thm:d-product}
+and induction on $k$, $\dd(\dd t_{i_1} \wedge \dots \wedge \dd t_{i_k}) = 0$. For $\omega = b\,\dd y_I$,
+using \cref{thm:d-product} once more and \ref{item:forms-pullback-wedge},
+\[
+  \dd(T^*\omega) = \dd(b \circ T) \wedge \dd t_{i_1} \wedge \dots \wedge \dd t_{i_k}
+  = T^*(\dd b) \wedge T^*(\dd y_I) = T^*(\dd b \wedge \dd y_I) = T^*(\dd\omega) .
+\]
+The general case follows by linearity (\cref{lem:forms-d-presentation}).
+
+\ref{item:forms-pullback-compose}: For functions both sides are $\mu \circ S \circ T$. Let
+$z_1, \dots, z_p$ be the coordinates in $W$ and $s_1, \dots, s_p$ the components of $S$. The
+chain rule gives $D_j(s_r \circ T) = \sum_i (D_is_r \circ T)D_jt_i$, so
+\begin{align*}
+  T^*(S^*\dd z_r) &= T^*\Bigl(\sum_i (D_is_r)\,\dd y_i\Bigr) = \sum_i (D_is_r \circ T)\,\dd t_i \\
+  &= \sum_j D_j(s_r \circ T)\,\dd x_j = (S \circ T)^*\dd z_r .
+\end{align*}
+For $\mu = c\,\dd z_I$ the claim now follows from \ref{item:forms-pullback-linear} and
+\ref{item:forms-pullback-wedge}, since $\mu$ is the product of the function $c$ and the $1$-forms
+$\dd z_{i_1}, \dots, \dd z_{i_k}$ (\cref{thm:forms-wedge-props}).
+\end{proof}
+
+For a $k$-form on an open set $U \subseteq \R^k$ the only basic form is $\dd u_1 \wedge \dots
+\wedge \dd u_k$. The identity map $\id_U$ is a $k$-surface in $U$ whenever $U \supseteq Q^k$, and
+by \cref{def:forms-integral-form}
+\[
+  \int_{\id_U} c\,\dd u_1 \wedge \dots \wedge \dd u_k = \int_{Q^k} c .
+\]
+
+\begin{proposition}[Integrals as integrals of pullbacks]\label{prop:forms-integral-as-pullback}
+Let $\Phi \colon U \to E$ be a $k$-surface, $k \ge 1$, and $\omega = \sum_I a_I\,\dd x_I$ a
+continuous $k$-form on $E$. Then
+\[
+  \Phi^*\omega = \Bigl(\sum_I (a_I \circ \Phi)\det\Phi'_I\Bigr)\,\dd u_1 \wedge \dots \wedge \dd u_k
+  \qquad\text{and}\qquad \int_\Phi\omega = \int_{\id_U}\Phi^*\omega .
+\]
+\end{proposition}
+
+\begin{proof}
+The first formula is \cref{def:pullback} combined with \cref{lem:forms-pullback-top}, and the
+second then follows by comparing with \cref{def:forms-integral-form}.
+\end{proof}
+
+\begin{theorem}[Integrals and pullbacks]\label{thm:forms-integral-pullback}
+Let $E \subseteq \R^n$ and $V \subseteq \R^m$ be open, $T \colon E \to V$ of class $C^1$, $\Phi$ a
+$k$-surface in $E$, and $\omega$ a continuous $k$-form on $V$. Then $T \circ \Phi$ is a
+$k$-surface in $V$ and
+\[
+  \int_{T \circ \Phi}\omega = \int_\Phi T^*\omega .
+\]
+\end{theorem}
+
+\begin{proof}
+$T \circ \Phi$ is $C^1$ on the domain $U$ of $\Phi$ by the chain rule
+(\cref{thm:chain-rule-several}). For $k = 0$ both sides equal $\omega(T(\Phi(0)))$. For $k \ge 1$,
+by \cref{prop:forms-integral-as-pullback} and \cref{item:forms-pullback-compose} of
+\cref{thm:pullback-props},
+\[
+  \int_{T \circ \Phi}\omega = \int_{\id_U}(T \circ \Phi)^*\omega = \int_{\id_U}\Phi^*(T^*\omega)
+  = \int_\Phi T^*\omega . \qedhere
+\]
+\end{proof}
+
+When $n = k$, integrating a $k$-form over a $k$-surface is ordinary integration, up to a sign that
+records orientation. Let
+\[
+  (Q^k)^\circ = \set{u \in \R^k : u_i > 0 \text{ for all } i,\ \abs{u}_1 < 1},
+\]
+the interior of $Q^k$; it is open by \cref{thm:continuous-preimage-open,thm:union-intersection-open}.
+
+\begin{corollary}[Orientation and ordinary integrals]\label{cor:forms-orientation}
+Let $W \subseteq \R^k$ be open with $Q^k \subseteq W$, and let $T \colon W \to \R^k$ be of class
+$C^1$ and injective, with $J_T > 0$ on $W$. If $f \in C_c(\R^k)$ and $\supp f \subseteq
+T((Q^k)^\circ)$, then
+\[
+  \int_T f\,\dd x_1 \wedge \dots \wedge \dd x_k = \int_{\R^k} f .
+\]
+If instead $J_T < 0$ on $W$, the left side equals $-\int_{\R^k} f$.
+\end{corollary}
+
+\begin{proof}
+Let $\eps = \pm1$ be the sign of $J_T$. By \cref{def:forms-integral-form} and
+\cref{def:jacobian-determinant}, the left side is $\int_{Q^k} f(T(u))J_T(u)\,\dd u$. Let $h$ be
+$(f \circ T)J_T$ on $(Q^k)^\circ$ and $0$ elsewhere. By \cref{lem:forms-diffeo}, applied to $T$
+on $(Q^k)^\circ$, $h \in C_c(\R^k)$ with support in $(Q^k)^\circ$. At points $u \in Q^k \setminus
+(Q^k)^\circ$ we have $T(u) \notin T((Q^k)^\circ)$ by injectivity, so $f(T(u)) = 0$; thus $h$ agrees
+with $(f \circ T)J_T$ on $Q^k$. By \cref{item:forms-simplex-compact} of
+\cref{prop:forms-simplex-integral} and \cref{thm:change-variables-rk},
+\[
+  \int_{Q^k} f(T(u))J_T(u)\,\dd u = \int_{\R^k} h = \eps\int_{\R^k} f(T(u))\abs{J_T(u)}\,\dd u =
+  \eps\int_{\R^k} f . \qedhere
+\]
+\end{proof}
+
+\section{Simplexes, chains and Stokes' theorem}\label{sec:forms-stokes}
+
+Every $k$-surface has the standard simplex as parameter domain, and the boundary of $Q^k$
+consists of $k + 1$ faces, each a copy of $Q^{k - 1}$. Composing a surface with suitably oriented
+parametrizations of these faces defines its boundary.
+
+\begin{definition}[Oriented simplexes]\label{def:simplex}
+Let $k \ge 0$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-affine-simplex} Given points $p_0, p_1, \dots, p_k \in \R^n$, the
+    \emph{oriented affine $k$-simplex} $\sigma = [p_0, p_1, \dots, p_k]$ is the map $\sigma \colon
+    \R^k \to \R^n$,
+    \[
+      \sigma(u) = p_0 + \sum_{i = 1}^k u_i\,(p_i - p_0) .
+    \]
+    It satisfies $\sigma(0) = p_0$ and $\sigma(e_i) = p_i$; it is a $k$-surface in any open set
+    containing $\sigma(Q^k)$, defined on the preimage of that set. The order of the vertices is
+    part of the data. For $k = 0$, $[p_0]$ is the $0$-surface $p_0$.
+  \item\label{item:forms-identity-simplex} The \emph{identity simplex} is $\Delta_k = [0, e_1,
+    \dots, e_k]$ in $\R^k$, the identity map of $\R^k$.
+  \item\label{item:forms-curved-simplex} An \emph{oriented $k$-simplex of class $C^r$} in an open
+    set $E$ is a $k$-surface of class $C^r$ in $E$ (\cref{def:forms-k-surface}). For instance, if
+    $\sigma$ is an affine simplex with $\sigma(Q^k) \subseteq V$ and $T \colon V \to E$ is $C^r$,
+    then $T \circ \sigma$ is an oriented $k$-simplex of class $C^r$ in $E$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Composing affine simplexes]\label{lem:forms-affine-compose}
+Let $\sigma = [p_0, \dots, p_k]$ be an affine $k$-simplex in $\R^n$ and $q_0, \dots, q_l \in \R^k$.
+Then $\sigma \circ [q_0, \dots, q_l] = [\sigma(q_0), \dots, \sigma(q_l)]$.
+\end{lemma}
+
+\begin{proof}
+$\sigma(u) = p_0 + Au$ with $A$ linear (\cref{def:linear-map}), so for $v \in \R^l$,
+\[
+  \sigma\Bigl(q_0 + \sum_i v_i(q_i - q_0)\Bigr) = p_0 + Aq_0 + \sum_i v_i\,A(q_i - q_0)
+  = \sigma(q_0) + \sum_i v_i\bigl(\sigma(q_i) - \sigma(q_0)\bigr) . \qedhere
+\]
+\end{proof}
+
+\begin{definition}[Chains]\label{def:chain}
+A \emph{$k$-chain} in an open set $E$ is a formal finite sum $\Psi = \sum_{i = 1}^N c_i\Phi_i$
+with integers $c_i$ and oriented $k$-simplexes $\Phi_i$ in $E$; it is of class $C^r$ if every
+$\Phi_i$ is. Terms with the same simplex (the same map on the same domain) are combined by adding
+coefficients, and $\Psi = 0$ means that after combining all coefficients are $0$. For a continuous
+$k$-form $\omega$ on $E$,
+\[
+  \int_\Psi \omega = \sum_{i = 1}^N c_i\int_{\Phi_i}\omega .
+\]
+If $T \colon E \to V$ is $C^1$ we write $T \circ \Psi = \sum_i c_i\,(T \circ \Phi_i)$. A $0$-chain
+is a formal sum $\sum_i c_ip_i$ of points, and $\int_{\sum c_ip_i} f = \sum_i c_if(p_i)$.
+\end{definition}
+
+\begin{definition}[Boundary]\label{def:boundary}
+For $k \ge 1$ the \emph{faces} of $\Delta_k$ are the affine $(k - 1)$-simplexes in $\R^k$
+\[
+  \tau_0 = [e_1, e_2, \dots, e_k], \qquad \tau_j = [0, e_1, \dots, e_{j - 1}, e_{j + 1}, \dots,
+  e_k] \quad (1 \le j \le k),
+\]
+obtained by deleting the $j$-th vertex of $\Delta_k = [0, e_1, \dots, e_k]$ (vertices numbered
+from $0$). The \emph{boundary} of a $k$-simplex $\Phi \colon U \to E$ is the $(k - 1)$-chain
+\[
+  \partial\Phi = \sum_{j = 0}^k (-1)^j\,\Phi \circ \tau_j ,
+\]
+and the boundary of a chain is $\partial\bigl(\sum_i c_i\Phi_i\bigr) = \sum_i c_i\,\partial\Phi_i$.
+Here $\Phi \circ \tau_j$ is defined on the open set $\tau_j^{-1}(U)$, which contains $Q^{k - 1}$
+because $\tau_j(Q^{k - 1}) \subseteq Q^k$: indeed $\tau_0(v) = (1 - \abs{v}_1, v_1, \dots,
+v_{k - 1})$, while for $j \ge 1$, $\tau_j(v)$ is obtained from $v$ by inserting a $0$ as the $j$-th
+coordinate. For $k = 1$, $\partial\Phi = \Phi(1) - \Phi(0)$.
+\end{definition}
+
+\begin{proposition}[Boundary of an affine simplex]\label{prop:forms-affine-boundary}
+For an affine simplex $\sigma = [p_0, \dots, p_k]$ with $k \ge 1$,
+\[
+  \partial\sigma = \sum_{j = 0}^k (-1)^j\,[p_0, \dots, p_{j - 1}, p_{j + 1}, \dots, p_k] .
+\]
+\end{proposition}
+
+\begin{proof}
+By \cref{lem:forms-affine-compose}, $\sigma \circ \tau_j$ is the affine simplex whose vertices are
+the images under $\sigma$ of the vertices of $\tau_j$, that is, of $0, e_1, \dots, e_k$ with the
+$j$-th one omitted (\cref{def:boundary}). Since $\sigma(0) = p_0$ and $\sigma(e_i) = p_i$
+(\cref{def:simplex}), these images are the $p_i$ with $p_j$ omitted.
+\end{proof}
+
+\begin{example}[The boundary of a triangle]\label{ex:forms-triangle}
+For $k = 2$, \cref{prop:forms-affine-boundary} gives $\partial[p_0, p_1, p_2] = [p_1, p_2] -
+[p_0, p_2] + [p_0, p_1]$. Reversing a segment reverses line integrals: $[q, p](t) = [p, q](1 - t)$,
+so by \cref{ex:forms-line-integral} and the substitution $t \mapsto 1 - t$
+(\cref{lem:forms-substitution}), $\int_{[q, p]}\omega = -\int_{[p, q]}\omega$. Thus integrating over
+$\partial[p_0, p_1, p_2]$ amounts to traversing the three edges in the cyclic order $p_0 \to p_1
+\to p_2 \to p_0$.
+\end{example}
+
+\begin{proposition}[$\partial^2 = 0$]\label{prop:forms-boundary-boundary}
+For every $k$-chain $\Psi$ with $k \ge 2$, $\partial(\partial\Psi) = 0$.
+\end{proposition}
+
+\begin{proof}
+It suffices to treat a single simplex $\Phi$. Write $\tau_j$ for the faces of $\Delta_k$ and
+$\tau'_i$ for those of $\Delta_{k - 1}$. By \cref{def:boundary},
+\[
+  \partial(\partial\Phi) = \sum_{j = 0}^k\sum_{i = 0}^{k - 1} (-1)^{i + j}\,\Phi \circ \tau_j \circ
+  \tau'_i .
+\]
+Number the vertices of $\Delta_k$ as $q_0 = 0$, $q_l = e_l$. By \cref{lem:forms-affine-compose},
+$\tau_j \circ \tau'_i$ is the affine simplex obtained from the vertex list of $\tau_j$, namely
+$(q_0, \dots, q_k)$ without $q_j$, by deleting its entry in position $i$. If $i < j$ that entry is
+$q_i$; if $i \ge j$ it is $q_{i + 1}$. Hence for $i < j$ both $\tau_j \circ \tau'_i$ and $\tau_i
+\circ \tau'_{j - 1}$ are the list $(q_0, \dots, q_k)$ with $q_i$ and $q_j$ removed, so they are the
+same map. The rule $(j, i) \mapsto (i, j - 1)$ is a bijection from the pairs with $i < j$ onto the
+pairs $(j', i')$ with $i' \ge j'$, and the corresponding terms carry the signs $(-1)^{i + j}$ and
+$(-1)^{i + j - 1}$. So all terms cancel in pairs.
+\end{proof}
+
+\subsection*{Stokes' theorem}
+
+The heart of the matter is the identity simplex. We use the notation $\iota_r(w, t)$ of
+\cref{sec:forms-integration}. The face $\tau_0$ is the slanted face $\set{\abs{x}_1 = 1}$ of
+$Q^k$; it can be parametrized by dropping any one coordinate, and the next lemma shows that the
+choice does not affect integrals.
+
+\begin{lemma}[The slanted face]\label{lem:forms-face-reparam}
+Let $k \ge 2$ and let $h$ be continuous on $\set{x \in Q^k : \abs{x}_1 = 1}$. For $1 \le r \le k$
+and $w \in Q^{k - 1}$ put $h_r(w) = h(\iota_r(w, 1 - \abs{w}_1))$. Then $\int_{Q^{k - 1}} h_r$ does
+not depend on $r$.
+\end{lemma}
+
+\begin{proof}
+Each $h_r$ is continuous on $Q^{k - 1}$ (\cref{thm:composition-continuous}). Fix $r \ge 2$; we
+compare $h_r$ with $h_1$. Write points of the face as $x$, and let $z \in Q^{k - 2}$ list the
+coordinates $x_i$ with $i \notin \set{1, r}$ in their natural order. The argument $w$ of $h_r$
+lists all coordinates except $x_r$, so $x_1$ is its first entry; the argument $v$ of $h_1$ lists
+all except $x_1$, so $x_r$ is its $(r - 1)$-st entry. In both cases the remaining entries form
+$z$. Apply the slice formula (\cref{item:forms-simplex-slice-formula} of
+\cref{prop:forms-simplex-integral}) to $h_r$ in its first variable and to $h_1$ in its
+$(r - 1)$-st variable. With $c = 1 - \abs{z}_1$, the inner integrals are
+\begin{gather*}
+  \int_0^c h\bigl(x_1 = t,\ x_r = c - t,\ \text{rest } z\bigr)\,\dd t \qquad\text{and} \\
+  \int_0^c h\bigl(x_1 = c - t,\ x_r = t,\ \text{rest } z\bigr)\,\dd t ,
+\end{gather*}
+which are equal by the substitution $t \mapsto c - t$ (\cref{lem:forms-substitution}). Integrating
+these equal functions of $z$ over $Q^{k - 2}$ gives $\int_{Q^{k - 1}} h_r = \int_{Q^{k - 1}} h_1$.
+(For $k = 2$ there is no $z$ and the inner integrals, with $c = 1$, are already the answer.)
+\end{proof}
+
+\begin{lemma}[Stokes' formula for the identity simplex]\label{lem:forms-stokes-standard}
+Let $k \ge 1$, let $U \subseteq \R^k$ be open with $Q^k \subseteq U$, and let $\lambda$ be a
+$(k - 1)$-form of class $C^1$ on $U$. Then $\int_{\Delta_k}\dd\lambda = \int_{\partial\Delta_k}
+\lambda$, where $\Delta_k$ is regarded as a $k$-surface in $U$.
+\end{lemma}
+
+\begin{proof}
+For $k = 1$, $\lambda = f$ is a function, $\int_{\Delta_1}\dd f = \int_0^1 f'(t)\,\dd t$ by
+\cref{ex:forms-line-integral}, and $\int_{\partial\Delta_1} f = f(1) - f(0)$ by
+\cref{def:boundary,def:chain}; these agree by \cref{thm:ftc-2}.
+
+Let $k \ge 2$. Both sides are linear in $\lambda$, so we may take $\lambda = f\,\dd x_{I_r}$ with
+$I_r = (1, \dots, r - 1, r + 1, \dots, k)$ for some $r$ and $f \in C^1(U)$. Throughout, the
+integral of a $k$-form $c\,\dd x_1 \wedge \dots \wedge \dd x_k$ over $\Delta_k$ is
+$\int_{Q^k} c$ (\cref{def:forms-integral-form}, the Jacobian of the identity being $1$).
+
+\emph{The left side.} By \cref{lem:forms-d-presentation} and \cref{lem:forms-basic-rules},
+\[
+  \dd\lambda = \sum_i (D_if)\,\dd x_i \wedge \dd x_{I_r} = (D_rf)\,\dd x_{(r, I_r)} =
+  (-1)^{r - 1}(D_rf)\,\dd x_1 \wedge \dots \wedge \dd x_k ,
+\]
+since the terms with $i \ne r$ contain a repeated index. Slicing in the variable $x_r$
+(\cref{prop:forms-simplex-integral}) and applying \cref{thm:ftc-2} on each slice,
+\begin{equation}\label{eq:forms-stokes-left}
+  \int_{\Delta_k}\dd\lambda = (-1)^{r - 1}\int_{Q^{k - 1}}\Bigl[f\bigl(\iota_r(w, 1 - \abs{w}_1)\bigr)
+  - f\bigl(\iota_r(w, 0)\bigr)\Bigr]\dd w .
+\end{equation}
+
+\emph{The right side.} By \cref{def:forms-integral-form}, $\int_{\tau_j}\lambda = \int_{Q^{k - 1}}
+f(\tau_j(v))\det(\tau_j)'_{I_r}(v)\,\dd v$, where the rows of $(\tau_j)'_{I_r}$ are the gradients of
+the coordinates $x_i$, $i \ne r$, of $\tau_j(v)$. We use the description of $\tau_j$ in
+\cref{def:boundary}.
+\begin{itemize}
+  \item If $1 \le j \le k$ and $j \ne r$: the coordinate $x_j$ of $\tau_j(v)$ is identically $0$,
+    and $j \in I_r$, so the matrix has a zero row and $\int_{\tau_j}\lambda = 0$.
+  \item If $j = r$: $\tau_r(v) = \iota_r(v, 0)$, whose coordinates other than $x_r$ are
+    $v_1, \dots, v_{k - 1}$; the matrix is the identity, and $\int_{\tau_r}\lambda =
+    \int_{Q^{k - 1}} f(\iota_r(v, 0))\,\dd v$.
+  \item If $j = 0$: $\tau_0(v) = (1 - \abs{v}_1, v_1, \dots, v_{k - 1}) = \iota_1(v, 1 -
+    \abs{v}_1)$. The row of $x_1$ is $(-1, \dots, -1)$ and the row of $x_i$, $i \ge 2$, is the
+    unit row $e_{i - 1}$. If $r = 1$ the matrix is the identity. If $r \ge 2$, the unit rows
+    occupy every column except column $r - 1$, so in the expansion of \cref{def:determinant}
+    exactly one term survives: the first row takes column $r - 1$ (entry $-1$) and every other row
+    its unit entry. The corresponding permutation is $(r - 1, 1, 2, \dots, r - 2, r, \dots, k -
+    1)$, of sign $(-1)^{r - 2}$ (\cref{lem:forms-sign}). In all cases the determinant is
+    $(-1)^{r - 1}$, so $\int_{\tau_0}\lambda = (-1)^{r - 1}\int_{Q^{k - 1}} f(\iota_1(v, 1 -
+    \abs{v}_1))\,\dd v$.
+\end{itemize}
+By \cref{lem:forms-face-reparam}, applied to the restriction of $f$ to the slanted face, the last
+integral equals $\int_{Q^{k - 1}} f(\iota_r(w, 1 - \abs{w}_1))\,\dd w$. Therefore
+\begin{align*}
+  \int_{\partial\Delta_k}\lambda &= \int_{\tau_0}\lambda + (-1)^r\int_{\tau_r}\lambda \\
+  &= (-1)^{r - 1}\Bigl[\int_{Q^{k - 1}} f(\iota_r(w, 1 - \abs{w}_1))\,\dd w - \int_{Q^{k - 1}}
+  f(\iota_r(w, 0))\,\dd w\Bigr],
+\end{align*}
+which is the right side of \eqref{eq:forms-stokes-left}, by linearity of the integral over
+$Q^{k - 1}$.
+\end{proof}
+
+\begin{theorem}[Stokes' theorem]\label{thm:stokes}
+Let $E \subseteq \R^n$ be open, $\Psi$ a $k$-chain of class $C^2$ in $E$ with $k \ge 1$, and
+$\omega$ a $(k - 1)$-form of class $C^1$ on $E$. Then
+\begin{equation}\label{eq:forms-stokes}
+  \int_\Psi \dd\omega = \int_{\partial\Psi}\omega .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Both sides are additive over the terms of the chain (\cref{def:chain,def:boundary}), so let
+$\Psi = \Phi \colon U \to E$ be a single $k$-simplex of class $C^2$. Since $\Phi = \Phi \circ
+\Delta_k$ on $U$, \cref{thm:forms-integral-pullback} and \cref{item:forms-pullback-d} of
+\cref{thm:pullback-props} give
+\[
+  \int_\Phi\dd\omega = \int_{\Delta_k}\Phi^*(\dd\omega) = \int_{\Delta_k}\dd(\Phi^*\omega).
+\]
+Here $\Phi^*\omega$ is a $(k - 1)$-form of class $C^1$ on $U$, because $\omega$ is $C^1$ and $\Phi$
+is $C^2$. By \cref{lem:forms-stokes-standard} and then \cref{thm:forms-integral-pullback} once more,
+\[
+  \int_{\Delta_k}\dd(\Phi^*\omega) = \sum_{j = 0}^k (-1)^j\int_{\tau_j}\Phi^*\omega =
+  \sum_{j = 0}^k (-1)^j\int_{\Phi \circ \tau_j}\omega = \int_{\partial\Phi}\omega . \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The proof shows where each hypothesis is used: $C^2$ for the simplex, so that pullback commutes
+with $\dd$; $C^1$ for the form, so that $\dd\omega$ exists and the one-variable fundamental theorem
+applies on every slice. The chain itself may be degenerate or self-overlapping; no injectivity is
+needed, because both sides are defined through parametrizations.
+\end{remark}
+
+\section{Closed and exact forms}\label{sec:forms-closed-exact}
+
+A function is determined up to a constant by its derivative, and a $1$-form $\omega$ is the
+differential of a function only if a compatibility condition holds. The general version of this
+question leads to the following notions.
+
+\begin{definition}[Closed and exact forms]\label{def:closed-exact}
+Let $\omega$ be a $k$-form on an open set $E \subseteq \R^n$. If $\omega$ is of class $C^1$ and
+$\dd\omega = 0$, then $\omega$ is \emph{closed}. If there is a $(k - 1)$-form $\lambda$ of class
+$C^1$ on $E$ with $\omega = \dd\lambda$, then $\omega$ is \emph{exact} (for $k \ge 1$).
+\end{definition}
+
+\begin{theorem}[Exact forms are closed]\label{thm:exact-closed}
+Let $\omega = \dd\lambda$ be an exact $k$-form on $E$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-exact-closed} If $\omega$ is of class $C^1$, then $\omega$ is closed.
+  \item\label{item:forms-exact-cycle} If $\Psi$ is a $k$-chain of class $C^2$ in $E$ with
+    $\partial\Psi = 0$, then $\int_\Psi\omega = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\lambda$ be as in \cref{def:closed-exact}. Then \ref{item:forms-exact-cycle} is immediate
+from Stokes' theorem (\cref{thm:stokes}):
+$\int_\Psi\dd\lambda = \int_{\partial\Psi}\lambda = 0$.
+
+\ref{item:forms-exact-closed}: If $\lambda$ were $C^2$ this would be \cref{thm:d-squared}; we only
+know that $\lambda$ is $C^1$, and argue with integrals instead. Let $\Phi$ be any affine
+$(k + 1)$-simplex in $E$; it is of class $C^2$, as are the members of the chain $\partial\Phi$.
+Applying \cref{thm:stokes} twice and \cref{prop:forms-boundary-boundary},
+\[
+  \int_\Phi\dd\omega = \int_{\partial\Phi}\omega = \int_{\partial\Phi}\dd\lambda =
+  \int_{\partial(\partial\Phi)}\lambda = 0
+\]
+(here $k + 1 \ge 2$, as \cref{prop:forms-boundary-boundary} requires). The surfaces of \cref{prop:forms-determined} are affine simplexes, so that
+proposition gives $\dd\omega = 0$.
+\end{proof}
+
+For $1$-forms the content of Stokes' theorem can be seen directly, with weaker hypotheses on the
+curve.
+
+\begin{corollary}[Line integrals of differentials]\label{cor:forms-line-integral-exact}
+Let $f$ be a $C^1$ function on $E$ and $\gamma$ a $1$-surface in $E$ of class $C^1$. Then
+$\int_\gamma\dd f = f(\gamma(1)) - f(\gamma(0))$. In particular, the integral of an exact $1$-form
+along a curve depends only on the end points, and it vanishes if $\gamma(1) = \gamma(0)$.
+\end{corollary}
+
+\begin{proof}
+By \cref{ex:forms-line-integral} and the chain rule (\cref{thm:chain-rule-several}),
+\[
+  \int_\gamma\dd f = \int_0^1\sum_i (D_if)(\gamma(t))\,\gamma_i'(t)\,\dd t = \int_0^1 (f \circ
+  \gamma)'(t)\,\dd t ,
+\]
+which is $f(\gamma(1)) - f(\gamma(0))$ by \cref{thm:ftc-2}. An exact $1$-form is $\dd f$ for such
+an $f$ (\cref{def:closed-exact}), which gives the remaining assertions.
+\end{proof}
+
+For example, the form $y\,\dd x + x\,\dd y = \dd(xy)$ of \cref{ex:forms-line-integral} has integral
+$1 \cdot 1 - 0 \cdot 0 = 1$ along every curve from $(0, 0)$ to $(1, 1)$.
+
+\begin{example}[A closed form that is not exact]\label{ex:forms-angle-form}
+On $E = \R^2 \setminus \set{0}$ let
+\[
+  \eta = \frac{x\,\dd y - y\,\dd x}{x^2 + y^2} .
+\]
+With $P = -y/(x^2 + y^2)$ and $Q = x/(x^2 + y^2)$, \cref{def:exterior-derivative} and
+\cref{thm:forms-wedge-props} give $\dd\eta = (D_1Q - D_2P)\,\dd x \wedge \dd y$, and a short
+computation (\cref{thm:derivative-algebra}) shows $D_1Q = (y^2 - x^2)/(x^2 + y^2)^2 = D_2P$. So
+$\eta$ is closed. Let $\Gamma(t) = (\cos 2\pi t, \sin 2\pi t)$ for $t \in \R$, with the functions
+of \cref{def:trig}. Since $\cos' = -\sin$, $\sin' = \cos$ and $\cos^2 + \sin^2 = 1$
+(\cref{thm:trig-props}),
+\[
+  \int_\Gamma\eta = \int_0^1 \bigl(\cos 2\pi t \cdot 2\pi\cos 2\pi t + \sin 2\pi t \cdot 2\pi\sin
+  2\pi t\bigr)\,\dd t = 2\pi .
+\]
+But $\Gamma(1) = \Gamma(0)$ because $\cos 2\pi = 1$ and $\sin 2\pi = 0$ (\cref{thm:pi}), so if
+$\eta$ were exact the integral would be $0$ by \cref{cor:forms-line-integral-exact}. Hence $\eta$
+is not exact on $E$.
+\end{example}
+
+Whether closed forms are exact thus depends on the shape of the domain. On domains without holes
+they always are.
+
+\begin{definition}[Star-shaped sets]\label{def:forms-star-shaped}
+A set $E \subseteq \R^n$ is \emph{star-shaped} with respect to $p \in E$ if $p + t(x - p) \in E$
+for all $x \in E$ and $t \in [0, 1]$. Balls and, more generally, convex sets are star-shaped with
+respect to each of their points.
+\end{definition}
+
+The proof of the Poincar\'e lemma uses an explicit operator that lowers the order of a form by
+one. Its algebraic part is a ``contraction'' of basic forms with a vector.
+
+\begin{lemma}[Contraction with a vector]\label{lem:forms-contraction}
+For $v \in \R^n$ and a $k$-index $J$ ($k \ge 1$), let $\hat J_p$ denote $J$ with its $p$-th entry
+removed, and
+\[
+  c_v(J) = \sum_{p = 1}^k (-1)^{p - 1}\,v_{j_p}\,\dd x_{\hat J_p} ,
+\]
+a $(k - 1)$-form with constant coefficients (for $k = 1$, $c_v(J) = v_{j_1}$). Then $c_v(J) =
+s(J)\,c_v(J^\uparrow)$ if the entries of $J$ are distinct, and $c_v(J) = 0$ otherwise. Thus
+$c_v(J)$ depends only on $\dd x_J$, and $c_v\bigl(\sum_J b_J\,\dd x_J\bigr) = \sum_J b_J\,c_v(J)$ is
+well defined for every presentation.
+\end{lemma}
+
+\begin{proof}
+Let $J'$ arise from $J$ by interchanging the entries in positions $p$ and $p + 1$. For $q \notin
+\set{p, p + 1}$ the index $\hat J'_q$ arises from $\hat J_q$ by an adjacent interchange, so
+$\dd x_{\hat J'_q} = -\dd x_{\hat J_q}$ (\cref{lem:forms-basic-rules}) while the sign $(-1)^{q - 1}$
+is the same. The terms $q = p$ and $q = p + 1$ trade places: $\hat J'_p = \hat J_{p + 1}$ and
+$\hat J'_{p + 1} = \hat J_p$, with the coefficient $v_{j_{p + 1}}$ now carrying the sign $(-1)^{p - 1}$
+instead of $(-1)^p$, and likewise for $v_{j_p}$. Hence $c_v(J') = -c_v(J)$.
+
+If $J$ has distinct entries, sorting it by adjacent interchanges reverses $c_v$ and $s$ at each
+step (\cref{lem:forms-sign}), which gives $c_v(J) = s(J)c_v(J^\uparrow)$. If two entries are equal,
+adjacent interchanges bring them to neighbouring positions $p, p + 1$, changing only the sign of
+$c_v$. Then every $\hat J_q$ with $q \ne p, p + 1$ has a repeated entry, so its basic form is $0$,
+while $\hat J_p = \hat J_{p + 1}$ and the two remaining terms $(-1)^{p - 1}v_{j_p}\dd x_{\hat J_p}$
+and $(-1)^pv_{j_p}\dd x_{\hat J_p}$ cancel. The last assertion follows because
+$\dd x_J = s(J)\,\dd x_{J^\uparrow}$ (\cref{def:basic-k-forms}).
+\end{proof}
+
+\begin{lemma}[A homotopy formula]\label{lem:forms-homotopy-formula}
+Let $E \subseteq \R^n$ be open and star-shaped with respect to $0$ (\cref{def:forms-star-shaped}),
+and $k \ge 1$. For a continuous
+$k$-form $\omega = \sum_I a_I\,\dd x_I$ on $E$ define the $(k - 1)$-form
+\[
+  K\omega(x) = \sum_I A_I(x)\,c_x(I), \qquad A_I(x) = \int_0^1 t^{k - 1}a_I(tx)\,\dd t ,
+\]
+with $c_x$ as in \cref{lem:forms-contraction}. Then the same formula holds for every presentation
+$\omega = \sum_J b_J\,\dd x_J$. If $\omega$ is of class $C^1$, then $K\omega$ is of class $C^1$ and
+\begin{equation}\label{eq:forms-homotopy}
+  \dd(K\omega) + K(\dd\omega) = \omega .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $E$ is star-shaped, $tx \in E$ for $x \in E$ and $t \in [0, 1]$, so $A_I$ is defined, and it
+is continuous by \cref{lem:forms-parameter-integral}. The integral $\int_0^1 t^{k - 1}b(tx)\,\dd t$
+is linear in $b$, so the claim about presentations follows from \cref{lem:forms-contraction}.
+
+Now let $\omega$ be $C^1$. Fix $x \in E$ and $j$. The points $x + se_j$ with $\abs{s}$ small lie in
+$E$, and $(t, s) \mapsto t^{k - 1}a_I(t(x + se_j))$ has the continuous partial derivative
+$t^k(D_ja_I)(t(x + se_j))$ in $s$ (\cref{thm:chain-rule-several}). By
+\cref{thm:differentiation-under-integral},
+\begin{equation}\label{eq:forms-homotopy-derivative}
+  D_jA_I(x) = \int_0^1 t^k(D_ja_I)(tx)\,\dd t ,
+\end{equation}
+which is continuous in $x$ by \cref{lem:forms-parameter-integral}. So $A_I$ is $C^1$
+(\cref{thm:c1-iff-partials}), and so is $K\omega$, whose coefficients are sums of products
+$\pm A_I(x)x_{i_p}$.
+
+By linearity of both sides of \eqref{eq:forms-homotopy} it suffices to take $\omega = a\,\dd x_I$
+with $I$ increasing; write $A$ for $A_I$ and $B_j$ for the right side of
+\eqref{eq:forms-homotopy-derivative}. Using $\dd(Ax_{i_p}) = x_{i_p}\dd A + A\,\dd x_{i_p}$
+(\cref{thm:d-product}) and $\dd x_{i_p} \wedge \dd x_{\hat I_p} = (-1)^{p - 1}\dd x_I$
+(\cref{lem:forms-basic-rules}),
+\begin{align*}
+  \dd(K\omega) &= \sum_{p = 1}^k (-1)^{p - 1}\bigl(x_{i_p}\,\dd A + A\,\dd x_{i_p}\bigr) \wedge
+  \dd x_{\hat I_p} \\
+  &= \sum_{p}\sum_j (-1)^{p - 1}x_{i_p}B_j\,\dd x_j \wedge \dd x_{\hat I_p} + kA\,\dd x_I .
+\end{align*}
+On the other hand $\dd\omega = \sum_j (D_ja)\,\dd x_{(j, I)}$ (\cref{lem:forms-d-presentation}), a
+$(k + 1)$-form, so $K$ uses the weight $t^k$ and the coefficient of $c_x((j, I))$ in $K(\dd\omega)$
+is exactly $B_j$. In $(j, I)$ the entry $i_p$ sits in position $p + 1$, hence
+\[
+  c_x((j, I)) = x_j\,\dd x_I - \sum_{p = 1}^k (-1)^{p - 1}x_{i_p}\,\dd x_j \wedge \dd x_{\hat I_p} ,
+\]
+using \cref{lem:forms-concat}. Adding,
+\begin{align*}
+  \dd(K\omega) + K(\dd\omega) &= \Bigl(kA(x) + \sum_j x_jB_j(x)\Bigr)\dd x_I \\
+  &= \Bigl(\int_0^1 \bigl[kt^{k - 1}a(tx) + t^k\sum_j x_j(D_ja)(tx)\bigr]\dd t\Bigr)\dd x_I .
+\end{align*}
+The integrand is the derivative of $t \mapsto t^ka(tx)$, by the product and chain rules
+(\cref{thm:derivative-algebra,thm:chain-rule-several}). By \cref{thm:ftc-2} the integral equals
+$1^ka(x) - 0 = a(x)$, since $k \ge 1$. This proves \eqref{eq:forms-homotopy}.
+\end{proof}
+
+\begin{theorem}[Poincar\'e lemma]\label{thm:poincare-lemma}
+Let $E \subseteq \R^n$ be open and star-shaped with respect to some point (\cref{def:forms-star-shaped}), and let $\omega$ be a
+closed $k$-form on $E$, $k \ge 1$. Then $\omega$ is exact on $E$.
+\end{theorem}
+
+\begin{proof}
+First let the point be $0$. Then $\dd\omega = 0$ (\cref{def:closed-exact}), and
+\cref{lem:forms-homotopy-formula} gives $\omega = \dd(K\omega)$ with $K\omega$ of class $C^1$; so
+$\omega$ is exact.
+
+In general let $E$ be star-shaped with respect to $p$, and let $T(x) = x + p$, which maps the set
+$E - p$, star-shaped with respect to $0$, onto $E$. The pullback $T^*\omega$ has the same
+coefficients, translated, so it is $C^1$, and $\dd(T^*\omega) = T^*(\dd\omega) = 0$ by
+\cref{thm:pullback-props}. By the first case $T^*\omega = \dd\mu$ for a $C^1$ form $\mu$ on $E - p$.
+With $S(y) = y - p$, the inverse of $T$, \cref{thm:pullback-props} gives
+\[
+  \omega = S^*(T^*\omega) = S^*(\dd\mu) = \dd(S^*\mu),
+\]
+because $T \circ S$ is the identity and $S$ is $C^2$. Hence $\omega$ is exact.
+\end{proof}
+
+\begin{example}[Finding a potential]\label{ex:forms-potential}
+On $\R^2$ the form $\omega = 2xy\,\dd x + x^2\,\dd y$ is closed, since $\dd\omega = (2x - 2x)\,\dd x
+\wedge \dd y = 0$. For a $1$-form $P\,\dd x + Q\,\dd y$ the operator of
+\cref{lem:forms-homotopy-formula} reduces to $K(P\,\dd x + Q\,\dd y)(x, y) = \int_0^1 \bigl(xP(tx,
+ty) + yQ(tx, ty)\bigr)\dd t$, so here
+\[
+  K\omega(x, y) = \int_0^1 \bigl(2t^2x^2y + t^2x^2y\bigr)\,\dd t = x^2y ,
+\]
+and indeed $\dd(x^2y) = 2xy\,\dd x + x^2\,\dd y$, as \cref{thm:poincare-lemma} predicts. The
+punctured plane of \cref{ex:forms-angle-form} is not star-shaped with respect to any point, and
+there the conclusion fails.
+\end{example}
+
+\section{Vector analysis}\label{sec:forms-vector}
+
+In two and three dimensions forms of each order can be identified with functions or vector
+fields, and Stokes' theorem becomes the classical integral theorems of vector calculus.
+
+\begin{theorem}[Green's theorem]\label{thm:green}
+Let $E \subseteq \R^2$ be open, $P$ and $Q$ real functions of class $C^1$ on $E$, and $\Psi$ a
+$2$-chain of class $C^2$ in $E$. Then
+\[
+  \int_{\partial\Psi}\bigl(P\,\dd x + Q\,\dd y\bigr) = \int_\Psi \bigl(D_1Q - D_2P\bigr)\,\dd x \wedge
+  \dd y .
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{def:exterior-derivative} and \cref{thm:forms-wedge-props},
+\[
+  \dd(P\,\dd x + Q\,\dd y) = (D_2P)\,\dd y \wedge \dd x + (D_1Q)\,\dd x \wedge \dd y = (D_1Q -
+  D_2P)\,\dd x \wedge \dd y ,
+\]
+the terms $\dd x \wedge \dd x$ and $\dd y \wedge \dd y$ being $0$. Apply \cref{thm:stokes}.
+\end{proof}
+
+\begin{example}[Signed area of a triangle]\label{ex:forms-area-triangle}
+Let $\sigma = [p_0, p_1, p_2]$ be an affine simplex in $\R^2$ and $d = \det(p_1 - p_0, p_2 - p_0)$,
+the determinant of the matrix with these columns, which is the constant Jacobian of $\sigma$. By
+\cref{def:forms-integral-form} and \cref{ex:forms-simplex-volume}, $\int_\sigma \dd x \wedge \dd y =
+d\int_{Q^2} 1 = d/2$. Green's theorem with $P = -y/2$, $Q = x/2$ gives
+\[
+  \frac12\int_{\partial\sigma}\bigl(x\,\dd y - y\,\dd x\bigr) = \frac d2 ,
+\]
+a formula for the signed area that only uses the edges (\cref{ex:forms-triangle}). The sign is
+positive exactly when $p_0 \to p_1 \to p_2$ turns counterclockwise; for instance $\Delta_2$ has
+$d = 1$.
+\end{example}
+
+\begin{definition}[Vector fields and their forms]\label{def:forms-vector-field}
+Let $E \subseteq \R^3$ be open, with coordinates $(x, y, z)$. A \emph{vector field} of class $C^r$
+on $E$ is a map $F = (F_1, F_2, F_3) \colon E \to \R^3$ of class $C^r$. To it we attach the $1$-form
+and the $2$-form
+\[
+  \lambda_F = F_1\,\dd x + F_2\,\dd y + F_3\,\dd z, \qquad
+  \omega_F = F_1\,\dd y \wedge \dd z + F_2\,\dd z \wedge \dd x + F_3\,\dd x \wedge \dd y .
+\]
+For $F$ of class $C^1$ and a $C^1$ function $f$ we define the \emph{gradient}, \emph{curl} and
+\emph{divergence}
+\begin{gather*}
+  \nabla f = (D_1f, D_2f, D_3f), \qquad
+  \operatorname{div} F = D_1F_1 + D_2F_2 + D_3F_3, \\
+  \operatorname{curl} F = (D_2F_3 - D_3F_2,\ D_3F_1 - D_1F_3,\ D_1F_2 - D_2F_1).
+\end{gather*}
+\end{definition}
+
+\begin{lemma}[Dictionary]\label{lem:forms-vector-dictionary}
+For a $C^1$ function $f$ and a $C^1$ vector field $F$ on $E \subseteq \R^3$, with the notation of
+\cref{def:forms-vector-field},
+\[
+  \dd f = \lambda_{\nabla f}, \qquad \dd\lambda_F = \omega_{\operatorname{curl} F}, \qquad
+  \dd\omega_F = (\operatorname{div} F)\,\dd x \wedge \dd y \wedge \dd z .
+\]
+Moreover $\omega_G = 0$ only if $G = 0$, and likewise for $\lambda_G$.
+\end{lemma}
+
+\begin{proof}
+The first identity is \cref{def:exterior-derivative}. For the second, by
+\cref{lem:forms-d-presentation} and \cref{thm:forms-wedge-props},
+\begin{align*}
+  \dd\lambda_F &= (D_2F_1\,\dd y \wedge \dd x + D_3F_1\,\dd z \wedge \dd x) + (D_1F_2\,\dd x \wedge
+  \dd y + D_3F_2\,\dd z \wedge \dd y) \\
+  &\quad + (D_1F_3\,\dd x \wedge \dd z + D_2F_3\,\dd y \wedge \dd z),
+\end{align*}
+and collecting the coefficients of $\dd y \wedge \dd z$, $\dd z \wedge \dd x$, $\dd x \wedge \dd y$
+gives the components of $\operatorname{curl} F$. For the third,
+\[
+  \dd\omega_F = D_1F_1\,\dd x \wedge \dd y \wedge \dd z + D_2F_2\,\dd y \wedge \dd z \wedge \dd x +
+  D_3F_3\,\dd z \wedge \dd x \wedge \dd y ,
+\]
+and a cyclic shift of three indices is two adjacent interchanges, so $\dd y \wedge \dd z \wedge
+\dd x = \dd z \wedge \dd x \wedge \dd y = \dd x \wedge \dd y \wedge \dd z$
+(\cref{lem:forms-basic-rules}). Finally the standard presentation of $\omega_G$ is $G_3\,\dd x_{(1,
+2)} - G_2\,\dd x_{(1, 3)} + G_1\,\dd x_{(2, 3)}$, which is $0$ only if all $G_i$ vanish
+(\cref{def:differential-form}); similarly for $\lambda_G$.
+\end{proof}
+
+\begin{corollary}[Curl of a gradient, divergence of a curl]\label{cor:forms-curl-grad}
+If $f$ is a $C^2$ function and $F$ a $C^2$ vector field on $E \subseteq \R^3$, then
+$\operatorname{curl}\nabla f = 0$ and $\operatorname{div}\operatorname{curl} F = 0$.
+\end{corollary}
+
+\begin{proof}
+By \cref{lem:forms-vector-dictionary} and \cref{thm:d-squared},
+$\omega_{\operatorname{curl}\nabla f} = \dd\lambda_{\nabla f} = \dd(\dd f) = 0$, and
+$(\operatorname{div}\operatorname{curl} F)\,\dd x \wedge \dd y \wedge \dd z =
+\dd\omega_{\operatorname{curl} F} = \dd(\dd\lambda_F) = 0$. The last part of
+\cref{lem:forms-vector-dictionary} turns these into the stated identities.
+\end{proof}
+
+To write the integrals of $\lambda_F$ and $\omega_F$ in the familiar way, we attach normal vectors
+to $2$-surfaces.
+
+\begin{lemma}[Flux and work]\label{lem:forms-flux-normal}
+Let $F$ be a continuous vector field on $E \subseteq \R^3$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:forms-work} For a $1$-surface $\gamma$ in $E$, $\int_\gamma\lambda_F =
+    \int_0^1 F(\gamma(t)) \cdot \gamma'(t)\,\dd t$.
+  \item\label{item:forms-flux} For a $2$-surface $\Phi$ in $E$ let $N_\Phi = (\det\Phi'_{(2, 3)},
+    \det\Phi'_{(3, 1)}, \det\Phi'_{(1, 2)})$, which is the cross product $D_1\Phi \times D_2\Phi$
+    of the two partial derivatives. Then $\int_\Phi\omega_F = \int_{Q^2} F(\Phi(u)) \cdot
+    N_\Phi(u)\,\dd u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:forms-work} is \cref{ex:forms-line-integral}. For \ref{item:forms-flux}, $\omega_F =
+F_1\,\dd x_{(2, 3)} + F_2\,\dd x_{(3, 1)} + F_3\,\dd x_{(1, 2)}$ is a presentation of $\omega_F$, and
+\cref{def:forms-integral-form} may be applied to any presentation
+(\cref{lem:forms-minor-sign}). Expanding the $2 \times 2$ determinants shows that they are the
+components of $D_1\Phi \times D_2\Phi$.
+\end{proof}
+
+\begin{theorem}[Divergence theorem]\label{thm:divergence}
+Let $E \subseteq \R^3$ be open, $F$ a vector field of class $C^1$ on $E$, and $\Psi$ a $3$-chain of
+class $C^2$ in $E$. Then
+\[
+  \int_\Psi (\operatorname{div} F)\,\dd x \wedge \dd y \wedge \dd z = \int_{\partial\Psi}\omega_F ,
+\]
+and if $\partial\Psi = \sum_i c_i\Phi_i$, the right side is $\sum_i c_i\int_{Q^2} F(\Phi_i(u)) \cdot
+N_{\Phi_i}(u)\,\dd u$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:forms-vector-dictionary} the integrand on the left is $\dd\omega_F$, and $\omega_F$ is
+of class $C^1$. Apply \cref{thm:stokes}, and then \cref{lem:forms-flux-normal} to each term of the
+boundary (\cref{def:chain}).
+\end{proof}
+
+\begin{example}[Checking the divergence theorem]\label{ex:forms-divergence-check}
+Let $F(x, y, z) = (x, y, z)$, so $\operatorname{div} F = 3$, and $\Psi = \Delta_3$. The left side
+of \cref{thm:divergence} is $3\int_{Q^3} 1 = \frac12$ by \cref{ex:forms-simplex-volume}. On the
+other side, $\partial\Delta_3 = \tau_0 - \tau_1 + \tau_2 - \tau_3$ (\cref{def:boundary}). For
+$j \ge 1$ the face $\tau_j$ lies in the plane $x_j = 0$, and $N_{\tau_j} = \pm e_j$, so $F \cdot
+N_{\tau_j} = \pm x_j = 0$ there. For $\tau_0(v) = (1 - v_1 - v_2, v_1, v_2)$ the partial derivatives
+are $(-1, 1, 0)$ and $(-1, 0, 1)$, whose cross product is $N_{\tau_0} = (1, 1, 1)$; thus $F(\tau_0(v))
+\cdot N_{\tau_0} = 1$ and $\int_{\tau_0}\omega_F = \int_{Q^2} 1 = \frac12$, by
+\cref{lem:forms-flux-normal}. Both sides equal $\frac12$.
+\end{example}
+
+\begin{theorem}[Stokes' theorem in $\R^3$]\label{thm:stokes-classical}
+Let $E \subseteq \R^3$ be open, $F$ a vector field of class $C^1$ on $E$, and $\Phi$ a $2$-simplex of
+class $C^2$ in $E$, with boundary curves $\gamma_j = \Phi \circ \tau_j$, $j = 0, 1, 2$. Then
+\[
+  \sum_{j = 0}^2 (-1)^j\int_0^1 F(\gamma_j(t)) \cdot \gamma_j'(t)\,\dd t = \int_{Q^2}
+  (\operatorname{curl} F)(\Phi(u)) \cdot N_\Phi(u)\,\dd u .
+\]
+More generally $\int_{\partial\Psi}\lambda_F = \int_\Psi\omega_{\operatorname{curl} F}$ for every
+$2$-chain $\Psi$ of class $C^2$ in $E$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:forms-vector-dictionary}, $\dd\lambda_F = \omega_{\operatorname{curl} F}$, so
+\cref{thm:stokes} gives the general statement. For $\Psi = \Phi$, rewrite the left side with
+\cref{def:boundary} and \cref{item:forms-work} of \cref{lem:forms-flux-normal}, and the right side
+with \cref{item:forms-flux} of the same lemma.
+\end{proof}
+
+\begin{remark}
+In \cref{thm:stokes-classical} the left side is the work done by $F$ along the boundary curve of
+the surface, traversed as in \cref{ex:forms-triangle}, and the right side is the flux of
+$\operatorname{curl} F$ through the surface in the direction of $N_\Phi$. In
+\cref{thm:divergence}, when $\Psi$ parametrizes a solid region with outward-pointing normals on
+its boundary, the right side is the total flux of $F$ out of the region; by
+\cref{cor:forms-orientation} the left side is then the ordinary integral of
+$\operatorname{div} F$ over the region.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Compute $\int_\Omega (x + y)^2$ over $\Omega = [0, 1] \times [0, 3]$ in both orders, and
+    $\int_{Q^2} u_1u_2\,\dd u$ by slicing (\cref{prop:forms-simplex-integral}).
+  \item Show that $\int_{Q^k} u_1\,\dd u = 1/(k + 1)!$, and more generally compute
+    $\int_{Q^k} u_1^m\,\dd u$.
+  \item Let $A$ be an invertible linear map of $\R^k$. Show directly from
+    \cref{thm:change-variables-rk} that $\int_{\R^k} f(Ax)\,\abs{\det A}\,\dd x = \int_{\R^k} f$ for
+    $f \in C_c(\R^k)$, and deduce the effect of the dilation $x \mapsto tx$ on integrals.
+  \item Write the linear map $(x, y) \mapsto (y, x)$ of $\R^2$ as a composition of three primitive
+    linear maps and one map $(x, y) \mapsto (-x, y)$. Conclude that flips are not really needed in
+    \cref{thm:primitive-decomposition}, at the cost of more primitive factors.
+  \item Modify \cref{lem:forms-bump} to produce bump functions of class $C^1$ (for instance using
+    $(r^2 - \abs{x - a}^2)^2$), and deduce that the partitions of unity of
+    \cref{thm:partition-unity} can be taken of class $C^1$.
+  \item Show that every $n$-form of class $C^1$ on an open subset of $\R^n$ is closed, and that
+    $\omega \wedge \omega = 0$ for every $k$-form with $k$ odd. Give a $2$-form $\omega$ on $\R^4$
+    with $\omega \wedge \omega \ne 0$.
+  \item Prove $\dd(f\omega) = \dd f \wedge \omega + f\,\dd\omega$ from \cref{thm:d-product}, and
+    compute $\dd\omega$ for $\omega = x_1x_2\,\dd x_3 \wedge \dd x_4 - x_3^2\,\dd x_1 \wedge \dd x_2$
+    on $\R^4$.
+  \item Let $T(r, \theta) = (r\cos\theta, r\sin\theta)$. Compute $T^*(\dd x)$, $T^*(\dd y)$ and
+    $T^*(\dd x \wedge \dd y)$, and check the result against \cref{ex:forms-polar}.
+  \item Show that for a linear map $A$ of $\R^n$, $A^*(\dd x_1 \wedge \dots \wedge \dd x_n) =
+    (\det A)\,\dd x_1 \wedge \dots \wedge \dd x_n$, and use \cref{thm:pullback-props} to obtain a
+    new proof that $\det(AB) = \det A\det B$.
+  \item Let $\sigma = [p_0, p_1, p_2]$ and $\bar\sigma = [p_0, p_2, p_1]$. Show that $\bar\sigma =
+    \sigma \circ B$ for a flip $B$ of $\R^2$ which maps $Q^2$ onto itself, and use
+    \cref{prop:forms-simplex-integral} to prove $\int_{\bar\sigma}\omega = -\int_\sigma\omega$ for
+    every continuous $2$-form $\omega$. Extend to the interchange of any two vertices of an affine
+    $k$-simplex.
+  \item Show that $\partial(T \circ \Psi) = T \circ \partial\Psi$ for every chain $\Psi$ and every
+    $C^1$ map $T$, and use it to give another proof of \cref{thm:stokes} from
+    \cref{lem:forms-stokes-standard}.
+  \item For an affine $k$-simplex $\sigma = [p_0, \dots, p_k]$ in $\R^k$ show that
+    $\int_\sigma \dd x_1 \wedge \dots \wedge \dd x_k = \det(p_1 - p_0, \dots, p_k - p_0)/k!$.
+  \item Verify Green's theorem directly for $P = -y$, $Q = x$ and $\Psi = \Delta_2$, computing all
+    three edge integrals.
+  \item Show that the angle form $\eta$ of \cref{ex:forms-angle-form} is exact on the half-plane
+    $\set{x > 0}$ and on the half-plane $\set{y > 0}$, and explain why this does not contradict
+    the example.
+  \item On $\R^3 \setminus \set{0}$ let $\zeta = r^{-3}(x\,\dd y \wedge \dd z + y\,\dd z \wedge \dd x +
+    z\,\dd x \wedge \dd y)$, where $r = (x^2 + y^2 + z^2)^{1/2}$. Show that $\zeta$ is closed, and
+    that $\int_\Phi\zeta = 0$ for every $2$-simplex of class $C^2$ whose image lies in an open
+    half-space not containing $0$ and whose boundary is $0$.
+  \item With $K$ as in \cref{lem:forms-homotopy-formula}, show that $K(K\omega) = 0$. (Hint: show
+    first that $c_v$ applied twice gives $0$.)
+  \item Let $F$ be a $C^1$ vector field on a ball in $\R^3$ with $\operatorname{curl} F = 0$. Use
+    \cref{thm:poincare-lemma,lem:forms-vector-dictionary} to show that $F = \nabla f$ for some
+    $f$, and find $f$ when $F(x, y, z) = (yz, xz, xy)$.
+  \item Use \cref{thm:divergence} to show that if $\operatorname{div} F = 0$ on $E$, then
+    $\int_{\partial\Psi}\omega_F = 0$ for every $3$-chain $\Psi$ of class $C^2$ in $E$; then find a
+    vector field $F$ on $\R^3 \setminus \set{0}$ with $\operatorname{div} F = 0$ for which $\omega_F$
+    is the form $\zeta$ of the exercise above.
+\end{enumerate}

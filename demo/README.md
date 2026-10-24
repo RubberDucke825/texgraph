@@ -1,15 +1,21 @@
 # Demo site
 
-The [live demo](https://rubberducke825.github.io/texgraph/) is a static export of two books:
-Jiří Lebl's *Basic Analysis: Introduction to Real Analysis*, Volumes I and II
-([jirka.org/ra](https://www.jirka.org/ra/), CC BY-SA 4.0 / CC BY-NC-SA 4.0).
+The [live demo](https://rubberducke825.github.io/texgraph/) is a static export of
+*Foundations of Mathematical Analysis* ([`book/`](book/main.tex)), an original book written for
+texgraph. Its eleven chapters follow the classical route of Rudin's *Principles of Mathematical
+Analysis* (real and complex numbers, metric-space topology, sequences and series, continuity,
+differentiation, the Riemann–Stieltjes integral, sequences of functions, special functions,
+several variables, differential forms, Lebesgue theory); the text, proofs, examples and exercises
+are the book's own. It is released under the repository's MIT License.
+
+The book is written for the dependency graph: every proof `\cref`s the definitions and results it
+uses, so clicking a late theorem (Stokes, dominated convergence, Stone–Weierstrass) shows a DAG
+that reaches back to the field and order axioms of Chapter 1.
 
 `.github/workflows/pages.yml` builds it on every push to `main`:
 
-1. fetch Lebl's sources at a pinned commit into `demo/_src/ra` (gitignored; nothing of the book is
-   committed here);
-2. `uv run texgraph export --manifest demo/site.toml --out site`;
-3. upload `site/` to GitHub Pages.
+1. `uv run texgraph export --manifest demo/site.toml --out site`;
+2. upload `site/` to GitHub Pages.
 
 Files:
 
@@ -17,17 +23,15 @@ Files:
 |---|---|
 | `site.toml` | the manifest: site title, footer notice, the books (paths relative to this folder) |
 | `notice.html` | attribution shown in the library footer (`api/site`) |
-| `ra-vol1.toml`, `ra-vol2.toml` | book configs: both volumes live in one folder, so each names its main file |
+| `book/` | the book: `main.tex` (preamble, macros), `preface.tex`, `chapters/01-numbers.tex` … `11-lebesgue.tex` |
 
-Build it locally (figures need `pdftocairo` from poppler: `brew install poppler` or
-`apt-get install poppler-utils`; without it they show as placeholders):
+Build it locally:
 
 ```sh
-git init demo/_src/ra
-git -C demo/_src/ra fetch --depth 1 https://github.com/jirilebl/ra e21ec524ca7d54f800c693b948020c188d21d01f
-git -C demo/_src/ra checkout FETCH_HEAD
+uv run texgraph parse demo/book --force                         # report: aim for 0 unresolved refs
 uv run texgraph export --manifest demo/site.toml --out site
 python -m http.server --directory site 9080   # then open http://127.0.0.1:9080/
 ```
 
-To bump the book, change the commit in `pages.yml`, in the commands above and in `notice.html`.
+Or read it directly with `uv run texgraph serve demo/book`. The book also compiles with
+`pdflatex` (run it twice for references).

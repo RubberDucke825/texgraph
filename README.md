@@ -9,11 +9,10 @@ a local interactive reader. Click any result and a side panel shows the full DAG
 depends on, all the way back to definitions, with statements on hover. Dependencies come only from
 the explicit `\ref`/`\cref`/`\eqref`/… commands in a result's statement or proof; nothing is inferred.
 
-**Live demo:** https://rubberducke825.github.io/texgraph/ is a library with Jiří Lebl's
-*Basic Analysis: Introduction to Real Analysis*, Volumes I and II.
-Lebl's book ([jirka.org/ra](https://www.jirka.org/ra/)) is rendered from
-[github.com/jirilebl/ra](https://github.com/jirilebl/ra) at commit `e21ec52` under its CC BY-SA 4.0 license
-(it is dual-licensed CC BY-SA 4.0 / CC BY-NC-SA 4.0). How the site is built: [demo/README.md](demo/README.md).
+**Live demo:** https://rubberducke825.github.io/texgraph/ renders *Foundations of Mathematical Analysis*,
+an original book written for texgraph ([demo/book](demo/book/main.tex), MIT) whose eleven chapters follow the
+classical route of Rudin's *Principles of Mathematical Analysis*, from the axioms of the real numbers to Stokes'
+theorem and Lebesgue integration. How the site is built: [demo/README.md](demo/README.md).
 
 ![texgraph: reader on the left, dependency DAG of Theorem 2.12 on the right](docs/screenshot.jpg)
 

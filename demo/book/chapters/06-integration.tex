@@ -1,0 +1,1280 @@
+\chapter{The Riemann--Stieltjes Integral}\label{ch:integration}
+
+The integral of a function over an interval is built here by trapping it between two
+approximations: one from above and one from below, each computed from finitely many samples of
+the function's largest and smallest values. When the two approximations can be squeezed together,
+the function is integrable and the common value is its integral.
+
+We work from the start with a slightly more general object than the familiar area under a graph.
+Instead of measuring the length of a subinterval $[u, v]$ by $v - u$, we measure it by
+$\alpha(v) - \alpha(u)$, where $\alpha$ is a fixed increasing function called the
+\emph{integrator}. Taking $\alpha(x) = x$ recovers the ordinary integral, but other choices let a
+single theory handle weighted averages, finite and infinite sums, and integrals with respect to
+mass distributions that have point masses. The cost of this generality is negligible: almost
+every argument is the same as in the special case.
+
+Throughout the chapter, $a < b$ are real numbers, and unless something else is said, $\alpha$ is a
+monotonically increasing real function on $[a, b]$ and $f$ is a bounded real function on $[a, b]$.
+
+\section{Upper and lower sums}\label{sec:integration-sums}
+
+\begin{definition}[Partition]\label{def:partition}
+A \emph{partition} of $[a, b]$ is a finite set of points $P = \set{x_0, x_1, \dots, x_n}$
+such that
+\[
+  a = x_0 < x_1 < \dots < x_{n-1} < x_n = b .
+\]
+The closed intervals $[x_{i-1}, x_i]$, $1 \le i \le n$, are the \emph{subintervals} of $P$, and we
+write $\Delta x_i = x_i - x_{i-1}$. The \emph{mesh} of $P$ is
+$\operatorname{mesh}(P) = \max_{1 \le i \le n} \Delta x_i$. For an increasing function $\alpha$ on
+$[a, b]$ we also write $\Delta\alpha_i = \alpha(x_i) - \alpha(x_{i-1})$; these numbers are
+nonnegative, and they telescope:
+\begin{equation}\label{eq:integration-telescope}
+  \sum_{i=1}^n \Delta\alpha_i = \alpha(b) - \alpha(a).
+\end{equation}
+\end{definition}
+
+For every positive integer $n$, the points $x_i = a + i(b - a)/n$ form a partition with mesh
+$(b - a)/n$; by \cref{thm:archimedean} its mesh is smaller than any prescribed positive number once
+$n$ is large. We call it the \emph{uniform partition} into $n$ pieces.
+
+\begin{definition}[Upper and lower sums; the integral]\label{def:riemann-stieltjes}
+Let $P = \set{x_0, \dots, x_n}$ be a partition of $[a, b]$. For $1 \le i \le n$ put
+\[
+  M_i = \sup_{x_{i-1} \le x \le x_i} f(x), \qquad m_i = \inf_{x_{i-1} \le x \le x_i} f(x),
+\]
+and define the \emph{upper} and \emph{lower sums}
+\[
+  U(P, f, \alpha) = \sum_{i=1}^n M_i \, \Delta\alpha_i, \qquad
+  L(P, f, \alpha) = \sum_{i=1}^n m_i \, \Delta\alpha_i .
+\]
+The \emph{upper} and \emph{lower integrals} of $f$ with respect to $\alpha$ are
+\[
+  \overline{\int_a^b} f \, \dd\alpha = \inf_P U(P, f, \alpha), \qquad
+  \underline{\int_a^b} f \, \dd\alpha = \sup_P L(P, f, \alpha),
+\]
+the infimum and supremum being over all partitions of $[a, b]$. If they are equal, $f$ is
+\emph{Riemann--Stieltjes integrable with respect to $\alpha$}, we write $f \in \Rint(\alpha)$, and
+the common value is denoted
+\[
+  \int_a^b f \, \dd\alpha \qquad\text{or}\qquad \int_a^b f(x) \, \dd\alpha(x).
+\]
+When $\alpha(x) = x$ we speak of the \emph{Riemann integral}, write $\Rint$ instead of
+$\Rint(\alpha)$, $\int_a^b f\,\dd x$ for the integral, and $U(P, f)$, $L(P, f)$ for the sums.
+\end{definition}
+
+The numbers $M_i$ and $m_i$ exist because $f$ is bounded: by \cref{def:lub-property} and
+\cref{thm:lub-glb} every nonempty bounded set of reals has a supremum and an infimum
+(\cref{def:sup}). That the upper and lower integrals are finite needs one more observation.
+
+\begin{lemma}[A priori bounds on the sums]\label{lem:integration-sums-bounded}
+Suppose $m \le f(x) \le M$ for all $x \in [a, b]$. For every partition $P$ of $[a, b]$,
+\begin{equation}\label{eq:integration-sums-bounded}
+  m\bigl(\alpha(b) - \alpha(a)\bigr) \le L(P, f, \alpha) \le U(P, f, \alpha)
+  \le M\bigl(\alpha(b) - \alpha(a)\bigr).
+\end{equation}
+Consequently the upper and lower integrals of $f$ are real numbers, and both lie in the interval
+$\bigl[m(\alpha(b) - \alpha(a)),\, M(\alpha(b) - \alpha(a))\bigr]$.
+\end{lemma}
+
+\begin{proof}
+On each subinterval, $m \le m_i \le M_i \le M$ by \cref{def:sup}. Multiply by
+$\Delta\alpha_i \ge 0$, which preserves the inequalities by \cref{prop:ordered-field}, and add,
+using \eqref{eq:integration-telescope}. So the set of all upper sums is bounded below by
+$m(\alpha(b) - \alpha(a))$ and the set of lower sums is bounded above by
+$M(\alpha(b) - \alpha(a))$; by \cref{def:lub-property} and \cref{thm:lub-glb} the infimum and
+supremum in \cref{def:riemann-stieltjes} exist, and they satisfy the stated bounds.
+\end{proof}
+
+\begin{example}[Constant functions]\label{ex:integration-constant}
+If $f(x) = c$ for all $x$, then $M_i = m_i = c$ for every subinterval of every partition, so
+$U(P, f, \alpha) = L(P, f, \alpha) = c(\alpha(b) - \alpha(a))$ by \eqref{eq:integration-telescope}.
+Hence $f \in \Rint(\alpha)$ and $\int_a^b c\,\dd\alpha = c\bigl(\alpha(b) - \alpha(a)\bigr)$, in
+accordance with \cref{def:riemann-stieltjes}. In particular, if $\alpha$ is constant, every bounded
+$f$ is integrable with integral $0$.
+\end{example}
+
+The next notion lets us compare the sums belonging to different partitions.
+
+\begin{definition}[Refinement]\label{def:refinement}
+A partition $P^*$ of $[a, b]$ is a \emph{refinement} of a partition $P$ if $P \subseteq P^*$, that
+is, if every point of $P$ is a point of $P^*$. Given partitions $P_1$ and $P_2$, the partition
+$P_1 \cup P_2$ is a refinement of both; it is called their \emph{common refinement}.
+\end{definition}
+
+\begin{theorem}[Refining improves the sums]\label{thm:refinement-sums}
+If $P^*$ is a refinement of $P$ (\cref{def:refinement}), then
+\[
+  L(P, f, \alpha) \le L(P^*, f, \alpha) \qquad\text{and}\qquad U(P^*, f, \alpha) \le U(P, f, \alpha).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $P^*$ is obtained from $P$ by adding finitely many points one at a time, it suffices, by
+induction on the number of added points, to treat the case $P^* = P \cup \set{y}$ with
+$x_{i-1} < y < x_i$ for one index $i$. All subintervals other than $[x_{i-1}, x_i]$ contribute
+the same terms to $L(P, f, \alpha)$ and $L(P^*, f, \alpha)$. Let $w_1$ and $w_2$ be the infima of $f$
+on $[x_{i-1}, y]$ and on $[y, x_i]$. Both are at least $m_i$, since they are infima over subsets of
+$[x_{i-1}, x_i]$ (\cref{def:sup}). Therefore
+\begin{align*}
+  L(P^*, f, \alpha) - L(P, f, \alpha)
+  &= (w_1 - m_i)\bigl(\alpha(y) - \alpha(x_{i-1})\bigr) \\
+  &\quad + (w_2 - m_i)\bigl(\alpha(x_i) - \alpha(y)\bigr) \ge 0,
+\end{align*}
+because both factors in each product are nonnegative. The argument for upper sums is the same with
+suprema, which can only decrease on smaller sets. These are the sums of
+\cref{def:riemann-stieltjes}.
+\end{proof}
+
+\begin{theorem}[Lower integral at most upper integral]\label{thm:upper-lower-ineq}
+For every bounded $f$,
+\[
+  \underline{\int_a^b} f\,\dd\alpha \le \overline{\int_a^b} f\,\dd\alpha .
+\]
+In fact $L(P_1, f, \alpha) \le U(P_2, f, \alpha)$ for any two partitions $P_1$, $P_2$.
+\end{theorem}
+
+\begin{proof}
+Let $P^* = P_1 \cup P_2$ be the common refinement (\cref{def:refinement}). By
+\cref{thm:refinement-sums} and \cref{lem:integration-sums-bounded},
+\[
+  L(P_1, f, \alpha) \le L(P^*, f, \alpha) \le U(P^*, f, \alpha) \le U(P_2, f, \alpha).
+\]
+Fix $P_2$. Then $U(P_2, f, \alpha)$ is an upper bound for all lower sums, so the lower integral,
+being their least upper bound (\cref{def:sup}), is at most $U(P_2, f, \alpha)$. Now the lower
+integral is a lower bound for all upper sums, hence at most their infimum, which is the upper
+integral (\cref{def:riemann-stieltjes}).
+\end{proof}
+
+\begin{theorem}[Integrability criterion]\label{thm:integrability-criterion}
+$f \in \Rint(\alpha)$ if and only if for every $\eps > 0$ there is a partition $P$ of $[a, b]$ with
+\begin{equation}\label{eq:integration-criterion}
+  U(P, f, \alpha) - L(P, f, \alpha) < \eps .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose the condition holds and let $\eps > 0$. For a partition $P$ satisfying
+\eqref{eq:integration-criterion}, \cref{def:riemann-stieltjes} and \cref{thm:upper-lower-ineq}
+give
+\[
+  L(P, f, \alpha) \le \underline{\int_a^b} f\,\dd\alpha \le \overline{\int_a^b} f\,\dd\alpha
+  \le U(P, f, \alpha),
+\]
+so the difference of the upper and lower integrals lies in $[0, \eps)$. As $\eps$ was arbitrary,
+the difference is $0$ and $f \in \Rint(\alpha)$.
+
+Conversely, let $f \in \Rint(\alpha)$ with integral $I$, and let $\eps > 0$. Since $I$ is both an
+infimum of upper sums and a supremum of lower sums, \cref{def:sup} gives partitions $P_1$ and $P_2$
+with
+\[
+  U(P_2, f, \alpha) < I + \eps/2, \qquad L(P_1, f, \alpha) > I - \eps/2 .
+\]
+Let $P = P_1 \cup P_2$. By \cref{thm:refinement-sums},
+\[
+  U(P, f, \alpha) \le U(P_2, f, \alpha) < I + \eps/2 < L(P_1, f, \alpha) + \eps
+  \le L(P, f, \alpha) + \eps,
+\]
+which is \eqref{eq:integration-criterion}.
+\end{proof}
+
+Between the lower and the upper sum lie the sums obtained by sampling $f$ at arbitrary points.
+
+\begin{definition}[Riemann--Stieltjes sums]\label{def:integration-riemann-sum}
+Let $P = \set{x_0, \dots, x_n}$ be a partition of $[a, b]$. A choice of \emph{tags} for $P$ is a
+list $T = (t_1, \dots, t_n)$ with $t_i \in [x_{i-1}, x_i]$ for each $i$. The corresponding
+\emph{Riemann--Stieltjes sum} is
+\[
+  S(P, T, f, \alpha) = \sum_{i=1}^n f(t_i)\, \Delta\alpha_i .
+\]
+Since $m_i \le f(t_i) \le M_i$, every such sum lies between $L(P, f, \alpha)$ and
+$U(P, f, \alpha)$ (\cref{def:riemann-stieltjes}).
+\end{definition}
+
+\begin{lemma}[Working with the criterion]\label{lem:integration-criterion-consequences}
+Suppose $P = \set{x_0, \dots, x_n}$ satisfies $U(P, f, \alpha) - L(P, f, \alpha) < \eps$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:integration-refine} Every refinement $P^*$ of $P$ satisfies
+    $U(P^*, f, \alpha) - L(P^*, f, \alpha) < \eps$.
+  \item\label{item:integration-oscillation} If $s_i, t_i \in [x_{i-1}, x_i]$ for each $i$, then
+    \[
+      \sum_{i=1}^n \abs{f(s_i) - f(t_i)}\,\Delta\alpha_i < \eps .
+    \]
+  \item\label{item:integration-sum-close} If $f \in \Rint(\alpha)$, then for every choice of tags
+    $T$ for $P$,
+    \[
+      \abs{S(P, T, f, \alpha) - \int_a^b f\,\dd\alpha} < \eps .
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:integration-refine} By \cref{thm:refinement-sums}, passing to $P^*$ raises the lower sum
+and lowers the upper sum, so their difference cannot grow.
+
+\ref{item:integration-oscillation} Both $f(s_i)$ and $f(t_i)$ lie in $[m_i, M_i]$, so
+$\abs{f(s_i) - f(t_i)} \le M_i - m_i$ by \cref{thm:abs-props}. Multiply by $\Delta\alpha_i \ge 0$
+and add: the result is at most $U(P, f, \alpha) - L(P, f, \alpha) < \eps$.
+
+\ref{item:integration-sum-close} By \cref{def:integration-riemann-sum} the sum $S(P, T, f, \alpha)$
+lies in $[L(P, f, \alpha), U(P, f, \alpha)]$, and by \cref{def:riemann-stieltjes} and
+\cref{thm:upper-lower-ineq} so does the integral. Two numbers in an interval of length less than
+$\eps$ differ by less than $\eps$.
+\end{proof}
+
+\begin{example}[The identity function]\label{ex:integration-identity}
+Let $f(x) = x$ on $[0, 1]$, with $\alpha(x) = x$. For the uniform partition $P_n$ into $n$ pieces,
+$f$ is increasing, so on $[(i-1)/n, i/n]$ its supremum is $i/n$ and its infimum is $(i-1)/n$. Using
+$1 + 2 + \dots + n = n(n+1)/2$,
+\[
+  U(P_n, f) = \sum_{i=1}^n \frac{i}{n}\cdot\frac{1}{n} = \frac{n+1}{2n}, \qquad
+  L(P_n, f) = \sum_{i=1}^n \frac{i-1}{n}\cdot\frac{1}{n} = \frac{n-1}{2n} .
+\]
+The difference is $1/n$, which is less than any $\eps > 0$ for large $n$ by \cref{thm:archimedean}.
+By \cref{thm:integrability-criterion}, $f \in \Rint$, and its integral lies in
+$[\frac{n-1}{2n}, \frac{n+1}{2n}]$ for every $n$. The only number with this property is $\frac12$, so
+$\int_0^1 x\,\dd x = \frac12$.
+\end{example}
+
+\begin{example}[A bounded function that is not integrable]\label{ex:integration-dirichlet}
+Let $f(x) = 1$ if $x$ is rational and $f(x) = 0$ if $x$ is irrational, on $[0, 1]$, and let
+$\alpha(x) = x$. Every subinterval $[x_{i-1}, x_i]$ of a partition contains a rational number by
+\cref{thm:q-dense}. It also contains an irrational one: a nondegenerate closed interval is a
+nonempty perfect set (\cref{def:perfect}), hence uncountable by \cref{thm:perfect-uncountable},
+while $\Q$ is countable by \cref{cor:q-countable}, and a subset of a countable set is at most
+countable by \cref{thm:subset-countable}. Hence $M_i = 1$ and $m_i = 0$ for every subinterval of
+every partition, so $U(P, f) = 1$ and $L(P, f) = 0$ for every $P$. The upper integral is $1$, the
+lower integral is $0$, and $f \notin \Rint$ by \cref{def:riemann-stieltjes}.
+\end{example}
+
+\section{Classes of integrable functions}\label{sec:integration-classes}
+
+The criterion of \cref{thm:integrability-criterion} turns integrability into a question about how
+much $f$ oscillates on the subintervals of a partition, weighted by the increments of $\alpha$. We
+now identify three broad classes of functions for which this oscillation can be made small.
+
+\begin{theorem}[Continuous functions are integrable]\label{thm:continuous-integrable}
+If $f$ is continuous on $[a, b]$, then $f \in \Rint(\alpha)$ for every increasing $\alpha$ on
+$[a, b]$.
+\end{theorem}
+
+\begin{proof}
+A continuous function on $[a, b]$ is bounded, since its image is compact by
+\cref{thm:continuous-image-compact} (the interval is compact by \cref{thm:heine-borel}). Let
+$\eps > 0$ and pick $\eta > 0$ with $\eta\bigl(\alpha(b) - \alpha(a)\bigr) < \eps$. By
+\cref{thm:uniform-continuity-compact}, $f$ is uniformly continuous on $[a, b]$
+(\cref{def:uniformly-continuous}), so there is $\delta > 0$ such that $\abs{f(x) - f(t)} < \eta$
+whenever $x, t \in [a, b]$ and $\abs{x - t} < \delta$. Let $P$ be a partition with
+$\operatorname{mesh}(P) < \delta$ (\cref{def:partition}). Any two points $x, t$ of one subinterval
+satisfy $f(x) < f(t) + \eta$; taking the supremum over $x$ and then the infimum over $t$ gives
+$M_i \le m_i + \eta$. Therefore, by \eqref{eq:integration-telescope},
+\[
+  U(P, f, \alpha) - L(P, f, \alpha) = \sum_{i=1}^n (M_i - m_i)\,\Delta\alpha_i
+  \le \eta\bigl(\alpha(b) - \alpha(a)\bigr) < \eps,
+\]
+and $f \in \Rint(\alpha)$ by \cref{thm:integrability-criterion}.
+\end{proof}
+
+\begin{theorem}[Monotone functions are integrable]\label{thm:monotone-integrable}
+If $f$ is monotonic on $[a, b]$ and $\alpha$ is increasing and continuous on $[a, b]$, then
+$f \in \Rint(\alpha)$.
+\end{theorem}
+
+\begin{proof}
+A monotonic function on $[a, b]$ is bounded by its values at the endpoints. Replacing $f$ by $-f$
+if necessary (note $U(P, -f, \alpha) = -L(P, f, \alpha)$ and vice versa), we may assume $f$ is
+increasing. If $\alpha(b) = \alpha(a)$ then $\alpha$ is constant and there is nothing to prove
+(\cref{ex:integration-constant}), so assume $\alpha(b) > \alpha(a)$.
+
+Let $n$ be a positive integer. For $0 \le i \le n$ the number
+$\alpha(a) + \tfrac{i}{n}\bigl(\alpha(b) - \alpha(a)\bigr)$ lies between $\alpha(a)$ and $\alpha(b)$,
+so by \cref{thm:ivt} there is $x_i \in [a, b]$ where $\alpha$ takes this value; choose $x_0 = a$ and
+$x_n = b$. Since $\alpha$ is increasing and its values at the $x_i$ strictly increase with $i$, the
+points satisfy $x_0 < x_1 < \dots < x_n$, so they form a partition $P$ with
+$\Delta\alpha_i = (\alpha(b) - \alpha(a))/n$ for every $i$. As $f$ is increasing, $M_i = f(x_i)$
+and $m_i = f(x_{i-1})$, and the differences telescope:
+\begin{align*}
+  U(P, f, \alpha) - L(P, f, \alpha)
+  &= \frac{\alpha(b) - \alpha(a)}{n}\sum_{i=1}^n \bigl(f(x_i) - f(x_{i-1})\bigr) \\
+  &= \frac{(\alpha(b) - \alpha(a))(f(b) - f(a))}{n}.
+\end{align*}
+By \cref{thm:archimedean} this is less than any given $\eps > 0$ for large $n$, and
+\cref{thm:integrability-criterion} finishes the proof.
+\end{proof}
+
+\begin{example}[Infinitely many jumps]\label{ex:integration-staircase}
+On $[0, 1]$ let $f(x) = 1 - \frac1n$ for $1 - \frac1n \le x < 1 - \frac1{n+1}$ ($n \ge 1$), and
+$f(1) = 1$. Then $f$ is increasing, with a jump at each of the infinitely many points
+$1 - \frac1n$, $n \ge 2$. Still $f \in \Rint$ by \cref{thm:monotone-integrable}. This is consistent
+with \cref{cor:monotone-discontinuities-countable}: a monotonic function can have infinitely many
+discontinuities, but only countably many.
+\end{example}
+
+The next theorem allows finitely many discontinuities of $f$, provided $\alpha$ does not jump at
+them. The idea is to isolate each bad point inside a short interval that carries little
+$\alpha$-weight and to treat the rest of $[a, b]$ as in \cref{thm:continuous-integrable}.
+
+\begin{theorem}[Finitely many discontinuities]\label{thm:finite-discontinuities-integrable}
+Suppose $f$ is bounded on $[a, b]$ and continuous at every point of $[a, b]$ except at finitely many
+points $p_1, \dots, p_N$, and suppose $\alpha$ is continuous at each $p_j$. Then $f \in \Rint(\alpha)$.
+\end{theorem}
+
+\begin{proof}
+Let $B = \sup_{[a,b]} \abs{f}$ and $\eps > 0$. Using continuity of $\alpha$ at $p_j$
+(\cref{def:continuous}), choose for each $j$ numbers $u_j < p_j < v_j$ such that, writing
+$J_j = [u_j, v_j] \cap [a, b] = [u_j', v_j']$, we have
+\[
+  \alpha(v_j') - \alpha(u_j') < \eps / N ;
+\]
+making $v_j - u_j$ small enough, we may also assume the intervals $[u_j, v_j]$ are pairwise
+disjoint. Let $K$ be the set of $x \in [a, b]$ lying in none of the open intervals $(u_j, v_j)$.
+It is closed (\cref{def:closed}) and bounded, hence compact by \cref{thm:heine-borel}. The
+restriction of $f$ to $K$ is continuous, as $f$ is continuous at every point of $K$, so it is
+uniformly continuous on $K$ by \cref{thm:uniform-continuity-compact}: there is $\delta > 0$ such
+that $\abs{f(s) - f(t)} < \eps$ for $s, t \in K$ with $\abs{s - t} < \delta$.
+
+The set $K$ is a finite union of closed intervals, those parts of $[a, b]$ between consecutive
+$J_j$. Form a partition $P$ of $[a, b]$ consisting of $a$, $b$, all the endpoints $u_j'$, $v_j'$,
+and enough further points inside each of these closed intervals that the subintervals lying in
+$K$ have length less than $\delta$ (\cref{def:partition}). Every subinterval of $P$ is then either
+one of the $J_j$ or a subset of $K$. On a subinterval of the first kind $M_i - m_i \le 2B$, and the
+total $\alpha$-weight of such subintervals is less than $\eps$. On a subinterval of the second kind
+$M_i - m_i \le \eps$, as in the proof of \cref{thm:continuous-integrable}. Hence
+\[
+  U(P, f, \alpha) - L(P, f, \alpha) \le 2B\eps + \eps\bigl(\alpha(b) - \alpha(a)\bigr),
+\]
+which can be made as small as we like. By \cref{thm:integrability-criterion}, $f \in \Rint(\alpha)$.
+\end{proof}
+
+\begin{example}[Jumps in the same place]\label{ex:integration-shared-jump}
+The hypothesis that $\alpha$ be continuous where $f$ is not cannot be dropped. On $[-1, 1]$ let
+$f(x) = \alpha(x) = 0$ for $x < 0$ and $f(x) = \alpha(x) = 1$ for $x \ge 0$. For any partition $P$
+there is exactly one index $i$ with $x_{i-1} < 0 \le x_i$. Then $\Delta\alpha_i = 1$, while
+$\Delta\alpha_j = 0$ for $j \ne i$, and on $[x_{i-1}, x_i]$ the function $f$ takes both values $0$
+and $1$. So $U(P, f, \alpha) = 1$ and $L(P, f, \alpha) = 0$ for every $P$, and by
+\cref{def:riemann-stieltjes} $f \notin \Rint(\alpha)$.
+\end{example}
+
+\begin{remark}
+If in \cref{ex:integration-shared-jump} we change the single value $f(0)$ to $0$, the function
+becomes integrable: a partition containing $0$ has $\Delta\alpha_i = 1$ only on $[x_{i-1}, 0]$, where
+now $f \equiv 0$. With a common discontinuity, the Riemann--Stieltjes integral is sensitive to which
+side the jump is attached to.
+\end{remark}
+
+\begin{theorem}[Continuous functions of integrable functions]\label{thm:composition-integrable}
+Suppose $f \in \Rint(\alpha)$ on $[a, b]$ with $m \le f \le M$, and $\varphi$ is continuous on
+$[m, M]$. Then $h = \varphi \circ f \in \Rint(\alpha)$ on $[a, b]$.
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:extreme-value} the continuous function $\varphi$ is bounded on the compact interval
+$[m, M]$; let $K = \sup \abs{\varphi}$. Let $\eps > 0$. By \cref{thm:uniform-continuity-compact},
+$\varphi$ is uniformly continuous, so there is $\delta$ with $0 < \delta < \eps$ such that
+$\abs{\varphi(s) - \varphi(t)} < \eps$ when $s, t \in [m, M]$ and $\abs{s - t} \le \delta$. By
+\cref{thm:integrability-criterion} there is a partition $P$ with
+\[
+  U(P, f, \alpha) - L(P, f, \alpha) < \delta^2 .
+\]
+Write $M_i, m_i$ for the bounds of $f$ and $M_i^h, m_i^h$ for those of $h$ on $[x_{i-1}, x_i]$.
+Split the indices into $A = \set{i : M_i - m_i < \delta}$ and $B = \set{i : M_i - m_i \ge \delta}$.
+
+For $i \in A$ and $x, y \in [x_{i-1}, x_i]$ we have $\abs{f(x) - f(y)} \le M_i - m_i < \delta$, hence
+$\abs{h(x) - h(y)} < \eps$; so $M_i^h - m_i^h \le \eps$. For $i \in B$ we only know
+$M_i^h - m_i^h \le 2K$, but these indices carry little weight:
+\[
+  \delta \sum_{i \in B} \Delta\alpha_i \le \sum_{i \in B} (M_i - m_i)\Delta\alpha_i
+  \le U(P, f, \alpha) - L(P, f, \alpha) < \delta^2,
+\]
+so $\sum_{i \in B} \Delta\alpha_i < \delta < \eps$. Combining the two estimates,
+\[
+  U(P, h, \alpha) - L(P, h, \alpha) \le \eps\bigl(\alpha(b) - \alpha(a)\bigr) + 2K\eps .
+\]
+Since $\eps$ was arbitrary, $h \in \Rint(\alpha)$ by \cref{thm:integrability-criterion}.
+\end{proof}
+
+\begin{example}[Countably many discontinuities]\label{ex:integration-thomae}
+On $[0, 1]$ define $f(x) = 1/q$ if $x = p/q$ with $p, q$ integers, $q \ge 1$ and $p/q$ in lowest
+terms, and $f(x) = 0$ if $x$ is irrational. Then $f \in \Rint$ and $\int_0^1 f\,\dd x = 0$, even
+though $f$ is discontinuous at every rational point of $[0, 1]$, so that
+\cref{thm:finite-discontinuities-integrable} does not apply.
+
+Since $f \ge 0$, every lower sum is nonnegative. Let $\eps \in (0, 1)$. The points of $[0, 1]$ where
+$f \ge \eps$ are rationals $p/q$ with $q \le 1/\eps$ and $0 \le p \le q$, so there are finitely
+many, say $N$ of them. Choose $\eta > 0$ with $2N\eta < \eps$, and surround each of these points by
+an interval of length at most $2\eta$; taking $\eta$ small, these intervals are disjoint. Their
+endpoints, together with $0$ and $1$, form a partition $P$ (\cref{def:partition}). On the $N$
+subintervals containing the exceptional points $M_i \le 1$; on all others $M_i < \eps$. Hence
+\[
+  0 \le L(P, f) \le U(P, f) \le N \cdot 2\eta + \eps \cdot 1 < 2\eps .
+\]
+By \cref{thm:integrability-criterion}, $f \in \Rint$, and the integral lies in $[0, 2\eps)$ for every
+$\eps$ (by \cref{thm:upper-lower-ineq}), so it equals $0$.
+\end{example}
+
+\section{Properties of the integral}\label{sec:integration-properties}
+
+We now establish the algebraic and order properties of the integral. Each comes from a matching
+property of upper and lower sums, combined with the criterion of
+\cref{thm:integrability-criterion}.
+
+\begin{lemma}[Linearity in the integrand]\label{lem:integration-linear-f}
+If $f_1, f_2 \in \Rint(\alpha)$ and $c \in \R$, then $f_1 + f_2 \in \Rint(\alpha)$ and
+$c f_1 \in \Rint(\alpha)$, with
+\[
+  \int_a^b (f_1 + f_2)\,\dd\alpha = \int_a^b f_1\,\dd\alpha + \int_a^b f_2\,\dd\alpha, \qquad
+  \int_a^b c f_1\,\dd\alpha = c \int_a^b f_1\,\dd\alpha .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $f = f_1 + f_2$. On any set, the infimum of $f$ is at least the sum of the infima of $f_1$ and
+$f_2$, and the supremum of $f$ is at most the sum of their suprema (\cref{def:sup}). Hence for
+every partition $P$,
+\begin{equation}\label{eq:integration-sum-sandwich}
+  L(P, f_1, \alpha) + L(P, f_2, \alpha) \le L(P, f, \alpha) \le U(P, f, \alpha)
+  \le U(P, f_1, \alpha) + U(P, f_2, \alpha).
+\end{equation}
+Given $\eps > 0$, \cref{thm:integrability-criterion} supplies partitions $P_1$, $P_2$ with
+$U(P_j, f_j, \alpha) - L(P_j, f_j, \alpha) < \eps$; by
+\cref{lem:integration-criterion-consequences}\ref{item:integration-refine} the common refinement
+$P = P_1 \cup P_2$ satisfies both inequalities. Then \eqref{eq:integration-sum-sandwich} gives
+$U(P, f, \alpha) - L(P, f, \alpha) < 2\eps$, so $f \in \Rint(\alpha)$. Moreover the numbers
+$\int f\,\dd\alpha$ and $\int f_1\,\dd\alpha + \int f_2\,\dd\alpha$ both lie in the interval
+$[L(P, f_1, \alpha) + L(P, f_2, \alpha), U(P, f_1, \alpha) + U(P, f_2, \alpha)]$, of length less
+than $2\eps$; so they are equal.
+
+For $c \ge 0$ the suprema and infima of $c f_1$ are $c$ times those of $f_1$, so
+$U(P, c f_1, \alpha) = c\,U(P, f_1, \alpha)$ and $L(P, c f_1, \alpha) = c\,L(P, f_1, \alpha)$. For
+$c = -1$ the roles swap: $U(P, -f_1, \alpha) = -L(P, f_1, \alpha)$ and
+$L(P, -f_1, \alpha) = -U(P, f_1, \alpha)$. In both cases the upper and lower integrals of $c f_1$ are
+those of $f_1$ multiplied by $c$ (with the roles exchanged when $c = -1$), and the claim follows from
+\cref{def:riemann-stieltjes}. A general $c < 0$ is $(-1)\cdot\abs{c}$.
+\end{proof}
+
+\begin{lemma}[Monotonicity]\label{lem:integration-monotone}
+If $f_1, f_2 \in \Rint(\alpha)$ and $f_1(x) \le f_2(x)$ for all $x \in [a, b]$, then
+$\int_a^b f_1\,\dd\alpha \le \int_a^b f_2\,\dd\alpha$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:integration-linear-f}, $g = f_2 - f_1 \in \Rint(\alpha)$ and
+$\int g\,\dd\alpha = \int f_2\,\dd\alpha - \int f_1\,\dd\alpha$. Since $g \ge 0$,
+\cref{lem:integration-sums-bounded} with $m = 0$ shows that every lower sum of $g$, and hence its
+integral, is nonnegative.
+\end{proof}
+
+\begin{lemma}[Additivity over intervals]\label{lem:integration-additive-interval}
+Let $a < c < b$. Then $f \in \Rint(\alpha)$ on $[a, b]$ if and only if $f \in \Rint(\alpha)$ on
+$[a, c]$ and on $[c, b]$, and in that case
+\[
+  \int_a^b f\,\dd\alpha = \int_a^c f\,\dd\alpha + \int_c^b f\,\dd\alpha .
+\]
+\end{lemma}
+
+\begin{proof}
+If $P$ is a partition of $[a, b]$ containing $c$, then $P' = P \cap [a, c]$ and
+$P'' = P \cap [c, b]$ are partitions of $[a, c]$ and $[c, b]$, every pair of such partitions arises
+this way, and the subintervals of $P$ are exactly those of $P'$ together with those of $P''$. So
+\begin{equation}\label{eq:integration-split-sums}
+\begin{split}
+  U(P, f, \alpha) &= U(P', f, \alpha) + U(P'', f, \alpha), \\
+  L(P, f, \alpha) &= L(P', f, \alpha) + L(P'', f, \alpha).
+\end{split}
+\end{equation}
+
+Suppose $f \in \Rint(\alpha)$ on $[a, b]$ and let $\eps > 0$. Take $P$ with
+$U(P, f, \alpha) - L(P, f, \alpha) < \eps$ (\cref{thm:integrability-criterion}); adding $c$ to $P$
+keeps this true by \cref{lem:integration-criterion-consequences}\ref{item:integration-refine}. By
+\eqref{eq:integration-split-sums} the gap for $P$ is the sum of the gaps for $P'$ and $P''$, both
+nonnegative, so each is less than $\eps$. Hence $f$ is integrable on both pieces.
+
+Conversely, if $f$ is integrable on both pieces, choose $P'$ and $P''$ with gaps less than $\eps$
+and let $P = P' \cup P''$; by \eqref{eq:integration-split-sums} its gap is less than $2\eps$, so
+$f \in \Rint(\alpha)$ on $[a, b]$.
+
+Finally, for such $P$, both $\int_a^b f\,\dd\alpha$ and the sum
+$\int_a^c f\,\dd\alpha + \int_c^b f\,\dd\alpha$ lie in $[L(P, f, \alpha), U(P, f, \alpha)]$, by \eqref{eq:integration-split-sums} and
+\cref{thm:upper-lower-ineq}. That interval has length less than $2\eps$, and $\eps$ is arbitrary.
+\end{proof}
+
+\begin{remark}
+It is convenient to set $\int_a^a f\,\dd\alpha = 0$ and $\int_b^a f\,\dd\alpha = -\int_a^b f\,\dd\alpha$
+for $a < b$. With these conventions the formula of \cref{lem:integration-additive-interval} holds
+for any three points $a, b, c$ of an interval on which $f$ is integrable, in any order; one checks
+this case by case.
+\end{remark}
+
+\begin{lemma}[Linearity in the integrator]\label{lem:integration-linear-alpha}
+Let $\alpha_1$, $\alpha_2$ be increasing on $[a, b]$, let $f \in \Rint(\alpha_1)$ and
+$f \in \Rint(\alpha_2)$, and let $c \ge 0$. Then $f \in \Rint(\alpha_1 + \alpha_2)$ and
+$f \in \Rint(c\alpha_1)$, with
+\[
+  \int_a^b f\,\dd(\alpha_1 + \alpha_2) = \int_a^b f\,\dd\alpha_1 + \int_a^b f\,\dd\alpha_2, \qquad
+  \int_a^b f\,\dd(c\alpha_1) = c\int_a^b f\,\dd\alpha_1 .
+\]
+\end{lemma}
+
+\begin{proof}
+The functions $\alpha_1 + \alpha_2$ and $c\alpha_1$ are increasing. The increments of
+$\alpha_1 + \alpha_2$ over a subinterval are the sums of those of $\alpha_1$ and $\alpha_2$, so
+$U(P, f, \alpha_1 + \alpha_2) = U(P, f, \alpha_1) + U(P, f, \alpha_2)$, and likewise for lower sums.
+Now argue exactly as in the proof of \cref{lem:integration-linear-f}: a common refinement of
+partitions that are good for $\alpha_1$ and $\alpha_2$
+(\cref{lem:integration-criterion-consequences}\ref{item:integration-refine}) is good for
+$\alpha_1 + \alpha_2$, and the two candidate values of the integral are trapped in an interval of
+length less than $2\eps$. For $c\alpha_1$, all sums are multiplied by $c$
+(\cref{def:riemann-stieltjes}).
+\end{proof}
+
+We collect these facts in one statement, which later chapters cite.
+
+\begin{theorem}[Basic properties of the integral]\label{thm:integral-props}
+Let $\alpha$, $\alpha_1$, $\alpha_2$ be increasing on $[a, b]$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:integration-props-linear} $\Rint(\alpha)$ is a vector space over $\R$ and
+    $f \mapsto \int_a^b f\,\dd\alpha$ is a linear map on it.
+  \item\label{item:integration-props-monotone} If $f_1, f_2 \in \Rint(\alpha)$ and $f_1 \le f_2$, then
+    $\int_a^b f_1\,\dd\alpha \le \int_a^b f_2\,\dd\alpha$.
+  \item\label{item:integration-props-interval} If $a < c < b$, then $f \in \Rint(\alpha)$ on $[a, b]$ if
+    and only if it is on $[a, c]$ and on $[c, b]$, and then
+    $\int_a^b f\,\dd\alpha = \int_a^c f\,\dd\alpha + \int_c^b f\,\dd\alpha$.
+  \item\label{item:integration-props-bound} If $f \in \Rint(\alpha)$ and $\abs{f(x)} \le B$ on
+    $[a, b]$, then $\abs{\int_a^b f\,\dd\alpha} \le B\bigl(\alpha(b) - \alpha(a)\bigr)$.
+  \item\label{item:integration-props-alpha} If $f \in \Rint(\alpha_1) \cap \Rint(\alpha_2)$ and
+    $c_1, c_2 \ge 0$, then $f \in \Rint(c_1\alpha_1 + c_2\alpha_2)$ and
+    $\int_a^b f\,\dd(c_1\alpha_1 + c_2\alpha_2) = c_1\int_a^b f\,\dd\alpha_1 + c_2\int_a^b f\,\dd\alpha_2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts \ref{item:integration-props-linear}, \ref{item:integration-props-monotone} and
+\ref{item:integration-props-interval} are \cref{lem:integration-linear-f},
+\cref{lem:integration-monotone} and \cref{lem:integration-additive-interval}. Part
+\ref{item:integration-props-alpha} follows from \cref{lem:integration-linear-alpha} (for $c_j = 0$
+the integrator $c_j\alpha_j$ is constant and contributes nothing, by
+\cref{ex:integration-constant}). For \ref{item:integration-props-bound}, $-B \le f \le B$, so by
+\cref{lem:integration-monotone} and \cref{ex:integration-constant},
+\[
+  -B\bigl(\alpha(b) - \alpha(a)\bigr) \le \int_a^b f\,\dd\alpha \le B\bigl(\alpha(b) - \alpha(a)\bigr),
+\]
+which is the claim by \cref{thm:abs-props}.
+\end{proof}
+
+\begin{theorem}[Products and absolute values]\label{thm:product-integrable}
+Let $f, g \in \Rint(\alpha)$ on $[a, b]$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:integration-product} $fg \in \Rint(\alpha)$;
+  \item\label{item:integration-abs} $\abs{f} \in \Rint(\alpha)$ and
+    $\displaystyle \abs{\int_a^b f\,\dd\alpha} \le \int_a^b \abs{f}\,\dd\alpha$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:integration-product} The function $t \mapsto t^2$ is continuous, so for any
+$h \in \Rint(\alpha)$ we get $h^2 \in \Rint(\alpha)$ by \cref{thm:composition-integrable}. By
+\cref{thm:integral-props}\ref{item:integration-props-linear}, $f + g$ and $f - g$ are integrable,
+hence so are their squares, and therefore so is
+\[
+  fg = \tfrac14\bigl((f + g)^2 - (f - g)^2\bigr).
+\]
+
+\ref{item:integration-abs} The function $t \mapsto \abs{t}$ is continuous (by \cref{thm:abs-props},
+$\bigl|\abs{s} - \abs{t}\bigr| \le \abs{s - t}$), so $\abs{f} \in \Rint(\alpha)$ by
+\cref{thm:composition-integrable}. Choose $c = \pm 1$ with $c\int f\,\dd\alpha \ge 0$. Since
+$cf \le \abs{f}$, \cref{thm:integral-props} gives
+\[
+  \abs{\int_a^b f\,\dd\alpha} = \int_a^b cf\,\dd\alpha \le \int_a^b \abs{f}\,\dd\alpha . \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Maxima and minima]\label{cor:integration-max-min}
+If $f, g \in \Rint(\alpha)$, then $\max(f, g)$ and $\min(f, g)$ belong to $\Rint(\alpha)$. In
+particular the positive part $f^+ = \max(f, 0)$ and the negative part $f^- = \max(-f, 0)$ are
+integrable, and $\int f\,\dd\alpha = \int f^+\,\dd\alpha - \int f^-\,\dd\alpha$.
+\end{corollary}
+
+\begin{proof}
+Pointwise, $\max(f, g) = \frac12(f + g + \abs{f - g})$ and $\min(f, g) = \frac12(f + g - \abs{f - g})$.
+The right-hand sides are integrable by \cref{thm:product-integrable} and
+\cref{thm:integral-props}\ref{item:integration-props-linear}. Constants are integrable
+(\cref{ex:integration-constant}), and $f = f^+ - f^-$.
+\end{proof}
+
+\begin{proposition}[Mean value property]\label{prop:integration-mean-value}
+If $f$ is continuous on $[a, b]$, there is $c \in [a, b]$ with
+\[
+  \int_a^b f\,\dd\alpha = f(c)\bigl(\alpha(b) - \alpha(a)\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+The integral exists by \cref{thm:continuous-integrable}. By \cref{thm:extreme-value} there are
+points $p, q \in [a, b]$ with $f(p) \le f(x) \le f(q)$ for all $x$. If $\alpha(b) = \alpha(a)$, any
+$c$ works since both sides vanish (\cref{ex:integration-constant}). Otherwise, by
+\cref{thm:integral-props}\ref{item:integration-props-monotone} and \cref{ex:integration-constant},
+the number $\mu = \int_a^b f\,\dd\alpha \big/ (\alpha(b) - \alpha(a))$ satisfies
+$f(p) \le \mu \le f(q)$. By \cref{thm:ivt}, applied to $f$ on the closed interval with endpoints
+$p$ and $q$, some $c$ between them has $f(c) = \mu$.
+\end{proof}
+
+For the Riemann integral there is a second, more intuitive description: the integral is the limit
+of tagged sums as the partition becomes fine. We prove the direction needed later; the converse
+is left as an exercise.
+
+\begin{theorem}[Fine partitions]\label{thm:integration-mesh-limit}
+Let $f \in \Rint$ on $[a, b]$ (that is, $\alpha(x) = x$). For every $\eps > 0$ there is $\delta > 0$
+such that
+\[
+  \abs{S(P, T, f, x) - \int_a^b f\,\dd x} < \eps
+\]
+for every partition $P$ with $\operatorname{mesh}(P) < \delta$ and every choice of tags $T$ for $P$.
+\end{theorem}
+
+\begin{proof}
+Let $B > 0$ with $\abs{f} \le B$, and let $\eps > 0$. By \cref{thm:integrability-criterion} there is
+a partition $P_0$ with $U(P_0, f) - L(P_0, f) < \eps/2$; say $P_0$ has $N$ points in the open interval
+$(a, b)$. Put $\delta = \eps/(8BN + 1)$ and let $P$ be any partition with
+$\operatorname{mesh}(P) < \delta$. Let $P^* = P \cup P_0$.
+
+We compare $U(P, f)$ with $U(P^*, f)$. A subinterval $I = [x_{i-1}, x_i]$ of $P$ that contains no
+point of $P_0$ in its interior is also a subinterval of $P^*$ and contributes equally to both sums.
+At most $N$ subintervals of $P$ contain points of $P_0$ in their interiors. Such an $I$ is cut by
+$P^*$ into pieces $I_1, \dots, I_r$ of total length $\abs{I} = \Delta x_i < \delta$, and its
+contribution changes by
+\[
+  \sup_I f \cdot \abs{I} - \sum_{j=1}^r \sup_{I_j} f \cdot \abs{I_j}
+  = \sum_{j=1}^r \Bigl(\sup_I f - \sup_{I_j} f\Bigr)\abs{I_j} \le 2B\delta .
+\]
+Hence $U(P, f) \le U(P^*, f) + 2BN\delta \le U(P_0, f) + 2BN\delta$, the last step by
+\cref{thm:refinement-sums}. In the same way $L(P, f) \ge L(P_0, f) - 2BN\delta$. Therefore
+\[
+  U(P, f) - L(P, f) \le U(P_0, f) - L(P_0, f) + 4BN\delta < \frac{\eps}{2} + \frac{\eps}{2} = \eps,
+\]
+and \cref{lem:integration-criterion-consequences}\ref{item:integration-sum-close} gives the
+conclusion for every choice of tags (\cref{def:integration-riemann-sum}).
+\end{proof}
+
+\section{Special integrators}\label{sec:integration-integrators}
+
+Two kinds of integrator are especially important. A step function concentrates its whole increment
+at single points, and the integral becomes a sum. A differentiable integrator spreads its increment
+with density $\alpha'$, and the integral becomes an ordinary Riemann integral. We also show how a
+monotone change of variable transforms integrals.
+
+\begin{definition}[Unit step]\label{def:unit-step}
+The \emph{unit step function} is $I \colon \R \to \R$, $I(x) = 0$ for $x \le 0$ and $I(x) = 1$ for
+$x > 0$. For $s \in \R$, the function $x \mapsto I(x - s)$ is increasing, is $0$ up to and including
+$s$, and is $1$ to the right of $s$.
+\end{definition}
+
+\begin{theorem}[A single jump]\label{thm:step-integrator}
+Let $a < s < b$, let $f$ be bounded on $[a, b]$ and continuous at $s$, and let
+$\alpha(x) = I(x - s)$. Then $f \in \Rint(\alpha)$ and
+\[
+  \int_a^b f\,\dd\alpha = f(s).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. By \cref{def:continuous} there is $\delta > 0$ such that $\abs{f(x) - f(s)} < \eps$
+when $x \in [a, b]$ and $\abs{x - s} < \delta$. Choose $t$ with $s < t < \min(b, s + \delta)$ and
+consider the partition $P = \set{a, s, t, b}$. By \cref{def:unit-step}, $\alpha(a) = \alpha(s) = 0$
+and $\alpha(t) = \alpha(b) = 1$, so the increments of $\alpha$ over $[a, s]$, $[s, t]$, $[t, b]$
+are $0$, $1$, $0$. Hence
+\[
+  U(P, f, \alpha) = \sup_{[s, t]} f \le f(s) + \eps, \qquad
+  L(P, f, \alpha) = \inf_{[s, t]} f \ge f(s) - \eps .
+\]
+The gap is at most $2\eps$, so $f \in \Rint(\alpha)$ by \cref{thm:integrability-criterion}, and the
+integral lies within $\eps$ of $f(s)$ by \cref{def:riemann-stieltjes} and
+\cref{thm:upper-lower-ineq}. As $\eps$ is arbitrary, the integral is $f(s)$.
+\end{proof}
+
+\begin{theorem}[Integrators with countably many jumps]\label{thm:series-integrator}
+Let $c_n \ge 0$ with $\sum c_n$ convergent, let $\seq{s}$ be a sequence of distinct points of
+$(a, b)$, and put
+\begin{equation}\label{eq:integration-jump-integrator}
+  \alpha(x) = \sum_{n=1}^\infty c_n\, I(x - s_n) \qquad (a \le x \le b).
+\end{equation}
+If $f$ is continuous on $[a, b]$, then $\sum c_n f(s_n)$ converges and
+\[
+  \int_a^b f\,\dd\alpha = \sum_{n=1}^\infty c_n f(s_n).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $0 \le c_n I(x - s_n) \le c_n$, the series \eqref{eq:integration-jump-integrator} converges by
+\cref{thm:comparison}, and $\alpha$ is increasing because each term is. For each $N$ split
+$\alpha = \alpha_N + \beta_N$, where $\alpha_N$ is the sum of the first $N$ terms and $\beta_N$ is
+the tail; both are increasing, $\beta_N(a) = 0$, and $\beta_N(b) = \sum_{n > N} c_n$.
+
+Being continuous, $f$ belongs to $\Rint(\alpha)$, $\Rint(\alpha_N)$ and $\Rint(\beta_N)$ by
+\cref{thm:continuous-integrable}. By \cref{thm:step-integrator} and
+\cref{thm:integral-props}\ref{item:integration-props-alpha}, $\int f\,\dd\alpha_N = \sum_{n=1}^N c_n
+f(s_n)$, and then
+\[
+  \int_a^b f\,\dd\alpha - \sum_{n=1}^N c_n f(s_n) = \int_a^b f\,\dd\beta_N .
+\]
+Let $B = \sup\abs{f}$, finite by \cref{thm:extreme-value}. By
+\cref{thm:integral-props}\ref{item:integration-props-bound}, the right side is at most
+$B \sum_{n > N} c_n$ in absolute value, which tends to $0$ as $N \to \infty$ because $\sum c_n$
+converges (\cref{def:series}, \cref{thm:cauchy-criterion-series}). So the partial sums of
+$\sum c_n f(s_n)$ converge to $\int f\,\dd\alpha$ (\cref{def:convergence}).
+\end{proof}
+
+\begin{example}[A series as an integral]\label{ex:integration-series-integrator}
+On $[0, 1]$ take $c_n = 2^{-n}$ and $s_n = 1/(n+1)$, so that $\alpha$ jumps by $2^{-n}$ just after
+each point $1/(n+1)$; the series $\sum 2^{-n}$ converges by \cref{thm:geometric-series}. With
+$f(x) = x$, \cref{thm:series-integrator} gives
+\[
+  \int_0^1 x\,\dd\alpha(x) = \sum_{n=1}^\infty \frac{1}{2^n(n+1)} .
+\]
+Conversely, any convergent series with nonnegative terms can be written as such an integral; this
+is one way the Stieltjes integral unifies sums and integrals.
+\end{example}
+
+\begin{theorem}[Differentiable integrators]\label{thm:integrator-derivative}
+Let $\alpha$ be increasing and differentiable on $[a, b]$ with $\alpha' \in \Rint$, and let $f$ be a
+bounded real function on $[a, b]$. Then $f \in \Rint(\alpha)$ if and only if $f\alpha' \in \Rint$,
+and in that case
+\begin{equation}\label{eq:integration-density}
+  \int_a^b f\,\dd\alpha = \int_a^b f(x)\,\alpha'(x)\,\dd x .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $B$ bound $\abs{f}$; the function $f\alpha'$ is bounded since $\alpha'$ is
+(\cref{def:riemann-stieltjes} requires integrable functions to be bounded). Let $\eps > 0$ and use
+\cref{thm:integrability-criterion} to pick a partition $P$ with
+$U(P, \alpha') - L(P, \alpha') < \eps$.
+
+Let $Q = \set{x_0, \dots, x_n}$ be any refinement of $P$; it satisfies the same inequality by
+\cref{lem:integration-criterion-consequences}\ref{item:integration-refine}. By \cref{thm:mvt}
+applied to $\alpha$ on each subinterval (\cref{def:derivative}), there are $t_i \in (x_{i-1}, x_i)$
+with $\Delta\alpha_i = \alpha'(t_i)\,\Delta x_i$. For any points $s_i \in [x_{i-1}, x_i]$,
+\cref{lem:integration-criterion-consequences}\ref{item:integration-oscillation} gives
+\[
+  \abs{\sum_{i=1}^n f(s_i)\,\Delta\alpha_i - \sum_{i=1}^n f(s_i)\alpha'(s_i)\,\Delta x_i}
+  \le B\sum_{i=1}^n \abs{\alpha'(t_i) - \alpha'(s_i)}\,\Delta x_i < B\eps .
+\]
+In particular $\sum f(s_i)\Delta\alpha_i < U(Q, f\alpha') + B\eps$ for all choices of $s_i$. Choosing
+each $s_i$ so that $f(s_i)$ is close to $\sup_{[x_{i-1}, x_i]} f$ (\cref{def:sup}) and using
+$\Delta\alpha_i \ge 0$, we get $U(Q, f, \alpha) \le U(Q, f\alpha') + B\eps$. Choosing instead $s_i$
+so that $f(s_i)\alpha'(s_i)$ is close to $\sup_{[x_{i-1},x_i]} f\alpha'$ gives the reverse
+inequality. Thus
+\begin{equation}\label{eq:integration-upper-close}
+  \abs{U(Q, f, \alpha) - U(Q, f\alpha')} \le B\eps \qquad\text{for every refinement } Q \text{ of } P.
+\end{equation}
+By \cref{thm:refinement-sums}, each upper integral is the infimum of the upper sums over refinements
+of $P$ alone (for any partition $R$, the refinement $R \cup P$ has a smaller upper sum). Taking
+infima in \eqref{eq:integration-upper-close}, the upper integrals of $f$ with respect to $\alpha$
+and of $f\alpha'$ with respect to $x$ differ by at most $B\eps$, so they are equal. The same
+argument with lower sums shows that the lower integrals are equal. Both the equivalence and
+\eqref{eq:integration-density} now follow from \cref{def:riemann-stieltjes}.
+\end{proof}
+
+\begin{example}[A mixed integrator]\label{ex:integration-mixed-integrator}
+On $[0, 1]$ let $\alpha(x) = x + 3I(x - \frac12)$: a uniform distribution of mass plus a point mass
+$3$ at $\frac12$. Both summands are increasing, and $f(x) = x$ is integrable with respect to each by
+\cref{thm:continuous-integrable}. By \cref{thm:integral-props}\ref{item:integration-props-alpha},
+\cref{ex:integration-identity} and \cref{thm:step-integrator},
+\[
+  \int_0^1 x\,\dd\alpha(x) = \int_0^1 x\,\dd x + 3\int_0^1 x\,\dd I\bigl(x - \tfrac12\bigr)
+  = \frac12 + \frac32 = 2 .
+\]
+\end{example}
+
+\begin{theorem}[Change of variable]\label{thm:change-variable}
+Let $\varphi$ be a strictly increasing continuous function mapping $[A, B]$ onto $[a, b]$. Let
+$\alpha$ be increasing on $[a, b]$ and $f \in \Rint(\alpha)$ on $[a, b]$. Define $\beta = \alpha
+\circ \varphi$ and $g = f \circ \varphi$ on $[A, B]$. Then $g \in \Rint(\beta)$ and
+\[
+  \int_A^B g\,\dd\beta = \int_a^b f\,\dd\alpha .
+\]
+\end{theorem}
+
+\begin{proof}
+The function $\beta$ is increasing, being a composition of increasing functions. Since $\varphi$ is
+strictly increasing and onto, it is a bijection of $[A, B]$ onto $[a, b]$ (\cref{def:function}),
+and it carries partitions to partitions: $Q = \set{y_0, \dots, y_n}$ is a partition of $[A, B]$ if
+and only if $P = \set{\varphi(y_0), \dots, \varphi(y_n)}$ is a partition of $[a, b]$, and every
+partition of $[a, b]$ arises from exactly one $Q$. Put $x_i = \varphi(y_i)$. By \cref{thm:ivt} and
+monotonicity, $\varphi$ maps $[y_{i-1}, y_i]$ onto $[x_{i-1}, x_i]$, so $g$ takes on
+$[y_{i-1}, y_i]$ precisely the values that $f$ takes on $[x_{i-1}, x_i]$, and the suprema and
+infima agree. Also $\beta(y_i) - \beta(y_{i-1}) = \alpha(x_i) - \alpha(x_{i-1})$. Hence
+\[
+  U(Q, g, \beta) = U(P, f, \alpha), \qquad L(Q, g, \beta) = L(P, f, \alpha),
+\]
+and as $Q$ and $P$ range over all partitions together, the upper and lower integrals of $g$ with
+respect to $\beta$ equal those of $f$ with respect to $\alpha$ (\cref{def:riemann-stieltjes}).
+\end{proof}
+
+\begin{corollary}[Substitution]\label{cor:integration-substitution}
+Let $\varphi$ be strictly increasing and differentiable on $[A, B]$, with $\varphi' \in \Rint$, and
+with $\varphi(A) = a$, $\varphi(B) = b$. If $f \in \Rint$ on $[a, b]$, then $(f \circ \varphi)\varphi'
+\in \Rint$ on $[A, B]$ and
+\[
+  \int_a^b f(x)\,\dd x = \int_A^B f\bigl(\varphi(y)\bigr)\,\varphi'(y)\,\dd y .
+\]
+\end{corollary}
+
+\begin{proof}
+The function $\varphi$ is continuous by \cref{thm:differentiable-continuous}, so by \cref{thm:ivt}
+it maps $[A, B]$ onto $[a, b]$. Apply \cref{thm:change-variable} with $\alpha(x) = x$: then
+$\beta = \varphi$, and $\int_a^b f\,\dd x = \int_A^B (f\circ\varphi)\,\dd\varphi$. Now apply
+\cref{thm:integrator-derivative} with integrator $\varphi$, which is increasing and differentiable
+with integrable derivative: it converts the right side into
+$\int_A^B (f\circ\varphi)\varphi'\,\dd y$ and supplies the integrability.
+\end{proof}
+
+\section{Integration and differentiation}\label{sec:integration-ftc}
+
+In this section $\alpha(x) = x$. The two halves of the fundamental theorem say that integration and
+differentiation undo each other: the integral of $f$ from a fixed point is an antiderivative of $f$
+wherever $f$ is continuous, and integrating a derivative recovers the increment of the function.
+
+\begin{theorem}[Fundamental theorem, first form]\label{thm:ftc-1}
+Let $f \in \Rint$ on $[a, b]$ and define
+\[
+  F(x) = \int_a^x f(t)\,\dd t \qquad (a \le x \le b).
+\]
+Then $F$ is continuous on $[a, b]$; in fact $\abs{F(y) - F(x)} \le B\abs{y - x}$ whenever
+$\abs{f} \le B$. Moreover, if $f$ is continuous at a point $x_0 \in [a, b]$, then $F$ is
+differentiable at $x_0$ and $F'(x_0) = f(x_0)$ (one-sided at the endpoints).
+\end{theorem}
+
+\begin{proof}
+For $a \le x < y \le b$, the function $f$ is integrable on $[a, x]$ and $[x, y]$ by
+\cref{thm:integral-props}\ref{item:integration-props-interval}, which also gives
+$F(y) - F(x) = \int_x^y f(t)\,\dd t$. By
+\cref{thm:integral-props}\ref{item:integration-props-bound} this has absolute value at most
+$B(y - x)$. So for $\eps > 0$, $\abs{y - x} < \eps/(B + 1)$ implies $\abs{F(y) - F(x)} < \eps$, and
+$F$ is (uniformly) continuous (\cref{def:continuous}).
+
+Now let $f$ be continuous at $x_0$ and let $\eps > 0$. Choose $\delta > 0$ with
+$\abs{f(t) - f(x_0)} < \eps$ for $t \in [a, b]$, $\abs{t - x_0} < \delta$. If $0 < h < \delta$ and
+$x_0 + h \le b$, then using \cref{ex:integration-constant} to write $f(x_0)$ as
+$\frac1h\int_{x_0}^{x_0 + h} f(x_0)\,\dd t$,
+\[
+  \frac{F(x_0 + h) - F(x_0)}{h} - f(x_0) = \frac1h \int_{x_0}^{x_0 + h} \bigl(f(t) - f(x_0)\bigr)\,\dd t,
+\]
+which has absolute value at most $\eps$ by
+\cref{thm:integral-props}\ref{item:integration-props-bound}. The case $-\delta < h < 0$,
+$x_0 + h \ge a$, is the same with the interval $[x_0 + h, x_0]$. So the difference quotient tends
+to $f(x_0)$ as $h \to 0$ (\cref{def:function-limit}), which is the statement $F'(x_0) = f(x_0)$ of
+\cref{def:derivative}.
+\end{proof}
+
+\begin{example}[A corner where the integrand jumps]\label{ex:integration-ftc-jump}
+On $[-1, 1]$ let $f(x) = 0$ for $x \le 0$ and $f(x) = 1$ for $x > 0$. Then $f \in \Rint$ by
+\cref{thm:monotone-integrable}. For $x \le 0$, $F(x) = \int_{-1}^x f = 0$. For $0 < x \le 1$, by
+\cref{thm:integral-props}\ref{item:integration-props-interval}, $F(x) = \int_0^x f$; on a partition
+$\set{0, x_1, \dots, x}$ of $[0, x]$ the upper sum is $x$ and the lower sum is $x - x_1$, so
+$F(x) = x$. Thus $F(x) = \max(x, 0)$, which is continuous, as \cref{thm:ftc-1} promises, but has
+one-sided derivatives $0$ and $1$ at the origin. Where $f$ is discontinuous, $F$ need not be
+differentiable.
+\end{example}
+
+\begin{theorem}[Fundamental theorem, second form]\label{thm:ftc-2}
+Let $f \in \Rint$ on $[a, b]$, and suppose $F$ is differentiable on $[a, b]$ with $F' = f$. Then
+\[
+  \int_a^b f(x)\,\dd x = F(b) - F(a).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$ and choose $P = \set{x_0, \dots, x_n}$ with $U(P, f) - L(P, f) < \eps$
+(\cref{thm:integrability-criterion}). By \cref{thm:mvt} there are $t_i \in (x_{i-1}, x_i)$ with
+$F(x_i) - F(x_{i-1}) = f(t_i)\,\Delta x_i$. Adding,
+\[
+  \sum_{i=1}^n f(t_i)\,\Delta x_i = F(b) - F(a).
+\]
+The left side is a tagged sum for $P$ (\cref{def:integration-riemann-sum}), so by
+\cref{lem:integration-criterion-consequences}\ref{item:integration-sum-close} it differs from
+$\int_a^b f\,\dd x$ by less than $\eps$. Since $\eps$ is arbitrary, the two numbers coincide.
+\end{proof}
+
+\begin{corollary}[Antiderivatives of continuous functions]\label{cor:integration-antiderivative}
+Every continuous $f$ on $[a, b]$ has an antiderivative, namely $F(x) = \int_a^x f(t)\,\dd t$, and any
+two antiderivatives differ by a constant. Consequently $\int_a^b f\,\dd x = G(b) - G(a)$ for every
+$G$ with $G' = f$ on $[a, b]$.
+\end{corollary}
+
+\begin{proof}
+$f \in \Rint$ by \cref{thm:continuous-integrable}, and $F' = f$ at every point by \cref{thm:ftc-1}.
+If $G' = f$ as well, then $(G - F)' = 0$ by \cref{thm:derivative-algebra}, and \cref{thm:mvt} shows
+that $G(x) - F(x) = G(a) - F(a)$ for all $x$. The last statement is \cref{thm:ftc-2}.
+\end{proof}
+
+\begin{example}[Powers]\label{ex:integration-powers}
+For an integer $n \ge 0$ and any $a < b$,
+\[
+  \int_a^b x^n\,\dd x = \frac{b^{n+1} - a^{n+1}}{n + 1}.
+\]
+Indeed, by \cref{thm:derivative-algebra} and induction on $n$, the polynomial
+$F(x) = x^{n+1}/(n+1)$ has derivative $x^n$, which is continuous and hence integrable by
+\cref{thm:continuous-integrable}; now apply \cref{thm:ftc-2}. For $n = 1$, $a = 0$, $b = 1$ this
+agrees with the direct computation in \cref{ex:integration-identity}.
+\end{example}
+
+\begin{example}[Limits of sums]\label{ex:integration-sum-limit}
+The tagged sums of \cref{thm:integration-mesh-limit} can be used in reverse, to evaluate limits of
+sums. With $f(x) = x^2$ on $[0, 1]$, the uniform partition into $n$ pieces and right-hand
+endpoints as tags,
+\[
+  \frac{1^2 + 2^2 + \dots + n^2}{n^3} = \sum_{i=1}^n \Bigl(\frac{i}{n}\Bigr)^2 \frac1n
+  \longrightarrow \int_0^1 x^2\,\dd x = \frac13 \qquad (n \to \infty),
+\]
+by \cref{thm:integration-mesh-limit} and \cref{ex:integration-powers}.
+\end{example}
+
+\begin{theorem}[Integration by parts]\label{thm:integration-by-parts}
+Let $F$ and $G$ be differentiable on $[a, b]$ with $F' = f \in \Rint$ and $G' = g \in \Rint$. Then
+\[
+  \int_a^b F(x)g(x)\,\dd x = F(b)G(b) - F(a)G(a) - \int_a^b f(x)G(x)\,\dd x .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $H = FG$. By \cref{thm:derivative-algebra}, $H$ is differentiable with $H' = fG + Fg$. The
+functions $F$ and $G$ are continuous by \cref{thm:differentiable-continuous}, hence integrable
+(\cref{thm:continuous-integrable}); so $fG$ and $Fg$ are integrable by \cref{thm:product-integrable},
+and $H' \in \Rint$ by \cref{thm:integral-props}\ref{item:integration-props-linear}. Applying
+\cref{thm:ftc-2} to $H$ and splitting the integral by linearity gives the formula.
+\end{proof}
+
+\begin{example}[A beta-type integral]\label{ex:integration-parts-example}
+For an integer $n \ge 0$, we show
+\[
+  \int_0^1 x(1 - x)^n\,\dd x = \frac{1}{(n+1)(n+2)} .
+\]
+By \cref{thm:chain-rule}, $G(x) = -(1 - x)^{n+1}/(n+1)$ has $G'(x) = (1 - x)^n$, and similarly
+$-(1-x)^{n+2}/(n+2)$ is an antiderivative of $(1-x)^{n+1}$. Take $F(x) = x$ in
+\cref{thm:integration-by-parts}: the boundary term $F(1)G(1) - F(0)G(0)$ vanishes, so
+\[
+  \int_0^1 x(1-x)^n\,\dd x = \frac{1}{n+1}\int_0^1 (1-x)^{n+1}\,\dd x = \frac{1}{(n+1)(n+2)},
+\]
+the last integral being evaluated by \cref{cor:integration-antiderivative}.
+\end{example}
+
+\section{Vector-valued integrands}\label{sec:integration-vector}
+
+Integrals of functions with values in $\R^k$ are defined one coordinate at a time. Most properties
+transfer directly; the one that needs an argument is the triangle inequality for integrals, which
+mixes the coordinates through the Euclidean norm.
+
+\begin{definition}[Integral of a vector-valued function]\label{def:vector-integral}
+Let $f = (f_1, \dots, f_k)$ map $[a, b]$ into $\R^k$ (\cref{def:euclidean-space}), and let $\alpha$
+be increasing on $[a, b]$. We say $f \in \Rint(\alpha)$ if $f_j \in \Rint(\alpha)$ for each
+$j = 1, \dots, k$ (\cref{def:riemann-stieltjes}), and then define
+\[
+  \int_a^b f\,\dd\alpha = \Bigl(\int_a^b f_1\,\dd\alpha, \dots, \int_a^b f_k\,\dd\alpha\Bigr) \in \R^k .
+\]
+A complex-valued function $f = u + iv$ is integrable when $u$ and $v$ are, and
+$\int f\,\dd\alpha = \int u\,\dd\alpha + i\int v\,\dd\alpha$; this is the case $k = 2$ under the
+identification of $\C$ with $\R^2$ (\cref{def:complex}).
+\end{definition}
+
+\begin{proposition}[Properties of vector integrals]\label{prop:integration-vector-props}
+Let $f, g \colon [a, b] \to \R^k$ belong to $\Rint(\alpha)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:integration-vector-linear} $f + g$ and $cf$ ($c \in \R$) belong to $\Rint(\alpha)$,
+    and the integral is linear.
+  \item\label{item:integration-vector-interval} For $a < c < b$,
+    $\int_a^b f\,\dd\alpha = \int_a^c f\,\dd\alpha + \int_c^b f\,\dd\alpha$.
+  \item\label{item:integration-vector-dot} For each $y \in \R^k$, the real function $y \cdot f$
+    belongs to $\Rint(\alpha)$ and $\int_a^b y \cdot f\,\dd\alpha = y \cdot \int_a^b f\,\dd\alpha$.
+  \item\label{item:integration-vector-ftc} If $F \colon [a, b] \to \R^k$ is differentiable with
+    $F' = f \in \Rint$ (here $\alpha(x) = x$), then $\int_a^b f\,\dd x = F(b) - F(a)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts \ref{item:integration-vector-linear} and \ref{item:integration-vector-interval} follow by
+applying \cref{thm:integral-props} to each coordinate, as \cref{def:vector-integral} prescribes.
+For \ref{item:integration-vector-dot}, $y \cdot f = \sum_j y_j f_j$ is a linear combination of
+integrable real functions, and its integral is $\sum_j y_j \int f_j\,\dd\alpha$ by
+\cref{thm:integral-props}\ref{item:integration-props-linear}. For
+\ref{item:integration-vector-ftc}, the difference quotients of $F$ converge in $\R^k$ if and only
+if each coordinate converges (\cref{thm:rk-convergence} together with \cref{thm:limit-sequential}),
+so each coordinate $F_j$ is differentiable with $F_j' = f_j$ (\cref{def:derivative}); apply
+\cref{thm:ftc-2} to each coordinate.
+\end{proof}
+
+\begin{theorem}[Norm of an integral]\label{thm:vector-integral-norm}
+If $f \colon [a, b] \to \R^k$ belongs to $\Rint(\alpha)$, then $\abs{f} \in \Rint(\alpha)$ and
+\begin{equation}\label{eq:integration-norm-ineq}
+  \abs{\int_a^b f\,\dd\alpha} \le \int_a^b \abs{f}\,\dd\alpha .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Each $f_j^2$ is integrable by \cref{thm:product-integrable}, so $s = f_1^2 + \dots + f_k^2$ is
+integrable by \cref{thm:integral-props}; it takes values in some interval $[0, M]$. The square root
+function exists on $[0, M]$ by \cref{thm:nth-root}; it is the inverse of the continuous bijection
+$t \mapsto t^2$ of the compact interval $[0, \sqrt M]$ onto $[0, M]$, so it is continuous by
+\cref{thm:inverse-continuous}. By \cref{thm:composition-integrable},
+$\abs{f} = \sqrt{s} \in \Rint(\alpha)$, the norm being that of \cref{def:euclidean-space}.
+
+Let $y = \int_a^b f\,\dd\alpha$. By
+\cref{prop:integration-vector-props}\ref{item:integration-vector-dot} and the Cauchy--Schwarz
+inequality \cref{thm:cauchy-schwarz}, which gives $y \cdot f(x) \le \abs{y}\abs{f(x)}$ for each $x$,
+\[
+  \abs{y}^2 = y \cdot y = \int_a^b y \cdot f\,\dd\alpha \le \abs{y}\int_a^b \abs{f}\,\dd\alpha ,
+\]
+the inequality by \cref{thm:integral-props}\ref{item:integration-props-monotone}. If $y = 0$,
+\eqref{eq:integration-norm-ineq} is clear since the right side is nonnegative; otherwise divide by
+$\abs{y} > 0$.
+\end{proof}
+
+\begin{example}[When equality holds and when it fails]\label{ex:integration-norm-cases}
+If $f(x) = g(x)u$ with $u$ a fixed unit vector and $g \ge 0$ continuous, then
+$\int f\,\dd x = (\int g\,\dd x)u$ by \cref{prop:integration-vector-props}, and both sides of
+\eqref{eq:integration-norm-ineq} equal $\int g\,\dd x$. If $f$ changes direction, the inequality can
+be strict. Let $f(x) = (1 - x, x)$ on $[0, 1]$. By \cref{ex:integration-powers},
+$\int_0^1 f\,\dd x = (\frac12, \frac12)$, of norm $1/\sqrt2$. On the other hand
+$\abs{f(x)}^2 = \frac12 + 2(x - \frac12)^2$, so $\abs{f(x)} \ge 1/\sqrt2$ everywhere and
+$\abs{f(x)} \ge \sqrt{5/8}$ on $[0, \frac14]$. Splitting the integral at $\frac14$ and using
+\cref{thm:integral-props},
+\[
+  \int_0^1 \abs{f}\,\dd x \ge \frac14\sqrt{\frac58} + \frac34\cdot\frac{1}{\sqrt2} > \frac{1}{\sqrt2} .
+\]
+\end{example}
+
+\section{Rectifiable curves}\label{sec:integration-curves}
+
+We close the chapter with an application to geometry: the length of a curve. The definition uses
+only inscribed polygons, so it makes sense for every continuous curve; the integral enters when
+the curve has a continuous derivative.
+
+\begin{definition}[Curves, length, rectifiability]\label{def:curve-rectifiable}
+A \emph{curve} in $\R^k$ is a continuous map $\gamma \colon [a, b] \to \R^k$
+(\cref{def:continuous}, \cref{def:euclidean-space}). It is an \emph{arc} if it is one-to-one, and
+\emph{closed} if $\gamma(a) = \gamma(b)$. For a partition $P = \set{x_0, \dots, x_n}$ of $[a, b]$
+(\cref{def:partition}) put
+\[
+  \Lambda(P, \gamma) = \sum_{i=1}^n \abs{\gamma(x_i) - \gamma(x_{i-1})},
+\]
+the length of the inscribed polygon with vertices $\gamma(x_0), \dots, \gamma(x_n)$. The
+\emph{length} of $\gamma$ is $\Lambda(\gamma) = \sup_P \Lambda(P, \gamma)$, an element of
+$[0, +\infty]$ (\cref{def:extended-reals}). The curve is \emph{rectifiable} if
+$\Lambda(\gamma) < \infty$.
+\end{definition}
+
+\begin{lemma}[Refining lengthens polygons]\label{lem:integration-polygon-refine}
+If $P^*$ is a refinement of $P$ (\cref{def:refinement}), then $\Lambda(P, \gamma) \le \Lambda(P^*, \gamma)$.
+\end{lemma}
+
+\begin{proof}
+As in \cref{thm:refinement-sums}, it suffices to add one point $y$ with $x_{i-1} < y < x_i$. The term
+$\abs{\gamma(x_i) - \gamma(x_{i-1})}$ is replaced by
+$\abs{\gamma(y) - \gamma(x_{i-1})} + \abs{\gamma(x_i) - \gamma(y)}$, which is at least as large by the
+triangle inequality of \cref{thm:euclidean-norm}.
+\end{proof}
+
+\begin{proposition}[The chord is shortest]\label{prop:integration-chord-shortest}
+For every curve $\gamma$ on $[a, b]$, $\abs{\gamma(b) - \gamma(a)} \le \Lambda(P, \gamma) \le
+\Lambda(\gamma)$ for every partition $P$.
+\end{proposition}
+
+\begin{proof}
+The left side is $\Lambda(\set{a, b}, \gamma)$, and every partition refines $\set{a, b}$; apply
+\cref{lem:integration-polygon-refine}. The right inequality is \cref{def:curve-rectifiable}.
+\end{proof}
+
+\begin{example}[Segments]\label{ex:integration-segment-length}
+For $p, q \in \R^k$, the curve $\gamma(t) = p + t(q - p)$, $0 \le t \le 1$, is continuous by
+\cref{thm:continuous-components}. For any partition,
+$\abs{\gamma(t_i) - \gamma(t_{i-1})} = (t_i - t_{i-1})\abs{q - p}$ by \cref{thm:euclidean-norm}, so
+every $\Lambda(P, \gamma)$ equals $\abs{q - p}$ by \eqref{eq:integration-telescope}. Thus
+$\Lambda(\gamma) = \abs{q - p}$, and equality holds in \cref{prop:integration-chord-shortest}.
+\end{example}
+
+\begin{lemma}[Length is additive]\label{lem:integration-length-additive}
+Let $\gamma$ be a curve on $[a, b]$ and $a < c < b$, and let $\gamma_1$, $\gamma_2$ be the restrictions
+of $\gamma$ to $[a, c]$ and $[c, b]$. Then $\Lambda(\gamma) = \Lambda(\gamma_1) + \Lambda(\gamma_2)$
+in $[0, +\infty]$. In particular $\gamma$ is rectifiable if and only if $\gamma_1$ and $\gamma_2$ are.
+\end{lemma}
+
+\begin{proof}
+If $P'$ and $P''$ are partitions of $[a, c]$ and $[c, b]$, then $P' \cup P''$ is a partition of
+$[a, b]$ with $\Lambda(P' \cup P'', \gamma) = \Lambda(P', \gamma_1) + \Lambda(P'', \gamma_2)$. So
+$\Lambda(\gamma) \ge \Lambda(P', \gamma_1) + \Lambda(P'', \gamma_2)$; taking suprema over $P'$ and
+then over $P''$ (\cref{def:sup}) gives $\Lambda(\gamma) \ge \Lambda(\gamma_1) + \Lambda(\gamma_2)$.
+Conversely, for any partition $P$ of $[a, b]$, \cref{lem:integration-polygon-refine} gives
+\[
+  \Lambda(P, \gamma) \le \Lambda(P \cup \set{c}, \gamma)
+  = \Lambda(P \cap [a, c], \gamma_1) + \Lambda(P \cap [c, b], \gamma_2)
+  \le \Lambda(\gamma_1) + \Lambda(\gamma_2),
+\]
+and the supremum over $P$ (\cref{def:curve-rectifiable}) gives the reverse inequality.
+\end{proof}
+
+\begin{proposition}[Length does not depend on the parametrization]\label{prop:integration-length-reparam}
+Let $\gamma$ be a curve on $[a, b]$ and let $\varphi$ be a strictly increasing continuous map of
+$[A, B]$ onto $[a, b]$. Then $\gamma \circ \varphi$ is a curve on $[A, B]$ and
+$\Lambda(\gamma \circ \varphi) = \Lambda(\gamma)$.
+\end{proposition}
+
+\begin{proof}
+The composition is continuous by \cref{thm:composition-continuous}. As in the proof of
+\cref{thm:change-variable}, $\varphi$ sets up a bijection $Q \mapsto \varphi(Q)$ between partitions of
+$[A, B]$ and partitions of $[a, b]$, and directly from \cref{def:curve-rectifiable},
+$\Lambda(Q, \gamma \circ \varphi) = \Lambda(\varphi(Q), \gamma)$. The two sets of polygon lengths
+coincide, so their suprema do.
+\end{proof}
+
+\begin{theorem}[Length of a smooth curve]\label{thm:arc-length}
+If $\gamma \colon [a, b] \to \R^k$ is differentiable and $\gamma'$ is continuous on $[a, b]$, then
+$\gamma$ is rectifiable and
+\begin{equation}\label{eq:integration-arc-length}
+  \Lambda(\gamma) = \int_a^b \abs{\gamma'(t)}\,\dd t .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The function $\abs{\gamma'}$ is continuous: the norm is continuous by \cref{thm:euclidean-norm}
+(it satisfies $\bigl|\abs{u} - \abs{v}\bigr| \le \abs{u - v}$), so \cref{thm:composition-continuous}
+applies. Hence $\abs{\gamma'} \in \Rint$ by \cref{thm:continuous-integrable}, and likewise each
+coordinate of $\gamma'$ is integrable (\cref{thm:continuous-components}), on $[a, b]$ and on every
+subinterval.
+
+\emph{Upper bound.} Let $P = \set{x_0, \dots, x_n}$ be a partition. By
+\cref{prop:integration-vector-props}\ref{item:integration-vector-ftc} and
+\cref{thm:vector-integral-norm},
+\[
+  \abs{\gamma(x_i) - \gamma(x_{i-1})} = \abs{\int_{x_{i-1}}^{x_i} \gamma'(t)\,\dd t}
+  \le \int_{x_{i-1}}^{x_i} \abs{\gamma'(t)}\,\dd t .
+\]
+Adding over $i$ and using \cref{thm:integral-props}\ref{item:integration-props-interval},
+$\Lambda(P, \gamma) \le \int_a^b \abs{\gamma'}$. So $\gamma$ is rectifiable and
+$\Lambda(\gamma) \le \int_a^b \abs{\gamma'}$.
+
+\emph{Lower bound.} Let $\eps > 0$. By \cref{thm:uniform-continuity-compact}, $\gamma'$ is uniformly
+continuous on $[a, b]$, so there is $\delta > 0$ with $\abs{\gamma'(s) - \gamma'(t)} < \eps$ whenever
+$\abs{s - t} < \delta$. Let $P$ have mesh less than $\delta$. For $t \in [x_{i-1}, x_i]$ the triangle
+inequality gives $\abs{\gamma'(t)} \le \abs{\gamma'(x_i)} + \eps$, so by
+\cref{thm:integral-props} and \cref{ex:integration-constant},
+\[
+  \int_{x_{i-1}}^{x_i} \abs{\gamma'(t)}\,\dd t \le \abs{\gamma'(x_i)}\,\Delta x_i + \eps\,\Delta x_i
+  = \abs{\int_{x_{i-1}}^{x_i} \gamma'(x_i)\,\dd t} + \eps\,\Delta x_i .
+\]
+Write $\gamma'(x_i) = \gamma'(t) + (\gamma'(x_i) - \gamma'(t))$ inside the last integral. By
+\cref{prop:integration-vector-props}, \cref{thm:vector-integral-norm} and the triangle inequality,
+\begin{align*}
+  \abs{\int_{x_{i-1}}^{x_i} \gamma'(x_i)\,\dd t}
+  &\le \abs{\int_{x_{i-1}}^{x_i} \gamma'(t)\,\dd t}
+     + \int_{x_{i-1}}^{x_i}\abs{\gamma'(x_i) - \gamma'(t)}\,\dd t \\
+  &\le \abs{\gamma(x_i) - \gamma(x_{i-1})} + \eps\,\Delta x_i .
+\end{align*}
+Combining and adding over $i$,
+\[
+  \int_a^b \abs{\gamma'(t)}\,\dd t \le \Lambda(P, \gamma) + 2\eps(b - a) \le \Lambda(\gamma) + 2\eps(b - a).
+\]
+As $\eps$ is arbitrary, $\int_a^b \abs{\gamma'} \le \Lambda(\gamma)$, which completes the proof of
+\eqref{eq:integration-arc-length}.
+\end{proof}
+
+\begin{corollary}[Arc length function]\label{cor:integration-arclength-derivative}
+Under the hypotheses of \cref{thm:arc-length}, let $s(t)$ be the length of the restriction of
+$\gamma$ to $[a, t]$ (with $s(a) = 0$). Then $s$ is increasing and differentiable on $[a, b]$, with
+$s'(t) = \abs{\gamma'(t)}$.
+\end{corollary}
+
+\begin{proof}
+By \cref{thm:arc-length} applied on $[a, t]$, $s(t) = \int_a^t \abs{\gamma'(u)}\,\dd u$. The integrand
+is nonnegative, so $s$ is increasing by
+\cref{thm:integral-props}\ref{item:integration-props-interval} and
+\ref{item:integration-props-monotone}; it is continuous, so \cref{thm:ftc-1} gives
+$s'(t) = \abs{\gamma'(t)}$ at every $t$. (Alternatively, monotonicity is
+\cref{lem:integration-length-additive}.)
+\end{proof}
+
+\begin{example}[A curve with polynomial speed]\label{ex:integration-polynomial-curve}
+Let $\gamma(t) = (t - t^3/3,\, t^2)$ on $[0, 1]$. Then $\gamma'(t) = (1 - t^2, 2t)$, which is
+continuous, and
+\[
+  \abs{\gamma'(t)}^2 = (1 - t^2)^2 + 4t^2 = (1 + t^2)^2 .
+\]
+By \cref{thm:arc-length}, \cref{thm:integral-props} and \cref{ex:integration-powers},
+$\Lambda(\gamma) = \int_0^1 (1 + t^2)\,\dd t = 1 + \frac13 = \frac43$. Compare this with the chord
+$\abs{\gamma(1) - \gamma(0)} = \abs{(\frac23, 1)} = \sqrt{13}/3 \approx 1.20$, which is shorter, as
+\cref{prop:integration-chord-shortest} requires.
+\end{example}
+
+\begin{example}[A continuous arc of infinite length]\label{ex:integration-nonrectifiable}
+Define $h \colon [0, 1] \to \R$ by $h(0) = 0$, $h(1/n) = (-1)^n/n$ for $n \ge 1$, and $h$ linear on
+each interval $[\frac{1}{n+1}, \frac1n]$. On that interval $\abs{h} \le \frac1n$, so $h(t) \to 0$ as
+$t \to 0$; with this, $h$ is continuous on $[0, 1]$ (\cref{def:continuous}), and so is the arc
+$\gamma(t) = (t, h(t))$, which is one-to-one because its first coordinate is $t$.
+
+For $N \ge 2$ consider the partition $P_N = \set{0, \frac1N, \frac1{N-1}, \dots, \frac12, 1}$. Each
+chord is at least as long as the change in the second coordinate, and consecutive values of $h$ at
+the points $1/n$ have opposite signs, so
+\[
+  \Lambda(P_N, \gamma) \ge \sum_{n=1}^{N-1} \abs{h\bigl(\tfrac1n\bigr) - h\bigl(\tfrac{1}{n+1}\bigr)}
+  = \sum_{n=1}^{N-1}\Bigl(\frac1n + \frac{1}{n+1}\Bigr) \ge \sum_{n=1}^{N-1}\frac1n .
+\]
+The harmonic series diverges by \cref{thm:p-series}, so these lengths are unbounded and
+$\Lambda(\gamma) = +\infty$ (\cref{def:curve-rectifiable}). Continuity alone does not make a curve
+rectifiable; \cref{thm:arc-length} needs its derivative hypothesis.
+\end{example}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Compute $U(P_n, f)$ and $L(P_n, f)$ for $f(x) = x^2$ on $[0, 1]$ and the uniform partition
+    $P_n$ into $n$ pieces, and deduce directly from \cref{thm:integrability-criterion} that
+    $\int_0^1 x^2\,\dd x = \frac13$. (You may use $\sum_{i=1}^n i^2 = n(n+1)(2n+1)/6$.)
+  \item Let $f \ge 0$ be continuous on $[a, b]$ with $\int_a^b f\,\dd x = 0$. Prove that $f(x) = 0$
+    for all $x \in [a, b]$. Show by an example that the conclusion fails if $\dd x$ is replaced by
+    $\dd\alpha$ for a suitable increasing $\alpha$.
+  \item Suppose $f \in \Rint(\alpha)$ and $g$ differs from $f$ at only finitely many points, at each of
+    which $\alpha$ is continuous. Prove that $g \in \Rint(\alpha)$ and that the two integrals agree.
+  \item Prove that if $f \in \Rint(\alpha)$, then every polynomial in $f$, such as
+    $3f^4 - f + 2$, belongs to $\Rint(\alpha)$. Is the same true for $1/f$ when $f \ge 1$?
+  \item Find a function $f$ on $[0, 1]$ with $\abs{f} \in \Rint$ but $f \notin \Rint$. Why does this not
+    contradict \cref{thm:product-integrable}?
+  \item Let $\alpha(x) = \lfloor x \rfloor$, the greatest integer not exceeding $x$, on $[0, 3]$. Show
+    that every continuous $f$ satisfies $\int_0^3 f\,\dd\alpha = f(1) + f(2) + f(3)$, and evaluate
+    $\int_0^3 x^2\,\dd\lfloor x \rfloor$. Note that the jump at $3$ sits at an endpoint, so
+    \cref{thm:step-integrator} does not apply as stated.
+  \item Prove the converse of \cref{thm:integration-mesh-limit}: if there is a number $I$ such that
+    for every $\eps > 0$ some $\delta > 0$ makes $\abs{S(P, T, f, x) - I} < \eps$ for all partitions of
+    mesh less than $\delta$ and all tags, then $f \in \Rint$ and $\int_a^b f\,\dd x = I$.
+  \item (Cauchy--Schwarz for integrals.) For $f, g \in \Rint(\alpha)$ prove
+    \[
+      \Bigl(\int_a^b fg\,\dd\alpha\Bigr)^2 \le \int_a^b f^2\,\dd\alpha \int_a^b g^2\,\dd\alpha .
+    \]
+    Hint: the quadratic polynomial $t \mapsto \int (f + tg)^2\,\dd\alpha$ is nonnegative.
+  \item Let $f$ be continuous on $[a, b]$ and let $g \ge 0$ belong to $\Rint$. Prove that there is
+    $c \in [a, b]$ with $\int_a^b f g\,\dd x = f(c)\int_a^b g\,\dd x$, generalizing
+    \cref{prop:integration-mean-value}.
+  \item Let $f \in \Rint$ on $[0, 1]$. Prove that $\int_0^1 x^n f(x)\,\dd x \to 0$ as $n \to \infty$.
+    Hint: split $[0, 1]$ at $1 - \eta$.
+  \item Let $f \in \Rint$ be increasing on $[a, b]$ and $F(x) = \int_a^x f\,\dd t$. Prove that $F$ is
+    convex: $F\bigl((1-\lambda)x + \lambda y\bigr) \le (1-\lambda)F(x) + \lambda F(y)$ for
+    $x, y \in [a, b]$ and $0 \le \lambda \le 1$.
+  \item Let $f \ge 0$ be decreasing on $[1, \infty)$. Show that
+    $\sum_{n=2}^N f(n) \le \int_1^N f\,\dd x \le \sum_{n=1}^{N-1} f(n)$, and deduce that
+    $\sum f(n)$ converges if and only if the integrals $\int_1^N f\,\dd x$ are bounded in $N$.
+  \item Show that if $f \in \Rint(\alpha)$ on $[a, b]$, then $x \mapsto \int_a^x f\,\dd\alpha$ is
+    continuous at every point where $\alpha$ is continuous, and give an example where it is
+    discontinuous.
+  \item Let $u \colon [a, b] \to \R$ have a continuous derivative. Prove that the length of its graph
+    $t \mapsto (t, u(t))$ is $\int_a^b \sqrt{1 + u'(t)^2}\,\dd t$, and that it is at least
+    $\sqrt{(b - a)^2 + (u(b) - u(a))^2}$.
+  \item A curve $\gamma$ on $[a, b]$ is \emph{Lipschitz} with constant $L$ if
+    $\abs{\gamma(s) - \gamma(t)} \le L\abs{s - t}$ for all $s, t$. Prove that such a curve is
+    rectifiable with $\Lambda(\gamma) \le L(b - a)$, without using derivatives.
+  \item For a real function $u$ on $[a, b]$ define its \emph{total variation} to be
+    \[
+      V(u) = \sup_P \sum_{i=1}^n \abs{u(x_i) - u(x_{i-1})},
+    \]
+    the supremum over all partitions. Prove that a curve $\gamma = (\gamma_1, \dots, \gamma_k)$ is
+    rectifiable if and only if $V(\gamma_j) < \infty$ for each $j$.
+  \item Prove that every increasing function on $[a, b]$ has finite total variation, and conclude
+    that the graph of an increasing continuous function is a rectifiable curve. How long can such a
+    graph be if $u(a) = 0$ and $u(b) = 1$?
+\end{enumerate}

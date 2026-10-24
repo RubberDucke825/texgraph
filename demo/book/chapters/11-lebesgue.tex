@@ -1,0 +1,1756 @@
+\chapter{The Lebesgue Theory}\label{ch:lebesgue}
+
+The Riemann--Stieltjes integral of \cref{ch:integration} is built by cutting the \emph{domain}
+of a function into small intervals. It works beautifully for continuous functions, but it reacts
+badly to limits: a pointwise limit of integrable functions need not be integrable, and the space
+of Riemann integrable functions is not complete in the mean-square distance. Lebesgue's remedy is
+to cut the \emph{range} instead. To integrate $f$, one asks how large the set
+$\set{x : y_{1} \le f(x) < y_{2}}$ is, and so one needs a notion of size for far more general sets
+than intervals.
+
+The chapter therefore has two halves. In the first we construct Lebesgue measure on $\R^{p}$:
+starting from the volume of boxes we pass to an outer measure defined on all sets, and then single
+out the measurable sets, on which the outer measure is countably additive. In the second half we
+work in an arbitrary measure space, define measurable functions and their integrals, and prove the
+three convergence theorems (monotone convergence, Fatou's lemma, dominated convergence) that make
+the theory so flexible. We close by comparing the new integral with the Riemann integral and by
+studying the space of square-integrable functions, where Fourier series behave perfectly.
+
+\section{Rings of sets and additive set functions}\label{sec:lebesgue-set-functions}
+
+A measure assigns a size to each set in some family. The family has to be closed under the
+operations we perform, which leads to the following definitions.
+
+\begin{definition}[Rings and $\sigma$-rings]\label{def:ring-sigma-ring}
+Let $X$ be a set. A nonempty family $\mathcal{R}$ of subsets of $X$ is a \emph{ring} if
+$A \cup B \in \mathcal{R}$ and $A \setminus B \in \mathcal{R}$ whenever $A, B \in \mathcal{R}$. A
+ring $\mathcal{R}$ is a \emph{$\sigma$-ring} if in addition
+\[
+  \bigcup_{n=1}^{\infty} A_{n} \in \mathcal{R} \quad\text{whenever } A_{n} \in \mathcal{R}
+  \ (n = 1, 2, 3, \dots).
+\]
+A $\sigma$-ring that contains $X$ itself is called a \emph{$\sigma$-algebra} in $X$.
+\end{definition}
+
+\begin{remark}
+A ring contains $\emptyset = A \setminus A$ and is closed under intersections, because
+$A \cap B = A \setminus (A \setminus B)$. A $\sigma$-ring is closed under countable intersections:
+$\bigcap_{n} A_{n} = A_{1} \setminus \bigcup_{n} (A_{1} \setminus A_{n})$. A $\sigma$-algebra is
+also closed under complements $A^{c} = X \setminus A$.
+\end{remark}
+
+\begin{definition}[Additive set functions]\label{def:additive-set-function}
+Let $\mathcal{R}$ be a ring. A function $\phi \colon \mathcal{R} \to (-\infty, +\infty]$ is
+\emph{additive} if $\phi(\emptyset) = 0$ and
+\[
+  \phi(A \cup B) = \phi(A) + \phi(B) \quad\text{whenever } A, B \in \mathcal{R},\ A \cap B = \emptyset .
+\]
+It is \emph{countably additive} if $\phi(\emptyset) = 0$ and, whenever $A_{1}, A_{2}, \dots$ are
+pairwise disjoint members of $\mathcal{R}$ whose union $A$ also belongs to $\mathcal{R}$,
+\[
+  \phi(A) = \sum_{n=1}^{\infty} \phi(A_{n}),
+\]
+the series being convergent (in the extended sense of \cref{def:extended-reals}, the value
+$+\infty$ being allowed). A countably additive function is additive: take $A_{n} = \emptyset$
+for $n \ge 3$. We call $\phi$ \emph{nonnegative} if $\phi(A) \ge 0$ for all $A$.
+\end{definition}
+
+\begin{theorem}[Elementary properties of additive set functions]\label{thm:additive-props}
+Let $\phi$ be additive on a ring $\mathcal{R}$ and let $A, B, A_{1}, \dots, A_{n} \in \mathcal{R}$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-finite-add} If $A_{1}, \dots, A_{n}$ are pairwise disjoint, then
+  $\phi(A_{1} \cup \dots \cup A_{n}) = \phi(A_{1}) + \dots + \phi(A_{n})$.
+  \item\label{item:lebesgue-inclusion-exclusion} $\phi(A \cup B) + \phi(A \cap B) = \phi(A) + \phi(B)$.
+  \item\label{item:lebesgue-monotone} If $\phi$ is nonnegative and $A \subseteq B$, then
+  $\phi(A) \le \phi(B)$.
+  \item\label{item:lebesgue-difference} If $B \subseteq A$ and $\phi(B) < \infty$, then
+  $\phi(A \setminus B) = \phi(A) - \phi(B)$.
+  \item\label{item:lebesgue-finite-subadd} If $\phi$ is nonnegative, then
+  $\phi(A_{1} \cup \dots \cup A_{n}) \le \phi(A_{1}) + \dots + \phi(A_{n})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All sets formed below lie in $\mathcal{R}$ by \cref{def:ring-sigma-ring}. Part (a) follows from
+\cref{def:additive-set-function} by induction on $n$, since $A_{n}$ is disjoint from
+$A_{1} \cup \dots \cup A_{n-1}$.
+
+For (b), write $A \cup B$ as the disjoint union of $A$ and $B \setminus A$, and $B$ as the disjoint
+union of $A \cap B$ and $B \setminus A$. Then
+$\phi(A \cup B) + \phi(A \cap B) = \phi(A) + \phi(B \setminus A) + \phi(A \cap B) = \phi(A) + \phi(B)$;
+no expression of the form $\infty - \infty$ occurs because $\phi$ never takes the value $-\infty$.
+
+For (c) and (d), $B = A \cup (B \setminus A)$ (in (c)) and $A = B \cup (A \setminus B)$ (in (d)) are
+disjoint unions, so $\phi(B) = \phi(A) + \phi(B \setminus A) \ge \phi(A)$ when $\phi \ge 0$, and
+$\phi(A) = \phi(B) + \phi(A \setminus B)$, from which $\phi(B)$ may be subtracted when it is finite.
+
+For (e) with $n = 2$, (b) gives $\phi(A_{1} \cup A_{2}) \le \phi(A_{1} \cup A_{2}) + \phi(A_{1} \cap A_{2})
+= \phi(A_{1}) + \phi(A_{2})$; the general case follows by induction.
+\end{proof}
+
+Countable additivity yields continuity along monotone sequences of sets, which is the form in which
+it is used most often.
+
+\begin{proposition}[Monotone continuity]\label{prop:lebesgue-continuity}
+Let $\phi$ be a nonnegative countably additive set function on a $\sigma$-ring $\mathcal{S}$, and
+let $A_{n} \in \mathcal{S}$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-cont-below} If $A_{1} \subseteq A_{2} \subseteq \cdots$ and
+  $A = \bigcup_{n} A_{n}$, then $\phi(A_{n}) \to \phi(A)$.
+  \item\label{item:lebesgue-cont-above} If $A_{1} \supseteq A_{2} \supseteq \cdots$,
+  $A = \bigcap_{n} A_{n}$ and $\phi(A_{1}) < \infty$, then $\phi(A_{n}) \to \phi(A)$.
+  \item\label{item:lebesgue-countable-subadd} For arbitrary $A_{n} \in \mathcal{S}$,
+  $\phi\bigl(\bigcup_{n} A_{n}\bigr) \le \sum_{n} \phi(A_{n})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Put $B_{1} = A_{1}$ and $B_{n} = A_{n} \setminus A_{n-1}$ for $n \ge 2$. These sets lie in
+$\mathcal{S}$ (\cref{def:ring-sigma-ring}), are pairwise disjoint, and $A_{n} = B_{1} \cup \dots \cup B_{n}$,
+$A = \bigcup_{n} B_{n}$. By \cref{def:additive-set-function} and
+\cref{item:lebesgue-finite-add} of \cref{thm:additive-props},
+\[
+  \phi(A) = \sum_{k=1}^{\infty} \phi(B_{k}) = \lim_{n \to \infty} \sum_{k=1}^{n} \phi(B_{k})
+  = \lim_{n \to \infty} \phi(A_{n}),
+\]
+where the partial sums of a series of nonnegative terms are understood as in \cref{def:series}.
+
+(b) The sets $A_{1} \setminus A_{n}$ increase to $A_{1} \setminus A$. By (a) and
+\cref{item:lebesgue-difference} of \cref{thm:additive-props},
+$\phi(A_{1}) - \phi(A_{n}) \to \phi(A_{1}) - \phi(A)$, and all quantities are finite.
+
+(c) Let $C_{n} = A_{1} \cup \dots \cup A_{n}$. These increase to $\bigcup_{n} A_{n}$, and
+$\phi(C_{n}) \le \sum_{k \le n} \phi(A_{k}) \le \sum_{k} \phi(A_{k})$ by
+\cref{item:lebesgue-finite-subadd} of \cref{thm:additive-props}. Let $n \to \infty$ and use (a).
+\end{proof}
+
+\begin{remark}
+Part (b) needs the finiteness hypothesis. For the counting measure of
+\cref{ex:lebesgue-counting-measure} below, the sets $A_{n} = \set{n, n+1, \dots}$ decrease to
+$\emptyset$, yet each has infinite measure.
+\end{remark}
+
+\section{Elementary sets and their volume}\label{sec:lebesgue-elementary}
+
+We now build the particular set function that underlies Lebesgue measure: the volume of finite
+unions of boxes in $\R^{p}$ (see \cref{def:euclidean-space}). Most of the work is bookkeeping, but
+it must be done once.
+
+\begin{definition}[Boxes and elementary sets]\label{def:lebesgue-box}
+A \emph{bounded interval} in $\R$ is a set of one of the forms $[a, b]$, $[a, b)$, $(a, b]$,
+$(a, b)$ with $a \le b$ real; $a$ and $b$ are its \emph{endpoints} and $b - a$ is its
+\emph{length}. A \emph{box} in $\R^{p}$ is a product
+\[
+  I = J_{1} \times J_{2} \times \dots \times J_{p}
+  = \set{x \in \R^{p} : x_{i} \in J_{i} \text{ for } i = 1, \dots, p}
+\]
+of bounded intervals $J_{i}$ with endpoints $a_{i} \le b_{i}$. Its \emph{volume} is
+\[
+  m(I) = \prod_{i=1}^{p} (b_{i} - a_{i}).
+\]
+The box is \emph{open} if every $J_{i}$ is open and \emph{closed} if every $J_{i}$ is closed. An
+\emph{elementary set} is a union of finitely many boxes; the family of elementary sets in $\R^{p}$
+is denoted $\mathcal{E}$.
+\end{definition}
+
+\begin{remark}
+A nonempty box determines its sides $J_{i}$ (they are its coordinate projections), and hence its
+volume. A box is empty exactly when some $J_{i}$ is empty, which forces $a_{i} = b_{i}$ and hence
+$m(I) = 0$. So $m(I)$ depends only on the set $I$. Open boxes are open sets and closed boxes are
+closed sets in the sense of \cref{def:open,def:closed}, and every box is bounded.
+\end{remark}
+
+\begin{lemma}[Elementary sets form a ring]\label{lem:lebesgue-elementary-ring}
+With boxes and elementary sets as in \cref{def:lebesgue-box}:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-box-cap} The intersection of two boxes is a box.
+  \item\label{item:lebesgue-box-minus} If $I$ and $J$ are boxes, $I \setminus J$ is a union of
+  at most $2p$ boxes.
+  \item\label{item:lebesgue-e-ring} $\mathcal{E}$ is a ring, and every elementary set is
+  bounded.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $I = \prod J_{i}$ and $I' = \prod J_{i}'$, then $I \cap I' = \prod (J_{i} \cap J_{i}')$, and
+the intersection of two bounded intervals is a bounded interval (possibly empty, which we write as
+$(c, c)$).
+
+(b) Let $I = \prod J_{i}$ and $J = \prod K_{i}$. A point of $I$ lies outside $J$ exactly when
+$x_{i} \notin K_{i}$ for some $i$, so
+\[
+  I \setminus J = \bigcup_{i=1}^{p} \set{x \in I : x_{i} \in J_{i} \setminus K_{i}}.
+\]
+The set $J_{i} \setminus K_{i}$ is the part of the bounded interval $J_{i}$ lying to the left of
+$K_{i}$ together with the part lying to the right of it; each part is a bounded interval. Hence each
+set in the union is a union of at most two boxes.
+
+(c) Let $A = \bigcup_{k} I_{k}$ and $B = \bigcup_{l} J_{l}$ be finite unions of boxes. Clearly
+$A \cup B \in \mathcal{E}$. By (a) and the distributive law,
+$A \cap B = \bigcup_{k, l} (I_{k} \cap J_{l}) \in \mathcal{E}$, so $\mathcal{E}$ is closed under
+finite intersections. Finally
+\[
+  A \setminus B = \bigcup_{k} \bigcap_{l} (I_{k} \setminus J_{l}),
+\]
+where each $I_{k} \setminus J_{l}$ is elementary by (b), so $A \setminus B \in \mathcal{E}$. This is
+\cref{def:ring-sigma-ring}. A finite union of bounded sets is bounded (\cref{def:bounded-set}).
+\end{proof}
+
+To show that volume extends additively from boxes to elementary sets, we cut finitely many boxes
+along a common grid.
+
+\begin{lemma}[Common grid]\label{lem:lebesgue-grid}
+Let $I_{1}, \dots, I_{r}$ be boxes in $\R^{p}$. There is a finite family $\mathcal{C}$ of pairwise
+disjoint nonempty boxes, called \emph{cells}, such that
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-grid-split} each cell is either contained in $I_{k}$ or disjoint from
+  $I_{k}$, and $I_{k}$ is the union of the cells it contains $(k = 1, \dots, r)$;
+  \item\label{item:lebesgue-grid-volume} if a box $I$ is the union of the cells it contains, then
+  $m(I)$ is the sum of the volumes $m(C)$ of the cells $C \in \mathcal{C}$ with $C \subseteq I$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix a coordinate $i$ and list all the $i$-th endpoints of the boxes $I_{1}, \dots, I_{r}$ in
+increasing order, $c_{1} < c_{2} < \dots < c_{s}$. Call the singletons $\set{c_{j}}$ and the open
+intervals $(c_{j}, c_{j+1})$ the \emph{atoms} of coordinate $i$; they are pairwise disjoint and their
+union is $[c_{1}, c_{s}]$. If $J$ is a nonempty bounded interval whose endpoints $c_{\alpha} \le c_{\beta}$
+are among the $c_{j}$, then $J$ is the union of the atoms it contains, every other atom is disjoint
+from $J$, and the lengths of the atoms contained in $J$ add up to the length of $J$: the open atoms
+inside $J$ are exactly $(c_{j}, c_{j+1})$ for $\alpha \le j < \beta$, whose lengths telescope to
+$c_{\beta} - c_{\alpha}$, and singletons have length $0$.
+
+Let $\mathcal{C}$ consist of all products $A_{1} \times \dots \times A_{p}$ with $A_{i}$ an atom of
+coordinate $i$. These are nonempty boxes; two different cells differ in some coordinate, where their
+atoms are disjoint, so the cells are pairwise disjoint. If $I_{k} = \prod J_{i}$ is nonempty, a cell
+$\prod A_{i}$ lies in $I_{k}$ when $A_{i} \subseteq J_{i}$ for all $i$, and is disjoint from $I_{k}$
+otherwise; since each $J_{i}$ is the union of the atoms it contains, $I_{k}$ is the union of the
+cells it contains. This proves (a) (an empty $I_{k}$ contains no cell).
+
+For (b), let $I = \prod J_{i}$ be a nonempty box that is a union of cells. Projecting onto the
+$i$-th axis, $J_{i}$ is a union of atoms, so its endpoints are among the $c_{j}$. A cell lies in
+$I$ exactly when each of its atoms lies in the corresponding $J_{i}$, so, expanding a product of
+sums,
+\[
+  m(I) = \prod_{i=1}^{p} \Bigl(\sum_{A \subseteq J_{i}} \operatorname{length}(A)\Bigr)
+  = \sum_{A_{1} \subseteq J_{1}, \dots, A_{p} \subseteq J_{p}} \ \prod_{i=1}^{p} \operatorname{length}(A_{i})
+  = \sum_{C \subseteq I} m(C).
+\]
+If $I$ is empty both sides are $0$.
+\end{proof}
+
+\begin{theorem}[Volume of elementary sets]\label{thm:lebesgue-volume-additive}
+Every elementary set is a finite union of pairwise disjoint boxes. If $A \in \mathcal{E}$ is written
+in two ways as such a union, $A = I_{1} \cup \dots \cup I_{r} = J_{1} \cup \dots \cup J_{s}$, then
+$\sum_{k} m(I_{k}) = \sum_{l} m(J_{l})$. Consequently the formula
+$m(A) = \sum_{k} m(I_{k})$ defines a nonnegative additive set function $m$ on the ring
+$\mathcal{E}$ that agrees with the volume on boxes.
+\end{theorem}
+
+\begin{proof}
+If $A$ is the union of boxes $I_{1}, \dots, I_{r}$, apply \cref{lem:lebesgue-grid} to them: by
+\cref{item:lebesgue-grid-split}, $A$ is the union of the cells it contains, and these are pairwise
+disjoint boxes.
+
+For the uniqueness statement apply \cref{lem:lebesgue-grid} to the whole family
+$I_{1}, \dots, I_{r}, J_{1}, \dots, J_{s}$. A cell $C \subseteq A$ meets some $I_{k}$, hence lies in
+it by \cref{item:lebesgue-grid-split}, and lies in no other $I_{k'}$ because the $I_{k}$ are
+disjoint. Each $I_{k}$ is a union of cells, so \cref{item:lebesgue-grid-volume} gives
+\[
+  \sum_{k=1}^{r} m(I_{k}) = \sum_{k=1}^{r} \sum_{C \subseteq I_{k}} m(C) = \sum_{C \subseteq A} m(C).
+\]
+The same computation applies to the $J_{l}$, and the two sums agree.
+
+$\mathcal{E}$ is a ring by \cref{lem:lebesgue-elementary-ring}. If $A, B \in \mathcal{E}$ are disjoint
+and written as disjoint unions of boxes, combining the two lists represents $A \cup B$, which shows
+$m(A \cup B) = m(A) + m(B)$. Also $m(\emptyset) = 0$ and $m \ge 0$, so $m$ satisfies
+\cref{def:additive-set-function}.
+\end{proof}
+
+Volume can be approximated from inside by closed elementary sets and from outside by open ones.
+Together with compactness, this is what makes the extension to more general sets possible.
+
+\begin{lemma}[Regularity of volume]\label{lem:lebesgue-volume-regular}
+Let $A \in \mathcal{E}$ and $\eps > 0$. There are a closed set $F \in \mathcal{E}$ and an open set
+$G \in \mathcal{E}$ with $F \subseteq A \subseteq G$,
+\[
+  m(F) \ge m(A) - \eps \quad\text{and}\quad m(G) \le m(A) + \eps .
+\]
+Moreover $G$ may be taken to be a finite union of open boxes.
+\end{lemma}
+
+\begin{proof}
+First let $I$ be a single box with endpoints $a_{i} \le b_{i}$. For $\delta > 0$ the open box
+$G_{\delta} = \prod (a_{i} - \delta, b_{i} + \delta)$ contains $I$, and
+$m(G_{\delta}) = \prod (b_{i} - a_{i} + 2\delta)$ is a polynomial in $\delta$ tending to $m(I)$ as
+$\delta \to 0$ (\cref{thm:limit-algebra}). If $m(I) = 0$ let $F_{\delta} = \emptyset$. Otherwise
+$a_{i} < b_{i}$ for all $i$ and, for small $\delta$, the closed box
+$F_{\delta} = \prod [a_{i} + \delta, b_{i} - \delta]$ lies in $I$ with
+$m(F_{\delta}) = \prod (b_{i} - a_{i} - 2\delta) \to m(I)$.
+
+Now write $A = I_{1} \cup \dots \cup I_{r}$ as a disjoint union of boxes
+(\cref{thm:lebesgue-volume-additive}), and choose, as above, closed boxes $F_{k} \subseteq I_{k}$ and
+open boxes $G_{k} \supseteq I_{k}$ with $m(F_{k}) \ge m(I_{k}) - \eps / r$ and
+$m(G_{k}) \le m(I_{k}) + \eps / r$. Put $F = \bigcup F_{k}$ and $G = \bigcup G_{k}$. Then $F$ is closed
+and $G$ is open by \cref{thm:union-intersection-open}. The $F_{k}$ are disjoint, so by
+\cref{thm:lebesgue-volume-additive} $m(F) = \sum m(F_{k}) \ge m(A) - \eps$, while
+\cref{item:lebesgue-finite-subadd} of \cref{thm:additive-props} gives
+$m(G) \le \sum m(G_{k}) \le m(A) + \eps$.
+\end{proof}
+
+\begin{lemma}[Open sets are countable unions of boxes]\label{lem:lebesgue-open-boxes}
+Every open set $G \subseteq \R^{p}$ is the union of a countable family of open boxes with rational
+endpoints, each contained in $G$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{Q}$ be the family of open boxes $\prod (a_{i}, b_{i})$ with all $a_{i}, b_{i}$ rational.
+Such a box is determined by a point of $\Q^{2p}$, so $\mathcal{Q}$ is countable by
+\cref{cor:q-countable} and \cref{thm:countable-tuples}, and so is its subfamily of boxes contained in
+$G$ (\cref{thm:subset-countable}).
+
+Let $x \in G$. By \cref{def:open} there is $r > 0$ with the ball of radius $r$ about $x$
+(\cref{def:ball}) contained in $G$. Using \cref{thm:q-dense}, pick rationals $a_{i}, b_{i}$ with
+$x_{i} - r/(2\sqrt{p}) < a_{i} < x_{i} < b_{i} < x_{i} + r/(2\sqrt{p})$. If $y$ lies in the box
+$Q = \prod (a_{i}, b_{i})$, then $\abs{y_{i} - x_{i}} < r/\sqrt{p}$ for each $i$, so
+$\abs{y - x}^{2} = \sum_{i} (y_{i} - x_{i})^{2} < r^{2}$ (\cref{thm:euclidean-norm}). Thus
+$x \in Q \subseteq G$, and $G$ is the union of the boxes of $\mathcal{Q}$ contained in it.
+\end{proof}
+
+\section{Lebesgue outer measure}\label{sec:lebesgue-outer}
+
+We now assign a size to every subset of $\R^{p}$ by covering it as economically as possible with
+countably many open elementary sets.
+
+\begin{definition}[Outer measure]\label{def:outer-measure}
+For $E \subseteq \R^{p}$ let
+\[
+  \mu^{*}(E) = \inf \Bigl\{ \sum_{n=1}^{\infty} m(A_{n}) :
+  A_{n} \in \mathcal{E} \text{ open},\ E \subseteq \bigcup_{n=1}^{\infty} A_{n} \Bigr\},
+\]
+the infimum being taken in $[0, +\infty]$ (\cref{def:extended-reals,def:sup}). The function
+$\mu^{*}$, defined on all subsets of $\R^{p}$, is the \emph{Lebesgue outer measure}.
+\end{definition}
+
+Since $\emptyset$ is an open elementary set (an empty open box), finite covers are allowed. Every
+$E$ admits covers, for instance by the open boxes $(-n, n)^{p}$, so the infimum is over a nonempty
+set.
+
+\begin{theorem}[Properties of outer measure]\label{thm:outer-measure-subadditive}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-outer-zero} $\mu^{*}(E) \ge 0$ for all $E$, and $\mu^{*}(\emptyset) = 0$.
+  \item\label{item:lebesgue-outer-monotone} If $E_{1} \subseteq E_{2}$, then
+  $\mu^{*}(E_{1}) \le \mu^{*}(E_{2})$.
+  \item\label{item:lebesgue-outer-subadd} For any sets $E_{1}, E_{2}, \dots \subseteq \R^{p}$,
+  \[
+    \mu^{*}\Bigl(\bigcup_{n=1}^{\infty} E_{n}\Bigr) \le \sum_{n=1}^{\infty} \mu^{*}(E_{n}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) holds because volumes are nonnegative and $\emptyset$ is covered by $\emptyset$. (b) holds because
+every cover of $E_{2}$ also covers $E_{1}$, so the infimum for $E_{1}$ is over a larger set
+(\cref{def:sup}).
+
+(c) We may assume the right side is finite. Let $\eps > 0$. By \cref{def:outer-measure} and
+\cref{def:sup}, for each $n$ there are open elementary sets $A_{n1}, A_{n2}, \dots$ covering $E_{n}$ with
+$\sum_{k} m(A_{nk}) \le \mu^{*}(E_{n}) + \eps 2^{-n}$. The countable family $\set{A_{nk}}$
+(\cref{thm:countable-union}) covers $\bigcup_{n} E_{n}$; enumerate it as a single sequence. Any finite
+set of its terms lies among $A_{nk}$ with $n, k \le N$ for some $N$, so its volumes add up to at most
+\[
+  \sum_{n=1}^{N} \bigl(\mu^{*}(E_{n}) + \eps 2^{-n}\bigr) \le \sum_{n=1}^{\infty} \mu^{*}(E_{n}) + \eps ,
+\]
+using \cref{thm:geometric-series}. By \cref{thm:nonneg-series-bounded} the series of all the volumes
+converges to a sum at most this bound, and so $\mu^{*}(\bigcup E_{n}) \le \sum \mu^{*}(E_{n}) + \eps$.
+\end{proof}
+
+The next theorem is the first place where compactness enters: it guarantees that a countable cover
+cannot be cheaper than the set it covers.
+
+\begin{theorem}[Outer measure extends volume]\label{thm:lebesgue-outer-elementary}
+For every $A \in \mathcal{E}$, $\mu^{*}(A) = m(A)$.
+\end{theorem}
+
+\begin{proof}
+Let $\eps > 0$. By \cref{lem:lebesgue-volume-regular} there is an open elementary $G \supseteq A$
+with $m(G) \le m(A) + \eps$; the cover $G, \emptyset, \emptyset, \dots$ shows
+$\mu^{*}(A) \le m(A) + \eps$ (\cref{def:outer-measure}).
+
+Conversely, let $A_{1}, A_{2}, \dots$ be open elementary sets covering $A$. By
+\cref{lem:lebesgue-volume-regular} there is a closed elementary $F \subseteq A$ with
+$m(F) \ge m(A) - \eps$. The set $F$ is closed and bounded (\cref{lem:lebesgue-elementary-ring}),
+hence compact by \cref{thm:heine-borel}, and it is covered by the open sets $A_{n}$. By
+\cref{def:compact} finitely many of them, say $A_{1}, \dots, A_{N}$, already cover $F$. Then
+\cref{item:lebesgue-monotone,item:lebesgue-finite-subadd} of \cref{thm:additive-props}, applied to
+$m$ (\cref{thm:lebesgue-volume-additive}), give
+\[
+  m(A) - \eps \le m(F) \le m(A_{1} \cup \dots \cup A_{N}) \le \sum_{n=1}^{N} m(A_{n})
+  \le \sum_{n=1}^{\infty} m(A_{n}).
+\]
+Taking the infimum over covers, $m(A) - \eps \le \mu^{*}(A)$. Let $\eps \to 0$.
+\end{proof}
+
+\begin{proposition}[Outer approximation by open sets]\label{prop:lebesgue-outer-open}
+For every $E \subseteq \R^{p}$ and $\eps > 0$ there is an open set $G \supseteq E$ with
+$\mu^{*}(G) \le \mu^{*}(E) + \eps$.
+\end{proposition}
+
+\begin{proof}
+If $\mu^{*}(E) = \infty$ take $G = \R^{p}$. Otherwise choose open elementary $A_{n}$ covering $E$ with
+$\sum m(A_{n}) \le \mu^{*}(E) + \eps$ (\cref{def:outer-measure}), and let $G = \bigcup A_{n}$, which is
+open by \cref{thm:union-intersection-open}. By \cref{thm:outer-measure-subadditive} and
+\cref{thm:lebesgue-outer-elementary},
+$\mu^{*}(G) \le \sum \mu^{*}(A_{n}) = \sum m(A_{n}) \le \mu^{*}(E) + \eps$.
+\end{proof}
+
+\section{Measurable sets and Lebesgue measure}\label{sec:lebesgue-measurable-sets}
+
+Outer measure is countably subadditive but not additive on all subsets of $\R^{p}$. We therefore
+restrict it to those sets that split every other set additively.
+
+\begin{definition}[Measurable sets]\label{def:measurable-sets}
+A set $E \subseteq \R^{p}$ is \emph{Lebesgue measurable} if
+\begin{equation}\label{eq:lebesgue-caratheodory}
+  \mu^{*}(T) = \mu^{*}(T \cap E) + \mu^{*}(T \setminus E) \quad\text{for every } T \subseteq \R^{p}.
+\end{equation}
+The family of measurable sets is denoted $\Mset$. For $E \in \Mset$ we write
+$\mu(E) = \mu^{*}(E)$ and call $\mu$ \emph{Lebesgue measure} on $\R^{p}$.
+\end{definition}
+
+\begin{remark}
+The set $T$ in \eqref{eq:lebesgue-caratheodory} acts as a test set: $E$ is measurable when cutting
+any set along $E$ never creates or destroys outer measure. The definition is symmetric in $E$ and
+its complement $E^{c} = \R^{p} \setminus E$, since $T \setminus E = T \cap E^{c}$.
+\end{remark}
+
+\begin{lemma}[Measurability criterion and null sets]\label{lem:lebesgue-caratheodory-null}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-half-criterion} $E \in \Mset$ if and only if
+  $\mu^{*}(T) \ge \mu^{*}(T \cap E) + \mu^{*}(T \setminus E)$ for every $T$ with $\mu^{*}(T) < \infty$.
+  \item\label{item:lebesgue-complement} $E \in \Mset$ if and only if $E^{c} \in \Mset$.
+  \item\label{item:lebesgue-null-measurable} If $\mu^{*}(E) = 0$, then $E \in \Mset$. In particular
+  every subset of a measurable set of measure zero is measurable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $T = (T \cap E) \cup (T \setminus E)$, the inequality
+$\mu^{*}(T) \le \mu^{*}(T \cap E) + \mu^{*}(T \setminus E)$ always holds by
+\cref{item:lebesgue-outer-subadd} of \cref{thm:outer-measure-subadditive}; and when $\mu^{*}(T) = \infty$
+the reverse inequality is trivial. So \eqref{eq:lebesgue-caratheodory} reduces to the stated one.
+
+(b) $T \cap E^{c} = T \setminus E$ and $T \setminus E^{c} = T \cap E$, so \eqref{eq:lebesgue-caratheodory}
+for $E$ and for $E^{c}$ say the same thing.
+
+(c) By monotonicity (\cref{item:lebesgue-outer-monotone} of \cref{thm:outer-measure-subadditive}),
+$\mu^{*}(T \cap E) \le \mu^{*}(E) = 0$ and $\mu^{*}(T \setminus E) \le \mu^{*}(T)$, so (a) applies. A
+subset of a set of outer measure zero again has outer measure zero.
+\end{proof}
+
+\begin{lemma}[Finite operations]\label{lem:lebesgue-algebra}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-alg-closed} If $E, F \in \Mset$, then $E \cup F$, $E \cap F$ and
+  $E \setminus F$ belong to $\Mset$.
+  \item\label{item:lebesgue-alg-trace} If $E_{1}, \dots, E_{n} \in \Mset$ are pairwise disjoint, then
+  for every $T \subseteq \R^{p}$
+  \begin{equation}\label{eq:lebesgue-trace-additive}
+    \mu^{*}\bigl(T \cap (E_{1} \cup \dots \cup E_{n})\bigr) = \sum_{k=1}^{n} \mu^{*}(T \cap E_{k}).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $T \subseteq \R^{p}$. Applying \eqref{eq:lebesgue-caratheodory} first for $E$ with test set
+$T$ and then for $F$ with test set $T \setminus E$ gives
+\[
+  \mu^{*}(T) = \mu^{*}(T \cap E) + \mu^{*}\bigl((T \setminus E) \cap F\bigr)
+  + \mu^{*}\bigl((T \setminus E) \setminus F\bigr).
+\]
+Now $(T \setminus E) \setminus F = T \setminus (E \cup F)$, and
+$T \cap (E \cup F) = (T \cap E) \cup ((T \setminus E) \cap F)$, so by
+\cref{thm:outer-measure-subadditive} the sum of the first two terms is at least
+$\mu^{*}(T \cap (E \cup F))$. Hence $\mu^{*}(T) \ge \mu^{*}(T \cap (E \cup F)) + \mu^{*}(T \setminus (E \cup F))$,
+and $E \cup F \in \Mset$ by \cref{lem:lebesgue-caratheodory-null}. Since
+$E \cap F = (E^{c} \cup F^{c})^{c}$ (\cref{thm:de-morgan}) and $E \setminus F = E \cap F^{c}$, the
+other two statements follow from \cref{item:lebesgue-complement} of
+\cref{lem:lebesgue-caratheodory-null}.
+
+(b) Induction on $n$; the case $n = 1$ is trivial. Let $S = E_{1} \cup \dots \cup E_{n}$ and apply
+\eqref{eq:lebesgue-caratheodory} for the measurable set $E_{n}$ with test set $T \cap S$. Since the
+$E_{k}$ are disjoint, $T \cap S \cap E_{n} = T \cap E_{n}$ and
+$(T \cap S) \setminus E_{n} = T \cap (E_{1} \cup \dots \cup E_{n-1})$, so
+$\mu^{*}(T \cap S) = \mu^{*}(T \cap E_{n}) + \mu^{*}(T \cap (E_{1} \cup \dots \cup E_{n-1}))$, and the
+induction hypothesis finishes the proof.
+\end{proof}
+
+\begin{theorem}[Measurable sets form a $\sigma$-algebra]\label{thm:measurable-sigma-ring}
+$\Mset$ is a $\sigma$-algebra in $\R^{p}$; in particular it is a $\sigma$-ring.
+\end{theorem}
+
+\begin{proof}
+$\emptyset \in \Mset$ by \cref{item:lebesgue-null-measurable} of \cref{lem:lebesgue-caratheodory-null},
+hence $\R^{p} = \emptyset^{c} \in \Mset$, and $\Mset$ is a ring by \cref{lem:lebesgue-algebra}. Let
+$E_{1}, E_{2}, \dots \in \Mset$ and $E = \bigcup E_{n}$. The sets
+$D_{n} = E_{n} \setminus (E_{1} \cup \dots \cup E_{n-1})$ are measurable, pairwise disjoint, and have
+union $E$. Put $S_{n} = D_{1} \cup \dots \cup D_{n} \in \Mset$, and fix $T$. Because
+$T \setminus E \subseteq T \setminus S_{n}$, \eqref{eq:lebesgue-caratheodory},
+\eqref{eq:lebesgue-trace-additive} and monotonicity give
+\[
+  \mu^{*}(T) = \mu^{*}(T \cap S_{n}) + \mu^{*}(T \setminus S_{n})
+  \ge \sum_{k=1}^{n} \mu^{*}(T \cap D_{k}) + \mu^{*}(T \setminus E).
+\]
+Letting $n \to \infty$ and applying \cref{item:lebesgue-outer-subadd} of
+\cref{thm:outer-measure-subadditive} to $T \cap E = \bigcup_{k} (T \cap D_{k})$,
+\[
+  \mu^{*}(T) \ge \sum_{k=1}^{\infty} \mu^{*}(T \cap D_{k}) + \mu^{*}(T \setminus E)
+  \ge \mu^{*}(T \cap E) + \mu^{*}(T \setminus E).
+\]
+So $E \in \Mset$ by \cref{lem:lebesgue-caratheodory-null}, and \cref{def:ring-sigma-ring} is
+satisfied.
+\end{proof}
+
+\begin{lemma}[Elementary sets are measurable]\label{lem:lebesgue-elementary-measurable}
+$\mathcal{E} \subseteq \Mset$.
+\end{lemma}
+
+\begin{proof}
+Let $A \in \mathcal{E}$ and let $T$ satisfy $\mu^{*}(T) < \infty$. Given $\eps > 0$, choose open
+elementary sets $A_{n}$ covering $T$ with $\sum m(A_{n}) \le \mu^{*}(T) + \eps$
+(\cref{def:outer-measure}). Then $T \cap A \subseteq \bigcup (A_{n} \cap A)$ and
+$T \setminus A \subseteq \bigcup (A_{n} \setminus A)$, and the sets $A_{n} \cap A$, $A_{n} \setminus A$
+are elementary by \cref{lem:lebesgue-elementary-ring}. By \cref{thm:outer-measure-subadditive},
+\cref{thm:lebesgue-outer-elementary} and the additivity of $m$ (\cref{thm:lebesgue-volume-additive}),
+\[
+  \mu^{*}(T \cap A) + \mu^{*}(T \setminus A)
+  \le \sum_{n} \bigl( m(A_{n} \cap A) + m(A_{n} \setminus A) \bigr)
+  = \sum_{n} m(A_{n}) \le \mu^{*}(T) + \eps .
+\]
+Let $\eps \to 0$ and apply \cref{item:lebesgue-half-criterion} of \cref{lem:lebesgue-caratheodory-null}.
+\end{proof}
+
+\begin{theorem}[Lebesgue measure is countably additive]\label{thm:lebesgue-measure-countably-additive}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-mu-ca} $\mu$ is a nonnegative countably additive set function on the
+  $\sigma$-algebra $\Mset$.
+  \item\label{item:lebesgue-mu-extends} Every elementary set $A$ is measurable and $\mu(A) = m(A)$.
+  \item\label{item:lebesgue-open-closed} Every open set and every closed set in $\R^{p}$ is
+  measurable.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $E_{1}, E_{2}, \dots \in \Mset$ be pairwise disjoint with union $E$; then $E \in \Mset$ by
+\cref{thm:measurable-sigma-ring}. Taking $T = E$ in \eqref{eq:lebesgue-trace-additive} and using
+monotonicity,
+\[
+  \mu(E) \ge \mu(E_{1} \cup \dots \cup E_{n}) = \sum_{k=1}^{n} \mu(E_{k})
+\]
+for every $n$, so $\mu(E) \ge \sum_{k} \mu(E_{k})$. The reverse inequality is
+\cref{item:lebesgue-outer-subadd} of \cref{thm:outer-measure-subadditive}. Together with
+$\mu(\emptyset) = 0$ this is \cref{def:additive-set-function}.
+
+(b) is \cref{lem:lebesgue-elementary-measurable} together with \cref{thm:lebesgue-outer-elementary}.
+
+(c) An open set is a countable union of boxes by \cref{lem:lebesgue-open-boxes}, hence measurable by
+(b) and \cref{thm:measurable-sigma-ring}. A closed set is the complement of an open set
+(\cref{thm:open-iff-complement-closed}), hence measurable by \cref{item:lebesgue-complement} of
+\cref{lem:lebesgue-caratheodory-null}.
+\end{proof}
+
+\begin{remark}
+It follows that every set obtained from open sets by countably many unions, intersections and
+complements is measurable; these are the \emph{Borel sets}. Not every subset of $\R^{p}$ is
+measurable: using the axiom of choice one can pick one point from each coset of $\Q$ in $\R$ and
+show that the resulting set cannot satisfy \eqref{eq:lebesgue-caratheodory}. We omit this
+construction, which plays no role in what follows.
+\end{remark}
+
+\begin{example}[Countable sets are null]\label{ex:lebesgue-countable-null}
+Every countable set $E \subseteq \R^{p}$ (\cref{def:countable}) is measurable with $\mu(E) = 0$.
+Indeed, a single point $x$ is the closed box $\prod [x_{i}, x_{i}]$ of volume $0$, so
+$\mu^{*}(\set{x}) = 0$ by \cref{thm:lebesgue-outer-elementary}, and $\mu^{*}(E) = 0$ by
+\cref{thm:outer-measure-subadditive}; $E$ is measurable by \cref{lem:lebesgue-caratheodory-null}. In
+particular $\mu(\Q) = 0$ by \cref{cor:q-countable}, although $\Q$ is dense in $\R$
+(\cref{thm:q-dense}). Consequently the irrationals in $[0, 1]$ form a measurable set of measure
+$\mu([0, 1]) - \mu([0,1] \cap \Q) = 1$, by \cref{thm:lebesgue-measure-countably-additive} and
+\cref{item:lebesgue-difference} of \cref{thm:additive-props}.
+\end{example}
+
+\begin{example}[An uncountable null set]\label{ex:lebesgue-cantor-null}
+The Cantor set $P$ of \cref{ex:cantor-set} is the intersection of sets $E_{1} \supseteq E_{2} \supseteq \cdots$,
+where $E_{n}$ is the union of $2^{n}$ disjoint closed intervals of length $3^{-n}$. Each $E_{n}$ is
+elementary with $m(E_{n}) = (2/3)^{n}$ (\cref{thm:lebesgue-volume-additive}), so
+$\mu^{*}(P) \le (2/3)^{n}$ for all $n$ by \cref{thm:outer-measure-subadditive} and
+\cref{thm:lebesgue-outer-elementary}. Hence $\mu(P) = 0$, although $P$ is uncountable by
+\cref{thm:perfect-uncountable}. Measure zero is thus a much weaker condition than countability.
+\end{example}
+
+The next result says that a measurable set of finite measure is, up to small error, a compact set
+and also an open set. It is what connects measure theory to continuous functions later on.
+
+\begin{proposition}[Regularity of Lebesgue measure]\label{prop:lebesgue-regular}
+Let $E \in \Mset$ with $\mu(E) < \infty$, and let $\eps > 0$. There are a compact set $K$ and an open
+set $G$ with $K \subseteq E \subseteq G$ and $\mu(G \setminus K) < \eps$.
+\end{proposition}
+
+\begin{proof}
+By \cref{prop:lebesgue-outer-open} there is an open $G \supseteq E$ with $\mu(G) \le \mu(E) + \eps / 3$;
+$G$ is measurable (\cref{thm:lebesgue-measure-countably-additive}) and
+$\mu(G \setminus E) = \mu(G) - \mu(E) \le \eps / 3$ by \cref{item:lebesgue-difference} of
+\cref{thm:additive-props}.
+
+Let $B_{k} = [-k, k]^{p}$. The sets $E \cap B_{k}$ increase to $E$, so by
+\cref{item:lebesgue-cont-below,item:lebesgue-cont-above} of \cref{prop:lebesgue-continuity} (applied to
+the decreasing sets $E \setminus B_{k}$, whose intersection is empty) there is $k$ with
+$\mu(E \setminus B_{k}) < \eps / 3$. The measurable set $B_{k} \setminus E$ has finite measure, so, by the
+first paragraph, there is an open $U \supseteq B_{k} \setminus E$ with
+$\mu(U \setminus (B_{k} \setminus E)) < \eps / 3$. Let $K = B_{k} \setminus U = B_{k} \cap U^{c}$. It is
+closed (\cref{thm:open-iff-complement-closed,thm:union-intersection-open}) and bounded, hence compact by
+\cref{thm:heine-borel}, and $K \subseteq E$ because $U$ contains $B_{k} \setminus E$.
+
+If $x \in E \setminus K$, then either $x \notin B_{k}$, or $x \in B_{k} \cap E$ and $x \in U$, in which
+case $x \in U \setminus (B_{k} \setminus E)$. Hence
+$\mu(E \setminus K) \le \mu(E \setminus B_{k}) + \mu(U \setminus (B_{k} \setminus E)) < 2\eps/3$, and
+$\mu(G \setminus K) = \mu(G \setminus E) + \mu(E \setminus K) < \eps$ by
+\cref{thm:lebesgue-measure-countably-additive}.
+\end{proof}
+
+\section{Measure spaces and measurable functions}\label{sec:lebesgue-functions}
+
+The construction of the integral uses only the formal properties of $\mu$ established in
+\cref{thm:measurable-sigma-ring,thm:lebesgue-measure-countably-additive}. We therefore continue in an
+abstract setting, which costs nothing and covers other important examples.
+
+\begin{definition}[Measure spaces]\label{def:measure-space}
+A \emph{measure space} $(X, \Mset, \mu)$ consists of a set $X$, a $\sigma$-algebra $\Mset$ in $X$
+(\cref{def:ring-sigma-ring}), whose members are called \emph{measurable sets}, and a nonnegative
+countably additive set function $\mu \colon \Mset \to [0, +\infty]$
+(\cref{def:additive-set-function}), called a \emph{measure}. A property $P(x)$ holds \emph{almost
+everywhere} (a.e.) on $E \in \Mset$ if there is $N \in \Mset$ with $\mu(N) = 0$ such that $P(x)$ holds
+for every $x \in E \setminus N$.
+\end{definition}
+
+By \cref{thm:measurable-sigma-ring,thm:lebesgue-measure-countably-additive}, $(\R^{p}, \Mset, \mu)$ with
+Lebesgue measure is a measure space, and so is its restriction to any measurable $E \subseteq \R^{p}$.
+\Cref{thm:additive-props,prop:lebesgue-continuity} apply to every measure. From now on
+$(X, \Mset, \mu)$ denotes a measure space.
+
+\begin{example}[Counting measure]\label{ex:lebesgue-counting-measure}
+Let $X$ be any set, $\Mset$ the family of all its subsets, and $\mu(A)$ the number of elements of
+$A$ if $A$ is finite, $\mu(A) = +\infty$ otherwise. If the $A_{n}$ are disjoint with union $A$, and
+$A$ is finite, then only finitely many $A_{n}$ are nonempty and $\mu(A) = \sum \mu(A_{n})$ is a
+finite sum; if $A$ is infinite, then either some $A_{n}$ is infinite or infinitely many $A_{n}$ are
+nonempty, and both sides are $+\infty$. So $(X, \Mset, \mu)$ is a measure space in the sense of
+\cref{def:measure-space}. For $X = \set{1, 2, 3, \dots}$, the integrals defined below are sums of
+series (see the exercises).
+\end{example}
+
+\begin{definition}[Measurable functions]\label{def:measurable-function}
+Let $E \in \Mset$. A function $f \colon E \to \eR$ (\cref{def:extended-reals}) is
+\emph{measurable} if
+\[
+  \set{x \in E : f(x) > a} \in \Mset \quad\text{for every } a \in \R .
+\]
+\end{definition}
+
+\begin{theorem}[Equivalent conditions]\label{thm:measurable-equivalences}
+For $f \colon E \to \eR$ the following are equivalent, each condition being required for every
+real $a$:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-meas-gt} $\set{x \in E : f(x) > a} \in \Mset$;
+  \item\label{item:lebesgue-meas-ge} $\set{x \in E : f(x) \ge a} \in \Mset$;
+  \item\label{item:lebesgue-meas-lt} $\set{x \in E : f(x) < a} \in \Mset$;
+  \item\label{item:lebesgue-meas-le} $\set{x \in E : f(x) \le a} \in \Mset$.
+\end{enumerate}
+If $f$ is measurable, then also $\set{x \in E : \alpha < f(x) < \beta}$,
+$\set{x \in E : \alpha \le f(x) < \beta}$, $\set{f = +\infty}$ and $\set{f = -\infty}$ are measurable.
+\end{theorem}
+
+\begin{proof}
+By \cref{def:measure-space}, $\Mset$ is a $\sigma$-algebra, so it is closed under countable unions
+and intersections and under differences (\cref{def:ring-sigma-ring}). The identities
+\begin{align*}
+  \set{f \ge a} &= \bigcap_{n=1}^{\infty} \set{f > a - \tfrac{1}{n}}, &
+  \set{f < a} &= E \setminus \set{f \ge a}, \\
+  \set{f \le a} &= \bigcap_{n=1}^{\infty} \set{f < a + \tfrac{1}{n}}, &
+  \set{f > a} &= E \setminus \set{f \le a}
+\end{align*}
+(the first and third use \cref{thm:archimedean}) show (a)$\Rightarrow$(b)$\Rightarrow$(c)$\Rightarrow$(d)$\Rightarrow$(a).
+The remaining sets are intersections of sets of these four kinds, together with
+$\set{f = +\infty} = \bigcap_{n} \set{f > n}$ and $\set{f = -\infty} = \bigcap_{n} \set{f < -n}$.
+\end{proof}
+
+\begin{theorem}[Limits of measurable functions]\label{thm:measurable-limits}
+Let $f_{1}, f_{2}, \dots \colon E \to \eR$ be measurable. Then the functions
+\[
+  g = \sup_{n} f_{n}, \quad h = \inf_{n} f_{n}, \quad \limsup_{n \to \infty} f_{n}, \quad
+  \liminf_{n \to \infty} f_{n}
+\]
+(defined pointwise) are measurable. In particular, if $f_{n}(x) \to f(x)$ for every $x \in E$, then $f$
+is measurable.
+\end{theorem}
+
+\begin{proof}
+For real $a$, $g(x) > a$ exactly when $f_{n}(x) > a$ for some $n$ (\cref{def:sup}), so
+$\set{g > a} = \bigcup_{n} \set{f_{n} > a} \in \Mset$. Similarly
+$\set{h < a} = \bigcup_{n} \set{f_{n} < a}$, so $h$ is measurable by \cref{thm:measurable-equivalences}.
+By \cref{def:upper-lower-limits} and \cref{thm:limsup-props},
+$\limsup f_{n} = \inf_{m} \sup_{n \ge m} f_{n}$ and $\liminf f_{n} = \sup_{m} \inf_{n \ge m} f_{n}$,
+so these are measurable by what was just shown. If $f_{n}(x) \to f(x)$ for all $x$, then
+$f = \limsup f_{n}$.
+\end{proof}
+
+\begin{theorem}[Continuous functions of measurable functions]\label{thm:measurable-composition}
+Let $f, g \colon E \to \R$ be measurable and let $F \colon \R^{2} \to \R$ be continuous. Then
+$h(x) = F(f(x), g(x))$ is measurable on $E$. In particular $\phi \circ f$ is measurable for every
+continuous $\phi \colon \R \to \R$.
+\end{theorem}
+
+\begin{proof}
+Fix $a \in \R$. The set $V = \set{(s, t) \in \R^{2} : F(s, t) > a}$ is the inverse image of the open
+interval $(a, \infty)$ under $F$, hence open by \cref{thm:continuous-preimage-open}. By
+\cref{lem:lebesgue-open-boxes}, $V = \bigcup_{k} Q_{k}$ for countably many open boxes
+$Q_{k} = (\alpha_{k}, \beta_{k}) \times (\gamma_{k}, \delta_{k})$. Therefore
+\[
+  \set{h > a} = \bigcup_{k} \bigl( \set{\alpha_{k} < f < \beta_{k}} \cap \set{\gamma_{k} < g < \delta_{k}} \bigr),
+\]
+which is in $\Mset$ by \cref{thm:measurable-equivalences} and \cref{def:ring-sigma-ring}. For the last
+statement take $F(s, t) = \phi(s)$, which is continuous on $\R^{2}$ (\cref{thm:continuous-components,thm:composition-continuous}).
+\end{proof}
+
+\begin{corollary}[Algebra of measurable functions]\label{cor:lebesgue-measurable-algebra}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-alg-real} If $f, g \colon E \to \R$ are measurable and $c \in \R$, then
+  $f + g$, $fg$, $cf$ and $\abs{f}$ are measurable.
+  \item\label{item:lebesgue-alg-max} If $f, g \colon E \to \eR$ are measurable, then $\max(f, g)$,
+  $\min(f, g)$, $f^{+} = \max(f, 0)$, $f^{-} = -\min(f, 0)$ and $\abs{f} = f^{+} + f^{-}$ are
+  measurable.
+  \item\label{item:lebesgue-alg-restrict} If $f$ is measurable on $E$ and $A \in \Mset$,
+  $A \subseteq E$, then $f$ restricted to $A$ is measurable, and $f \chi_{A}$ is measurable on $E$
+  when $f$ is real-valued (here $\chi_{A}$ is the indicator function of $A$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Apply \cref{thm:measurable-composition} with $F(s, t) = s + t$, $st$, $cs$, $\abs{s}$, which are
+continuous by \cref{thm:continuous-algebra}. (b) $\set{\max(f, g) > a} = \set{f > a} \cup \set{g > a}$
+and $\set{\min(f, g) > a} = \set{f > a} \cap \set{g > a}$; the constant $0$ is measurable, and
+$-\min(f, 0) = \max(-f, 0)$ where $\set{-f > a} = \set{f < -a}$ (\cref{thm:measurable-equivalences}).
+For $\abs{f}$ note $\set{\abs{f} > a} = \set{f^{+} > a} \cup \set{f^{-} > a}$ for $a \ge 0$.
+(c) $\set{x \in A : f(x) > a} = A \cap \set{f > a}$, and $\set{f \chi_{A} > a}$ equals
+$A \cap \set{f > a}$ or $(A \cap \set{f > a}) \cup (E \setminus A)$ according as $a \ge 0$ or $a < 0$.
+\end{proof}
+
+\begin{example}[Sources of measurable functions]\label{ex:lebesgue-continuous-measurable}
+\begin{enumerate}[label=(\alph*)]
+  \item The indicator $\chi_{A}$ of a set $A \subseteq X$ is measurable exactly when $A \in \Mset$,
+  because $\set{\chi_{A} > a}$ is $\emptyset$, $A$ or $X$.
+  \item\label{item:lebesgue-cont-meas} Let $E \subseteq \R^{p}$ be Lebesgue measurable and
+  $f \colon E \to \R$ continuous. Then $\set{f > a}$ is open relative to $E$
+  (\cref{thm:continuous-preimage-open}), so it equals $E \cap V$ for some open $V$ by
+  \cref{thm:relative-open}, and it is measurable by \cref{thm:lebesgue-measure-countably-additive} and
+  \cref{lem:lebesgue-algebra}. So continuous functions are Lebesgue measurable.
+  \item A monotonic $f \colon (a, b) \to \R$ is Lebesgue measurable, because each set
+  $\set{f > a}$ is an interval (possibly empty), hence an elementary set.
+  \item The function equal to $1$ on $\Q$ and $0$ elsewhere is measurable, by (a) and
+  \cref{ex:lebesgue-countable-null}, although it is discontinuous everywhere.
+\end{enumerate}
+\end{example}
+
+Simple functions play the role that step functions play for the Riemann integral, with one
+crucial difference: their level sets may be arbitrary measurable sets.
+
+\begin{definition}[Simple functions]\label{def:simple-function}
+A function $s$ on $E \in \Mset$ is \emph{simple} if it is real-valued and takes only finitely many
+values. If $c_{1}, \dots, c_{n}$ are its distinct values and $E_{i} = \set{x \in E : s(x) = c_{i}}$, then
+\[
+  s = \sum_{i=1}^{n} c_{i} \chi_{E_{i}},
+\]
+which we call the \emph{canonical representation} of $s$. A simple $s$ is measurable exactly when all
+the $E_{i}$ are measurable.
+\end{definition}
+
+The last sentence holds because $\set{s > a}$ is the union of those $E_{i}$ with $c_{i} > a$, while
+$E_{i} = \set{s \ge c_{i}} \setminus \set{s > c_{i}}$ (\cref{thm:measurable-equivalences}).
+
+\begin{theorem}[Approximation by simple functions]\label{thm:simple-approximation}
+Let $f \colon E \to [0, +\infty]$ be measurable. There are measurable simple functions $s_{n}$ on $E$
+with
+\[
+  0 \le s_{1} \le s_{2} \le \cdots \le f \quad\text{and}\quad s_{n}(x) \to f(x) \text{ for every } x \in E .
+\]
+If $f$ is bounded, the convergence is uniform on $E$. A real measurable $f$ is the pointwise limit
+of measurable simple functions $s_{n}$ with $\abs{s_{n}} \le \abs{f}$.
+\end{theorem}
+
+\begin{proof}
+For $t \ge 0$ let $\lfloor t \rfloor$ be the largest integer not exceeding $t$; it exists by
+\cref{thm:archimedean}. Define
+\[
+  s_{n}(x) = \min\bigl(n,\ 2^{-n} \lfloor 2^{n} f(x) \rfloor \bigr), \qquad s_{n}(x) = n \text{ if } f(x) = +\infty .
+\]
+The values of $s_{n}$ are the numbers $j 2^{-n}$ with $0 \le j \le n 2^{n}$. The level set where
+$s_{n} = j 2^{-n}$ is $\set{j 2^{-n} \le f < (j+1) 2^{-n}}$ for $j < n 2^{n}$ and $\set{f \ge n}$ for
+$j = n 2^{n}$; these are measurable by \cref{thm:measurable-equivalences}, so $s_{n}$ is a measurable
+simple function (\cref{def:simple-function}).
+
+Clearly $0 \le s_{n} \le f$. Since $2 \lfloor t \rfloor \le \lfloor 2t \rfloor$, we have
+$2^{-n} \lfloor 2^{n} f \rfloor \le 2^{-n-1} \lfloor 2^{n+1} f \rfloor$, and therefore
+$s_{n} \le s_{n+1}$. If $f(x) = +\infty$ then $s_{n}(x) = n \to \infty$. If $f(x) < \infty$ and
+$n > f(x)$, then $s_{n}(x) = 2^{-n} \lfloor 2^{n} f(x) \rfloor$ and
+\begin{equation}\label{eq:lebesgue-dyadic-error}
+  0 \le f(x) - s_{n}(x) < 2^{-n}.
+\end{equation}
+So $s_{n}(x) \to f(x)$. If $f \le M$ on $E$, then \eqref{eq:lebesgue-dyadic-error} holds for all $x$ as
+soon as $n > M$, which is uniform convergence (\cref{def:uniform}).
+
+For real $f$, apply this to $f^{+}$ and $f^{-}$ (measurable by \cref{cor:lebesgue-measurable-algebra}),
+obtaining $s_{n}' \to f^{+}$ and $s_{n}'' \to f^{-}$, and take $s_{n} = s_{n}' - s_{n}''$. At each point one
+of $f^{+}, f^{-}$ vanishes, hence so does the corresponding approximant, and $\abs{s_{n}} \le \abs{f}$.
+\end{proof}
+
+\section{The Lebesgue integral}\label{sec:lebesgue-integration}
+
+We define the integral in three steps: for nonnegative simple functions by an explicit formula, for
+nonnegative measurable functions by approximation from below, and for general functions by splitting
+into positive and negative parts. Throughout, $0 \cdot (+\infty) = 0$.
+
+\begin{definition}[The Lebesgue integral]\label{def:lebesgue-integral}
+Let $E \in \Mset$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-int-simple} If $s = \sum_{i} c_{i} \chi_{E_{i}}$ is a nonnegative measurable
+  simple function on $E$ in canonical representation and $A \in \Mset$, $A \subseteq E$, put
+  \[
+    I_{A}(s) = \sum_{i=1}^{n} c_{i}\, \mu(A \cap E_{i}).
+  \]
+  \item\label{item:lebesgue-int-nonneg} If $f \colon E \to [0, +\infty]$ is measurable, its
+  \emph{integral} over $E$ is
+  \[
+    \int_{E} f \, \dd\mu = \sup \bigl\{ I_{E}(s) : s \text{ measurable simple},\ 0 \le s \le f \text{ on } E \bigr\}
+    \in [0, +\infty].
+  \]
+  \item\label{item:lebesgue-int-general} A measurable $f \colon E \to \eR$ is \emph{integrable}
+  (in the sense of Lebesgue) on $E$, written $f \in \mathcal{L}(\mu)$ on $E$, if
+  $\int_{E} f^{+} \, \dd\mu$ and $\int_{E} f^{-} \, \dd\mu$ are both finite; then
+  \[
+    \int_{E} f \, \dd\mu = \int_{E} f^{+} \, \dd\mu - \int_{E} f^{-} \, \dd\mu .
+  \]
+\end{enumerate}
+For $A \in \Mset$ with $A \subseteq E$, $\int_{A} f \, \dd\mu$ means the integral of the restriction of
+$f$ to $A$ (measurable by \cref{cor:lebesgue-measurable-algebra}). For Lebesgue measure on $\R^{p}$ we
+also write $\int_{E} f \, \dd x$.
+\end{definition}
+
+\begin{lemma}[Integrals of simple functions]\label{lem:lebesgue-simple-integral}
+Let $s, t$ be nonnegative measurable simple functions on $E$ and $A \in \Mset$, $A \subseteq E$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-simple-any-rep} If $s = \sum_{k=1}^{N} a_{k} \chi_{D_{k}}$ where the
+  $D_{k} \in \Mset$ are pairwise disjoint with union $E$ (the $a_{k} \ge 0$ need not be distinct),
+  then $I_{A}(s) = \sum_{k} a_{k} \mu(A \cap D_{k})$.
+  \item\label{item:lebesgue-simple-linear} $I_{A}(s + t) = I_{A}(s) + I_{A}(t)$ and
+  $I_{A}(cs) = c I_{A}(s)$ for $c \ge 0$.
+  \item\label{item:lebesgue-simple-monotone} If $s \le t$ on $A$, then $I_{A}(s) \le I_{A}(t)$.
+  \item\label{item:lebesgue-simple-ca} The function $A \mapsto I_{A}(s)$ is countably additive on the
+  measurable subsets of $E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $c_{i}$ and $E_{i}$ be as in the canonical representation. Since the $D_{k}$ partition $E$ and
+$s = a_{k}$ on $D_{k}$, the set $A \cap E_{i}$ is the disjoint union of the sets $A \cap D_{k}$ with
+$a_{k} = c_{i}$. By \cref{item:lebesgue-finite-add} of \cref{thm:additive-props},
+$c_{i} \mu(A \cap E_{i}) = \sum_{k : a_{k} = c_{i}} a_{k} \mu(A \cap D_{k})$; sum over $i$ and compare with
+\cref{def:lebesgue-integral}.
+
+(b) Let $s = \sum a_{i} \chi_{A_{i}}$ and $t = \sum b_{j} \chi_{B_{j}}$ be canonical. The sets
+$A_{i} \cap B_{j}$ are measurable, pairwise disjoint, cover $E$, and $s + t = a_{i} + b_{j}$ on
+$A_{i} \cap B_{j}$. By (a) and finite additivity,
+\begin{align*}
+  I_{A}(s + t) &= \sum_{i, j} (a_{i} + b_{j}) \mu(A \cap A_{i} \cap B_{j}) \\
+  &= \sum_{i} a_{i} \mu(A \cap A_{i}) + \sum_{j} b_{j} \mu(A \cap B_{j}) = I_{A}(s) + I_{A}(t).
+\end{align*}
+The statement about $cs$ is immediate from (a).
+
+(c) With the same notation, if $A \cap A_{i} \cap B_{j} \ne \emptyset$ then $a_{i} \le b_{j}$, so
+$a_{i} \mu(A \cap A_{i} \cap B_{j}) \le b_{j} \mu(A \cap A_{i} \cap B_{j})$ for all $i, j$. Summing and using (a)
+gives $I_{A}(s) \le I_{A}(t)$.
+
+(d) Each map $A \mapsto c_{i} \mu(A \cap E_{i})$ is countably additive because $\mu$ is
+(\cref{def:measure-space}), and a finite sum of countably additive nonnegative set functions is
+countably additive, since convergent series of nonnegative terms may be added termwise.
+\end{proof}
+
+\begin{theorem}[Basic properties of the integral]\label{thm:lebesgue-integral-props}
+Let $E \in \Mset$ and let $f, g$ be measurable on $E$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-int-consistent} If $s \ge 0$ is a measurable simple function, then
+  $\int_{A} s \, \dd\mu = I_{A}(s)$ for $A \subseteq E$ measurable.
+  \item\label{item:lebesgue-int-monotone} If $0 \le f \le g$ on $E$, then
+  $\int_{E} f \, \dd\mu \le \int_{E} g \, \dd\mu$. If $f, g \in \mathcal{L}(\mu)$ on $E$ and $f \le g$,
+  the same inequality holds.
+  \item\label{item:lebesgue-int-set-monotone} If $f \ge 0$ and $A \subseteq E$ is measurable, then
+  $\int_{A} f \, \dd\mu \le \int_{E} f \, \dd\mu$. If $f \in \mathcal{L}(\mu)$ on $E$, then
+  $f \in \mathcal{L}(\mu)$ on $A$.
+  \item\label{item:lebesgue-int-null} If $\mu(E) = 0$, then $f \in \mathcal{L}(\mu)$ on $E$ and
+  $\int_{E} f \, \dd\mu = 0$.
+  \item\label{item:lebesgue-int-scalar} If $f \ge 0$ and $c \in [0, \infty)$, then
+  $\int_{E} cf \, \dd\mu = c \int_{E} f \, \dd\mu$. If $f \in \mathcal{L}(\mu)$ on $E$ and $c \in \R$,
+  then $cf \in \mathcal{L}(\mu)$ on $E$ with the same formula.
+  \item\label{item:lebesgue-int-bounded} If $\mu(E) < \infty$ and $\abs{f} \le M$ on $E$, then
+  $f \in \mathcal{L}(\mu)$ on $E$ and $\abs{\int_{E} f \, \dd\mu} \le M \mu(E)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) If $t$ is measurable simple with $0 \le t \le s$, then $I_{A}(t) \le I_{A}(s)$ by
+\cref{item:lebesgue-simple-monotone} of \cref{lem:lebesgue-simple-integral}, and $t = s$ is
+admissible in \cref{item:lebesgue-int-nonneg} of \cref{def:lebesgue-integral}; so the supremum is
+$I_{A}(s)$.
+
+(b) For nonnegative $f \le g$, every simple $s$ admissible for $f$ is admissible for $g$
+(\cref{def:sup}). If $f, g \in \mathcal{L}(\mu)$ and $f \le g$, then $f^{+} \le g^{+}$ and
+$g^{-} \le f^{-}$, so $\int f^{+} - \int f^{-} \le \int g^{+} - \int g^{-}$.
+
+(c) For simple $0 \le s \le f$, $I_{A}(s) \le I_{E}(s)$ by \cref{item:lebesgue-monotone} of
+\cref{thm:additive-props}, and the restriction of $s$ to $A$ is admissible for $\int_{A} f$; every
+admissible simple function on $A$ arises this way after extending it by $0$. Taking suprema gives the
+inequality, and the second statement follows by applying it to $f^{+}$ and $f^{-}$.
+
+(d) Every $I_{E}(s)$ vanishes because $\mu(E \cap E_{i}) = 0$, so $\int_{E} f^{\pm} \, \dd\mu = 0$.
+
+(e) For $c > 0$, $s \mapsto cs$ is a bijection between simple functions below $f$ and those below
+$cf$, and $I_{E}(cs) = c I_{E}(s)$ by \cref{lem:lebesgue-simple-integral}. The case $c = 0$ is
+trivial. For $f \in \mathcal{L}(\mu)$ and $c < 0$ use $(cf)^{+} = \abs{c} f^{-}$ and
+$(cf)^{-} = \abs{c} f^{+}$.
+
+(f) $0 \le f^{\pm} \le M$, so by (b) and (a) $\int_{E} f^{\pm} \le I_{E}(M) = M \mu(E) < \infty$. Hence
+$f \in \mathcal{L}(\mu)$ and $\abs{\int f} \le \max(\int f^{+}, \int f^{-}) \le M \mu(E)$.
+\end{proof}
+
+\begin{theorem}[The integral as a set function]\label{thm:integral-countably-additive}
+Let $f$ be measurable on $X$, and suppose either $f \ge 0$ or $f \in \mathcal{L}(\mu)$ on $X$. Then
+\[
+  \phi(A) = \int_{A} f \, \dd\mu \qquad (A \in \Mset)
+\]
+is countably additive on $\Mset$.
+\end{theorem}
+
+\begin{proof}
+Let $f \ge 0$, and let $A$ be the union of disjoint measurable sets $A_{n}$. If $s$ is measurable simple
+with $0 \le s \le f$, then by \cref{item:lebesgue-simple-ca} of \cref{lem:lebesgue-simple-integral} and
+\cref{thm:lebesgue-integral-props},
+\[
+  I_{A}(s) = \sum_{n} I_{A_{n}}(s) \le \sum_{n} \phi(A_{n}),
+\]
+and taking the supremum over $s$ gives $\phi(A) \le \sum_{n} \phi(A_{n})$.
+
+For the reverse inequality, note first that $\phi(A) \ge \phi(A_{n})$ by
+\cref{item:lebesgue-int-set-monotone} of \cref{thm:lebesgue-integral-props}, so we may assume every
+$\phi(A_{n})$ is finite. Fix $N$ and $\eps > 0$, and choose measurable simple $s_{k}$ with
+$0 \le s_{k} \le f$ and $I_{A_{k}}(s_{k}) \ge \phi(A_{k}) - \eps / N$ for $k = 1, \dots, N$. The function
+$s = \max(s_{1}, \dots, s_{N})$ is simple, measurable (\cref{cor:lebesgue-measurable-algebra}), and
+satisfies $0 \le s \le f$. Using \cref{lem:lebesgue-simple-integral} and
+\cref{thm:lebesgue-integral-props},
+\[
+  \phi(A) \ge \phi(A_{1} \cup \dots \cup A_{N}) \ge \sum_{k=1}^{N} I_{A_{k}}(s)
+  \ge \sum_{k=1}^{N} I_{A_{k}}(s_{k}) \ge \sum_{k=1}^{N} \phi(A_{k}) - \eps .
+\]
+Letting $\eps \to 0$ and then $N \to \infty$ gives $\phi(A) \ge \sum \phi(A_{n})$. Also $\phi(\emptyset) = 0$.
+
+If $f \in \mathcal{L}(\mu)$, the set functions $\phi^{\pm}(A) = \int_{A} f^{\pm} \, \dd\mu$ are countably
+additive by the first part and finite by \cref{item:lebesgue-int-set-monotone} of
+\cref{thm:lebesgue-integral-props}, so $\phi = \phi^{+} - \phi^{-}$ is countably additive, since
+the difference of two convergent series converges to the difference of the sums
+(\cref{thm:limit-algebra}).
+\end{proof}
+
+\begin{corollary}[Null sets do not matter]\label{cor:lebesgue-null-sets-ignored}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-null-remove} If $A \subseteq E$ are measurable, $\mu(E \setminus A) = 0$,
+  and $f \ge 0$ or $f \in \mathcal{L}(\mu)$ on $E$, then $\int_{A} f \, \dd\mu = \int_{E} f \, \dd\mu$.
+  \item\label{item:lebesgue-null-ae} If $f$ and $g$ are measurable on $E$ and $f = g$ a.e. on $E$,
+  then $\int_{E} f \, \dd\mu = \int_{E} g \, \dd\mu$ when $f, g \ge 0$; and $f \in \mathcal{L}(\mu)$ on $E$
+  if and only if $g \in \mathcal{L}(\mu)$ on $E$, with equal integrals.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) By \cref{thm:integral-countably-additive} (applied to $f$ extended by $0$ outside $E$, which is
+measurable by \cref{cor:lebesgue-measurable-algebra} and has the same integrals), $\int_{E} f = \int_{A} f + \int_{E \setminus A} f$,
+and the last term vanishes by \cref{item:lebesgue-int-null} of \cref{thm:lebesgue-integral-props}.
+
+(b) Let $N \in \Mset$ with $\mu(N) = 0$ and $f = g$ on $E \setminus N$ (\cref{def:measure-space}). Apply (a)
+with $A = E \setminus N$ to $f^{\pm}$ and $g^{\pm}$, which agree on $A$.
+\end{proof}
+
+We come to the first of the great convergence theorems. Its hypotheses are remarkably weak: no
+uniformity and no bound are required, only monotonicity.
+
+\begin{theorem}[Monotone convergence theorem]\label{thm:monotone-convergence}
+Let $E \in \Mset$ and let $f_{n} \colon E \to [0, +\infty]$ be measurable with
+\[
+  0 \le f_{1}(x) \le f_{2}(x) \le \cdots, \qquad f_{n}(x) \to f(x) \quad (x \in E).
+\]
+Then $f$ is measurable and $\int_{E} f_{n} \, \dd\mu \to \int_{E} f \, \dd\mu$.
+\end{theorem}
+
+\begin{proof}
+$f$ is measurable by \cref{thm:measurable-limits}. By \cref{item:lebesgue-int-monotone} of
+\cref{thm:lebesgue-integral-props} the integrals $\int_{E} f_{n}$ increase and are at most $\int_{E} f$;
+by \cref{thm:monotone-sequence} (in $\eR$) they tend to some $\alpha \le \int_{E} f$.
+
+Let $s = \sum c_{i} \chi_{E_{i}}$ be measurable simple with $0 \le s \le f$, and let $0 < c < 1$. The sets
+\[
+  B_{n} = \set{x \in E : f_{n}(x) \ge c\, s(x)} = \bigcup_{i} \bigl( E_{i} \cap \set{f_{n} \ge c c_{i}} \bigr)
+\]
+are measurable (\cref{thm:measurable-equivalences}) and increase with $n$. Every $x \in E$ lies in some
+$B_{n}$: if $s(x) = 0$ this is clear, and if $s(x) > 0$ then $c\, s(x) < s(x) \le f(x)$, so
+$f_{n}(x) \ge c\, s(x)$ for large $n$. By \cref{thm:lebesgue-integral-props},
+\[
+  \int_{E} f_{n} \, \dd\mu \ge \int_{B_{n}} f_{n} \, \dd\mu \ge \int_{B_{n}} c s \, \dd\mu = c\, I_{B_{n}}(s).
+\]
+By \cref{thm:integral-countably-additive} (or directly \cref{lem:lebesgue-simple-integral}) and
+\cref{item:lebesgue-cont-below} of \cref{prop:lebesgue-continuity}, $I_{B_{n}}(s) \to I_{E}(s)$. Hence
+$\alpha \ge c\, I_{E}(s)$. Letting $c \to 1$ and taking the supremum over $s$ gives
+$\alpha \ge \int_{E} f \, \dd\mu$ (\cref{def:lebesgue-integral}).
+\end{proof}
+
+\begin{theorem}[Linearity of the integral]\label{thm:integral-linear}
+Let $E \in \Mset$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-lin-nonneg} If $f, g \colon E \to [0, +\infty]$ are measurable, then
+  $\int_{E} (f + g) \, \dd\mu = \int_{E} f \, \dd\mu + \int_{E} g \, \dd\mu$.
+  \item\label{item:lebesgue-lin-general} If $f, g \colon E \to \R$ belong to $\mathcal{L}(\mu)$ on $E$
+  and $a, b \in \R$, then $af + bg \in \mathcal{L}(\mu)$ on $E$ and
+  \[
+    \int_{E} (af + bg) \, \dd\mu = a \int_{E} f \, \dd\mu + b \int_{E} g \, \dd\mu .
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By \cref{thm:simple-approximation} choose measurable simple $s_{n} \uparrow f$ and $t_{n} \uparrow g$.
+Then $s_{n} + t_{n}$ are measurable simple and increase to $f + g$, and
+$\int (s_{n} + t_{n}) = \int s_{n} + \int t_{n}$ by \cref{lem:lebesgue-simple-integral} and
+\cref{item:lebesgue-int-consistent} of \cref{thm:lebesgue-integral-props}. Three applications of
+\cref{thm:monotone-convergence} give the result.
+
+(b) By \cref{item:lebesgue-int-scalar} of \cref{thm:lebesgue-integral-props} it suffices to treat
+$a = b = 1$. Let $h = f + g$, measurable by \cref{cor:lebesgue-measurable-algebra}. Since
+$h^{+} \le f^{+} + g^{+}$ and $h^{-} \le f^{-} + g^{-}$, part (a) and
+\cref{item:lebesgue-int-monotone} of \cref{thm:lebesgue-integral-props} show
+$\int h^{\pm} < \infty$, so $h \in \mathcal{L}(\mu)$. From $h^{+} - h^{-} = f^{+} - f^{-} + g^{+} - g^{-}$ we
+get $h^{+} + f^{-} + g^{-} = h^{-} + f^{+} + g^{+}$, all terms nonnegative. Integrating with (a),
+\[
+  \int h^{+} + \int f^{-} + \int g^{-} = \int h^{-} + \int f^{+} + \int g^{+},
+\]
+and since every term is finite we may rearrange to $\int h = \int f + \int g$.
+\end{proof}
+
+\begin{corollary}[Termwise integration of nonnegative series]\label{cor:lebesgue-series}
+If $f_{n} \colon E \to [0, +\infty]$ are measurable and $f(x) = \sum_{n=1}^{\infty} f_{n}(x)$, then
+$\int_{E} f \, \dd\mu = \sum_{n=1}^{\infty} \int_{E} f_{n} \, \dd\mu$.
+\end{corollary}
+
+\begin{proof}
+The partial sums $g_{N} = f_{1} + \dots + f_{N}$ are measurable: if $s_{n}^{(k)} \uparrow f_{k}$ are the
+simple functions of \cref{thm:simple-approximation}, then $s_{n}^{(1)} + \dots + s_{n}^{(N)} \to g_{N}$, and
+\cref{thm:measurable-limits} applies. They increase to $f$ (\cref{def:series}). By \cref{item:lebesgue-lin-nonneg} of \cref{thm:integral-linear},
+$\int g_{N} = \sum_{n \le N} \int f_{n}$; let $N \to \infty$ using \cref{thm:monotone-convergence}.
+\end{proof}
+
+\begin{proposition}[Absolute integrability]\label{prop:lebesgue-absolute}
+Let $f$ be measurable on $E$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-abs-iff} $f \in \mathcal{L}(\mu)$ on $E$ if and only if
+  $\abs{f} \in \mathcal{L}(\mu)$ on $E$, and then $\abs{\int_{E} f \, \dd\mu} \le \int_{E} \abs{f} \, \dd\mu$.
+  \item\label{item:lebesgue-abs-compare} If $\abs{f} \le g$ on $E$ with $g \in \mathcal{L}(\mu)$ on $E$,
+  then $f \in \mathcal{L}(\mu)$ on $E$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\abs{f} = f^{+} + f^{-}$, so by \cref{item:lebesgue-lin-nonneg} of \cref{thm:integral-linear}
+$\int \abs{f} = \int f^{+} + \int f^{-}$, which is finite exactly when both terms are
+(\cref{def:lebesgue-integral}). Then
+$\abs{\int f} = \abs{\int f^{+} - \int f^{-}} \le \int f^{+} + \int f^{-} = \int \abs{f}$.
+(b) $f^{\pm} \le \abs{f} \le g$, so $\int f^{\pm} \le \int g < \infty$ by
+\cref{thm:lebesgue-integral-props}.
+\end{proof}
+
+The Lebesgue integral is thus an \emph{absolute} integral: unlike improper Riemann integrals or
+conditionally convergent series (\cref{thm:riemann-rearrangement}), cancellation never rescues a
+function whose absolute value has infinite integral.
+
+\begin{lemma}[Chebyshev's inequality]\label{lem:lebesgue-chebyshev}
+Let $f \colon E \to [0, +\infty]$ be measurable and $t > 0$. Then
+\[
+  \mu\bigl(\set{x \in E : f(x) \ge t}\bigr) \le \frac{1}{t} \int_{E} f \, \dd\mu .
+\]
+Consequently: if $\int_{E} f \, \dd\mu = 0$, then $f = 0$ a.e. on $E$; and if
+$\int_{E} f \, \dd\mu < \infty$, then $f < \infty$ a.e. on $E$.
+\end{lemma}
+
+\begin{proof}
+Let $A_{t} = \set{f \ge t}$, measurable by \cref{thm:measurable-equivalences}. Then
+$t \chi_{A_{t}} \le f$ on $E$, so \cref{thm:lebesgue-integral-props} gives
+$t \mu(A_{t}) = I_{E}(t \chi_{A_{t}}) \le \int_{E} f$. If $\int f = 0$, every $A_{1/n}$ is null, and so is
+$\set{f > 0} = \bigcup_{n} A_{1/n}$ by \cref{item:lebesgue-countable-subadd} of
+\cref{prop:lebesgue-continuity}. If $\int f < \infty$, then
+$\mu(\set{f = \infty}) \le \mu(A_{n}) \le n^{-1} \int f$ for all $n$, so $\set{f = \infty}$ is null.
+\end{proof}
+
+\begin{remark}
+By \cref{lem:lebesgue-chebyshev} a function in $\mathcal{L}(\mu)$ is finite a.e., and by
+\cref{cor:lebesgue-null-sets-ignored} redefining it to be $0$ on the null set where it is infinite
+changes no integral. So we lose nothing by assuming, as in \cref{thm:integral-linear}, that integrable
+functions are real-valued. Similarly, hypotheses of the convergence theorems that hold only a.e. can
+be arranged to hold everywhere by deleting a null set.
+\end{remark}
+
+\begin{theorem}[Fatou's lemma]\label{thm:fatou}
+If $f_{n} \colon E \to [0, +\infty]$ are measurable, then
+\[
+  \int_{E} \liminf_{n \to \infty} f_{n} \, \dd\mu \le \liminf_{n \to \infty} \int_{E} f_{n} \, \dd\mu .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $g_{n} = \inf_{k \ge n} f_{k}$. These are measurable (\cref{thm:measurable-limits}), nonnegative,
+increasing, and converge to $\liminf f_{n}$ by \cref{def:upper-lower-limits} and \cref{thm:limsup-props}.
+Since $g_{n} \le f_{k}$ for $k \ge n$, \cref{thm:lebesgue-integral-props} gives
+$\int g_{n} \le \inf_{k \ge n} \int f_{k}$. Applying \cref{thm:monotone-convergence} to $g_{n}$,
+\[
+  \int_{E} \liminf f_{n} = \lim_{n \to \infty} \int_{E} g_{n}
+  \le \lim_{n \to \infty} \inf_{k \ge n} \int_{E} f_{k} = \liminf_{n \to \infty} \int_{E} f_{n}. \qedhere
+\]
+\end{proof}
+
+\begin{example}[Strict inequality in Fatou's lemma]\label{ex:lebesgue-fatou-strict}
+On $\R$ with Lebesgue measure, let $f_{n} = \chi_{[n, n+1]}$. Each $f_{n}$ has integral $1$
+(\cref{thm:lebesgue-integral-props,thm:lebesgue-measure-countably-additive}), but $f_{n}(x) \to 0$ for
+every $x$, so the left side of \cref{thm:fatou} is $0$. The mass ``escapes to infinity''. Similarly
+$g_{n} = n \chi_{(0, 1/n)}$ has integral $1$ and tends to $0$ pointwise; here the mass concentrates
+at a point. Compare \cref{ex:pointwise-pitfalls}. Neither sequence is monotone, and neither is
+dominated by an integrable function, so the next theorem does not apply.
+\end{example}
+
+\begin{theorem}[Dominated convergence theorem]\label{thm:dominated-convergence}
+Let $f_{n} \colon E \to \R$ be measurable with $f_{n}(x) \to f(x)$ for every $x \in E$. Suppose there
+is $g \in \mathcal{L}(\mu)$ on $E$, real-valued, with $\abs{f_{n}} \le g$ on $E$ for all $n$. Then
+$f \in \mathcal{L}(\mu)$ on $E$,
+\[
+  \lim_{n \to \infty} \int_{E} \abs{f_{n} - f} \, \dd\mu = 0, \quad\text{and}\quad
+  \lim_{n \to \infty} \int_{E} f_{n} \, \dd\mu = \int_{E} f \, \dd\mu .
+\]
+\end{theorem}
+
+\begin{proof}
+$f$ is measurable by \cref{thm:measurable-limits}, and $\abs{f} \le g$, so $f \in \mathcal{L}(\mu)$ by
+\cref{item:lebesgue-abs-compare} of \cref{prop:lebesgue-absolute}. The functions
+$h_{n} = 2g - \abs{f_{n} - f}$ are measurable (\cref{cor:lebesgue-measurable-algebra}), nonnegative,
+and tend to $2g$. By \cref{thm:fatou} and \cref{thm:integral-linear},
+\[
+  \int_{E} 2g \le \liminf_{n \to \infty} \int_{E} \bigl(2g - \abs{f_{n} - f}\bigr)
+  = \int_{E} 2g - \limsup_{n \to \infty} \int_{E} \abs{f_{n} - f}.
+\]
+As $\int 2g$ is finite, $\limsup \int \abs{f_{n} - f} \le 0$, which proves the first limit. The second
+follows because $\abs{\int f_{n} - \int f} \le \int \abs{f_{n} - f}$ by
+\cref{thm:integral-linear,prop:lebesgue-absolute}.
+\end{proof}
+
+\begin{corollary}[Bounded convergence]\label{cor:lebesgue-bounded-convergence}
+If $\mu(E) < \infty$, the $f_{n}$ are measurable on $E$, $\abs{f_{n}} \le M$, and $f_{n} \to f$ pointwise
+on $E$, then $\int_{E} f_{n} \, \dd\mu \to \int_{E} f \, \dd\mu$.
+\end{corollary}
+
+\begin{proof}
+The constant $M$ belongs to $\mathcal{L}(\mu)$ on $E$ by \cref{item:lebesgue-int-bounded} of
+\cref{thm:lebesgue-integral-props}; apply \cref{thm:dominated-convergence} with $g = M$.
+\end{proof}
+
+\begin{remark}
+\Cref{cor:lebesgue-bounded-convergence} should be compared with \cref{thm:uniform-integration}: for
+Riemann integrals one needs uniform convergence to pass to the limit, while for Lebesgue integrals a
+uniform bound suffices. The difference is not only technical. In the Riemann theory the limit
+function may fail to be integrable at all, as the next section illustrates.
+\end{remark}
+
+\section{Comparison with the Riemann integral}\label{sec:lebesgue-riemann}
+
+In this section $f$ is a bounded real function on $[a, b]$, integrals $\int_{[a,b]} \cdot \, \dd x$
+are taken with respect to Lebesgue measure on $\R$, and Riemann integrals refer to
+\cref{def:riemann-stieltjes} with integrator $\alpha(x) = x$. For a partition
+$P = \set{x_{0}, \dots, x_{n}}$ of $[a, b]$ (\cref{def:partition}) we write
+$M_{i} = \sup \set{f(x) : x_{i-1} \le x \le x_{i}}$, $m_{i} = \inf \set{f(x) : x_{i-1} \le x \le x_{i}}$,
+$U(P, f) = \sum M_{i} \Delta x_{i}$ and $L(P, f) = \sum m_{i} \Delta x_{i}$, and we denote the upper and
+lower Riemann integrals by $\overline{\int}$ and $\underline{\int}$; $f \in \Rint$ means that they agree.
+The \emph{mesh} of $P$ is $\max_{i} \Delta x_{i}$.
+
+\begin{lemma}[Upper and lower envelopes]\label{lem:lebesgue-riemann-envelope}
+Let $P_{1} \subseteq P_{2} \subseteq \cdots$ be partitions of $[a, b]$, each refining the previous one
+(\cref{def:refinement}), with mesh tending to $0$. For $x \in (x_{i-1}, x_{i}]$, where $x_{i-1}, x_{i}$
+are consecutive points of $P_{k}$, put $U_{k}(x) = M_{i}$ and $L_{k}(x) = m_{i}$ (computed for $P_{k}$),
+and put $U_{k}(a) = L_{k}(a) = f(a)$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-env-monotone} $L_{1} \le L_{2} \le \dots \le f \le \dots \le U_{2} \le U_{1}$,
+  so the limits $L = \lim L_{k}$ and $U = \lim U_{k}$ exist, are measurable and bounded, and
+  $L \le f \le U$;
+  \item\label{item:lebesgue-env-integrals} $\int_{[a,b]} L_{k} \, \dd x = L(P_{k}, f)$,
+  $\int_{[a,b]} U_{k} \, \dd x = U(P_{k}, f)$, and $\int_{[a,b]} L \, \dd x = \lim_{k} L(P_{k}, f)$,
+  $\int_{[a,b]} U \, \dd x = \lim_{k} U(P_{k}, f)$;
+  \item\label{item:lebesgue-env-continuity} if $x$ belongs to none of the partitions $P_{k}$, then $f$ is
+  continuous at $x$ if and only if $L(x) = U(x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $P_{k+1}$ refines $P_{k}$, each closed subinterval of $P_{k+1}$ lies in a closed subinterval
+of $P_{k}$, and the supremum of $f$ over a smaller set is not larger (\cref{def:sup}). Hence
+$U_{k+1} \le U_{k}$, and similarly $L_{k+1} \ge L_{k}$; clearly $L_{k} \le f \le U_{k}$. With
+$\abs{f} \le B$, all these functions are bounded by $B$, so the limits exist by
+\cref{thm:monotone-sequence}. Each $U_{k}$, $L_{k}$ is a measurable simple function, since its level sets
+are finite unions of intervals (\cref{thm:lebesgue-measure-countably-additive}), so $U$ and $L$ are
+measurable by \cref{thm:measurable-limits}.
+
+(b) By \cref{item:lebesgue-int-consistent} of \cref{thm:lebesgue-integral-props},
+\cref{lem:lebesgue-simple-integral} and \cref{thm:lebesgue-measure-countably-additive},
+applied to the nonnegative simple function $L_{k} + B$, which equals $m_{i} + B$ on $(x_{i-1}, x_{i}]$,
+\[
+  \int_{[a,b]} (L_{k} + B) \, \dd x = \sum_{i} (m_{i} + B)\, \mu\bigl((x_{i-1}, x_{i}]\bigr) + (f(a) + B)\, \mu(\set{a})
+  = L(P_{k}, f) + B(b - a),
+\]
+and subtracting $\int_{[a,b]} B \, \dd x = B(b - a)$ (\cref{thm:integral-linear}) gives
+$\int L_{k} = L(P_{k}, f)$; similarly for $U_{k}$. The remaining statements follow from
+\cref{cor:lebesgue-bounded-convergence}.
+
+(c) Suppose $f$ is continuous at $x$ and let $\eps > 0$. By \cref{def:continuous} there is
+$\delta > 0$ with $\abs{f(y) - f(x)} < \eps$ for $\abs{y - x} < \delta$, $y \in [a, b]$. Once the mesh
+of $P_{k}$ is below $\delta$, the subinterval of $P_{k}$ containing $x$ lies within distance $\delta$ of
+$x$, so $U_{k}(x) - L_{k}(x) \le 2\eps$. Hence $U(x) - L(x) \le 2\eps$ for every $\eps$.
+
+Conversely suppose $U(x) = L(x)$ and let $\eps > 0$. Choose $k$ with $U_{k}(x) - L_{k}(x) < \eps$. Since
+$x$ is not a point of $P_{k}$, it lies in an open interval $(x_{i-1}, x_{i})$ of $P_{k}$, and for $y$ in
+that interval both $f(y)$ and $f(x)$ lie in $[m_{i}, M_{i}]$, so
+$\abs{f(y) - f(x)} \le M_{i} - m_{i} < \eps$. This is continuity at $x$.
+\end{proof}
+
+\begin{theorem}[Riemann versus Lebesgue]\label{thm:riemann-lebesgue-compare}
+Let $f$ be bounded on $[a, b]$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-riemann-ae} $f \in \Rint$ on $[a, b]$ if and only if the set of points of
+  $[a, b]$ at which $f$ is discontinuous has measure zero.
+  \item\label{item:lebesgue-riemann-equal} If $f \in \Rint$ on $[a, b]$, then $f$ is Lebesgue
+  measurable, $f \in \mathcal{L}(\mu)$ on $[a, b]$, and
+  \[
+    \int_{[a, b]} f \, \dd x = \int_{a}^{b} f(x) \, \dd x .
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each $k$ choose partitions $Q_{k}$ and $Q_{k}'$ with $U(Q_{k}, f) < \overline{\int} + 1/k$ and
+$L(Q_{k}', f) > \underline{\int} - 1/k$; this is possible by the definition of the upper and lower
+integrals as an infimum and a supremum (\cref{def:riemann-stieltjes,def:sup}). Let $P_{k}$ be the union
+of $Q_{j}, Q_{j}'$ ($j \le k$) and the points $a + j(b - a)/k$, $0 \le j \le k$. Then $P_{k}$ refines
+$P_{k-1}$, its mesh is at most $(b - a)/k$, and by \cref{thm:refinement-sums}
+\[
+  \underline{\int} - \tfrac{1}{k} < L(P_{k}, f) \le \underline{\int} \le \overline{\int} \le U(P_{k}, f)
+  < \overline{\int} + \tfrac{1}{k}
+\]
+(the middle inequalities are \cref{thm:upper-lower-ineq}). Construct $L$ and $U$ as in
+\cref{lem:lebesgue-riemann-envelope}. By \cref{item:lebesgue-env-integrals},
+\begin{equation}\label{eq:lebesgue-envelope-integrals}
+  \int_{[a, b]} L \, \dd x = \underline{\int}, \qquad \int_{[a, b]} U \, \dd x = \overline{\int}.
+\end{equation}
+
+The set $Z = \bigcup_{k} P_{k}$ is countable (\cref{thm:countable-union}), hence null by
+\cref{ex:lebesgue-countable-null}. Let $D$ be the set of discontinuities of $f$ and
+$W = \set{x \in [a,b] : L(x) < U(x)}$, which is measurable (\cref{thm:measurable-equivalences,cor:lebesgue-measurable-algebra}).
+By \cref{item:lebesgue-env-continuity} of \cref{lem:lebesgue-riemann-envelope},
+$D \subseteq W \cup Z$ and $W \subseteq D \cup Z$.
+
+(a) By \cref{def:riemann-stieltjes}, $f \in \Rint$ means $\overline{\int} = \underline{\int}$, which by
+\eqref{eq:lebesgue-envelope-integrals} and \cref{thm:integral-linear} means
+$\int_{[a,b]} (U - L) \, \dd x = 0$. Since $U - L \ge 0$, \cref{lem:lebesgue-chebyshev} shows that this
+holds if and only if $\mu(W) = 0$ (the converse direction uses \cref{cor:lebesgue-null-sets-ignored}).
+Finally $\mu(W) = 0$ if and only if $\mu^{*}(D) = 0$, by the two inclusions above and
+\cref{thm:outer-measure-subadditive}; in that case $D$ is measurable by
+\cref{lem:lebesgue-caratheodory-null}.
+
+(b) If $f \in \Rint$, then $L = f = U$ outside the null set $W$. For real $c$, the set $\set{f > c}$
+differs from the measurable set $\set{L > c}$ only by a subset of $W$, and such subsets are measurable
+by \cref{lem:lebesgue-caratheodory-null}; so $f$ is measurable (\cref{def:measurable-function}). It is
+bounded, hence in $\mathcal{L}(\mu)$ on $[a, b]$ by \cref{thm:lebesgue-integral-props}, and by
+\cref{cor:lebesgue-null-sets-ignored} and \eqref{eq:lebesgue-envelope-integrals},
+$\int_{[a,b]} f \, \dd x = \int_{[a,b]} L \, \dd x = \underline{\int} = \int_{a}^{b} f(x) \, \dd x$.
+\end{proof}
+
+\begin{example}[Lebesgue integrable but not Riemann integrable]\label{ex:lebesgue-dirichlet}
+Let $f = \chi_{\Q \cap [0, 1]}$ on $[0, 1]$. Every subinterval of a partition contains rationals and
+irrationals (\cref{thm:q-dense}), so $U(P, f) = 1$ and $L(P, f) = 0$ for every $P$, and
+$f \notin \Rint$ (\cref{def:riemann-stieltjes}); in accordance with
+\cref{thm:riemann-lebesgue-compare}, $f$ is discontinuous everywhere. On the other hand $f$ is a
+measurable simple function and $\int_{[0,1]} f \, \dd x = \mu(\Q \cap [0, 1]) = 0$ by
+\cref{ex:lebesgue-countable-null,thm:lebesgue-integral-props}. Note that $f$ is the pointwise limit of
+the functions $f_{n}$ equal to $1$ at the first $n$ rationals of an enumeration of $\Q \cap [0,1]$ and
+$0$ elsewhere; each $f_{n}$ is Riemann integrable with integral $0$ by
+\cref{thm:finite-discontinuities-integrable}. So a bounded pointwise limit of Riemann integrable
+functions need not be Riemann integrable, while \cref{cor:lebesgue-bounded-convergence} handles it
+without difficulty.
+\end{example}
+
+\begin{example}[Continuous functions]\label{ex:lebesgue-continuous-integral}
+If $f$ is continuous on $[a, b]$, then $f \in \Rint$ by \cref{thm:continuous-integrable}, so by
+\cref{thm:riemann-lebesgue-compare} its Lebesgue integral is its Riemann integral. Combined with
+\cref{thm:ftc-2}, this lets us compute Lebesgue integrals of continuous functions by antiderivatives.
+For instance, for $0 < \delta < 1$ and $r \ne 1$,
+\[
+  \int_{[\delta, 1]} x^{-r} \, \dd x = \frac{1 - \delta^{1 - r}}{1 - r}, \qquad
+  \int_{[\delta, 1]} x^{-1} \, \dd x = -\log \delta ,
+\]
+using \cref{def:log} and \cref{thm:log-props}. With \cref{thm:monotone-convergence} applied to
+$x^{-r} \chi_{[1/n, 1]}$, this shows that $x^{-r} \in \mathcal{L}(\mu)$ on $(0, 1]$ with integral
+$1/(1 - r)$ when $r < 1$, while $\int_{(0,1]} x^{-r} \, \dd x = +\infty$ when $r \ge 1$.
+\end{example}
+
+\section{Square-integrable functions}\label{sec:lebesgue-l2}
+
+The Lebesgue integral is best appreciated in the space of square-integrable functions, which turns
+out to be complete; this is what makes Fourier series work perfectly in the mean-square sense. As
+Fourier coefficients are complex, we first extend the integral to complex-valued functions.
+
+\begin{definition}[Complex integrands]\label{def:lebesgue-complex}
+A function $f = u + iv$ on $E \in \Mset$ with $u, v$ real is \emph{measurable} if $u$ and $v$ are, and
+belongs to $\mathcal{L}(\mu)$ on $E$ if $u$ and $v$ do; then
+$\int_{E} f \, \dd\mu = \int_{E} u \, \dd\mu + i \int_{E} v \, \dd\mu$.
+\end{definition}
+
+\begin{lemma}[Complex integrals]\label{lem:lebesgue-complex-abs}
+Let $f, g$ be complex measurable functions on $E$ (\cref{def:lebesgue-complex}).
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-complex-meas} $f + g$, $fg$, $\cl{f}$ and $\abs{f}$ are measurable.
+  \item\label{item:lebesgue-complex-linear} If $f, g \in \mathcal{L}(\mu)$ on $E$ and $\alpha, \beta \in \C$,
+  then $\alpha f + \beta g \in \mathcal{L}(\mu)$, $\int (\alpha f + \beta g) = \alpha \int f + \beta \int g$, and
+  $\int \cl{f} = \cl{\int f}$.
+  \item\label{item:lebesgue-complex-abs-int} $f \in \mathcal{L}(\mu)$ on $E$ if and only if
+  $\abs{f} \in \mathcal{L}(\mu)$ on $E$, and then $\abs{\int_{E} f \, \dd\mu} \le \int_{E} \abs{f} \, \dd\mu$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Real and imaginary parts of $f + g$, $fg$ and $\cl{f}$ are sums and products of $u, v$ and the
+parts of $g$, hence measurable by \cref{cor:lebesgue-measurable-algebra}; and
+$\abs{f} = F(u, v)$ with $F(s, t) = \sqrt{s^{2} + t^{2}}$ continuous, so \cref{thm:measurable-composition}
+applies (\cref{def:complex-abs}).
+
+(b) Write $\alpha = a + ib$, $f = u + iv$. Then $\alpha f = (au - bv) + i(av + bu)$, and the claim for
+$\alpha f$ follows from \cref{thm:integral-linear} by comparing real and imaginary parts; sums are
+handled the same way. Also $\cl{f} = u - iv$ (\cref{def:conjugate}).
+
+(c) Since $\abs{u}, \abs{v} \le \abs{f} \le \abs{u} + \abs{v}$ (\cref{thm:abs-props}), the first statement
+follows from \cref{prop:lebesgue-absolute} and \cref{thm:integral-linear}. If $\int f = 0$ the inequality
+is trivial. Otherwise let $\alpha = \cl{\int f} / \abs{\int f}$, so $\abs{\alpha} = 1$ and, by (b),
+$\abs{\int f} = \alpha \int f = \int \alpha f$. This number is real, so it equals the integral of
+$\Re(\alpha f)$, and $\Re(\alpha f) \le \abs{\alpha f} = \abs{f}$ (\cref{thm:abs-props}); now apply
+\cref{item:lebesgue-int-monotone} of \cref{thm:lebesgue-integral-props}.
+\end{proof}
+
+\begin{definition}[The space $\mathcal{L}^{2}$]\label{def:l2}
+Let $E \in \Mset$. A complex measurable function $f$ on $E$ belongs to $\mathcal{L}^{2}(\mu)$ on $E$ if
+$\int_{E} \abs{f}^{2} \, \dd\mu < \infty$. For such $f$ and $g$ we put
+\[
+  \norm{f} = \Bigl( \int_{E} \abs{f}^{2} \, \dd\mu \Bigr)^{1/2}, \qquad
+  \inner{f}{g} = \int_{E} f \cl{g} \, \dd\mu, \qquad d(f, g) = \norm{f - g}.
+\]
+Two functions that are equal a.e. on $E$ are regarded as the same element of $\mathcal{L}^{2}(\mu)$. A
+sequence $f_{n}$ \emph{converges in $\mathcal{L}^{2}$} to $f$ if $\norm{f_{n} - f} \to 0$. When $\mu$ is
+Lebesgue measure on an interval we write $\mathcal{L}^{2}[a, b]$.
+\end{definition}
+
+That $\inner{f}{g}$ and $d$ make sense, and that $d$ is a metric, is the content of the following
+theorem.
+
+\begin{theorem}[Schwarz and triangle inequalities]\label{thm:schwarz-l2}
+Let $f, g \in \mathcal{L}^{2}(\mu)$ on $E$ and $c \in \C$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-schwarz} $f \cl{g} \in \mathcal{L}(\mu)$ on $E$ and
+  \[
+    \abs{\inner{f}{g}} \le \int_{E} \abs{f} \abs{g} \, \dd\mu \le \norm{f} \norm{g}.
+  \]
+  \item\label{item:lebesgue-minkowski} $f + g$ and $cf$ belong to $\mathcal{L}^{2}(\mu)$,
+  $\norm{cf} = \abs{c} \norm{f}$ and $\norm{f + g} \le \norm{f} + \norm{g}$.
+  \item\label{item:lebesgue-l2-metric} $d$ satisfies the axioms of a metric
+  (\cref{def:metric-space}), except that $d(f, g) = 0$ exactly when $f = g$ a.e.; so $d$ is a metric on
+  $\mathcal{L}^{2}(\mu)$ with the identification of \cref{def:l2}.
+  \item\label{item:lebesgue-inner} $\inner{f}{g}$ is linear in $f$, $\inner{g}{f} = \cl{\inner{f}{g}}$, and
+  $\inner{f}{f} = \norm{f}^{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) $f \cl{g}$ is measurable by \cref{lem:lebesgue-complex-abs}, and
+$\abs{f \cl{g}} = \abs{f}\abs{g} \le \tfrac{1}{2}(\abs{f}^{2} + \abs{g}^{2})$, so $f\cl{g} \in \mathcal{L}(\mu)$ by
+\cref{prop:lebesgue-absolute,thm:integral-linear,lem:lebesgue-complex-abs}, and the first inequality is
+\cref{item:lebesgue-complex-abs-int} of \cref{lem:lebesgue-complex-abs}. If $\norm{f} = 0$, then
+$\abs{f}^{2} = 0$ a.e. by \cref{lem:lebesgue-chebyshev}, so $\abs{f}\abs{g} = 0$ a.e. and
+$\int \abs{f}\abs{g} = 0$ by \cref{cor:lebesgue-null-sets-ignored}; similarly if $\norm{g} = 0$. Otherwise
+put $A = \norm{f}$, $B = \norm{g}$. From $2st \le s^{2} + t^{2}$ with $s = \abs{f}/A$, $t = \abs{g}/B$,
+\[
+  \frac{\abs{f}\abs{g}}{AB} \le \frac{1}{2} \Bigl( \frac{\abs{f}^{2}}{A^{2}} + \frac{\abs{g}^{2}}{B^{2}} \Bigr),
+\]
+and integrating with \cref{thm:integral-linear,thm:lebesgue-integral-props} gives
+$\int \abs{f}\abs{g} \le AB$.
+
+(b) $\abs{cf}^{2} = \abs{c}^{2}\abs{f}^{2}$ gives the first two claims. Also
+$\abs{f + g}^{2} \le \abs{f}^{2} + 2\abs{f}\abs{g} + \abs{g}^{2}$ by \cref{thm:abs-props}, so by (a)
+\[
+  \int \abs{f + g}^{2} \le \norm{f}^{2} + 2 \norm{f}\norm{g} + \norm{g}^{2} = (\norm{f} + \norm{g})^{2}.
+\]
+
+(c) $d(f, g) = d(g, f) \ge 0$ is clear, and the triangle inequality $d(f, h) \le d(f, g) + d(g, h)$ is (b)
+applied to $f - g$ and $g - h$. By \cref{lem:lebesgue-chebyshev} and \cref{cor:lebesgue-null-sets-ignored},
+$d(f, g) = 0$ if and only if $\abs{f - g}^{2} = 0$ a.e. Equality a.e. is an equivalence relation, and
+$d$ is unchanged when $f$ or $g$ is altered on a null set, so $d$ is well defined on classes.
+
+(d) This follows from \cref{lem:lebesgue-complex-abs} and the identities
+$\cl{f\cl{g}} = g\cl{f}$, $f\cl{f} = \abs{f}^{2}$ (\cref{thm:conj-props}).
+\end{proof}
+
+\begin{example}[Comparing $\mathcal{L}$ and $\mathcal{L}^{2}$]\label{ex:lebesgue-l2-examples}
+By \cref{ex:lebesgue-continuous-integral}, on $(0, 1]$ the function $x^{-1/3}$ belongs to
+$\mathcal{L}^{2}$, since its square $x^{-2/3}$ is integrable; whereas $x^{-1/2}$ belongs to
+$\mathcal{L}(\mu)$ but not to $\mathcal{L}^{2}$, its square being $x^{-1}$. On a set of finite measure
+the inclusion goes the other way: if $\mu(E) < \infty$ and $f \in \mathcal{L}^{2}(\mu)$ on $E$, then
+$\int_{E} \abs{f} = \int_{E} \abs{f} \cdot 1 \le \norm{f} \mu(E)^{1/2}$ by \cref{thm:schwarz-l2}, so
+$f \in \mathcal{L}(\mu)$ on $E$. On $[1, \infty)$, however, $1/x$ lies in $\mathcal{L}^{2}$ but not in
+$\mathcal{L}$, as one sees from \cref{thm:monotone-convergence} applied to its restrictions to
+$[1, n]$, together with \cref{thm:ftc-2}.
+\end{example}
+
+\begin{definition}[Orthonormal families]\label{def:lebesgue-orthonormal}
+A family $\set{\phi_{n}}_{n \in J}$ in $\mathcal{L}^{2}(\mu)$ on $E$, indexed by a set
+$J \subseteq \Z$, is \emph{orthonormal} if $\inner{\phi_{n}}{\phi_{m}} = 0$ for $n \ne m$ and
+$\inner{\phi_{n}}{\phi_{n}} = 1$. The numbers $c_{n} = \inner{f}{\phi_{n}}$ are the \emph{coefficients} of
+$f \in \mathcal{L}^{2}(\mu)$ with respect to the family.
+\end{definition}
+
+\begin{example}[The trigonometric system]\label{ex:lebesgue-trig-orthonormal}
+On $[-\pi, \pi]$ with Lebesgue measure, the functions $\phi_{n}(x) = e^{inx}/\sqrt{2\pi}$, $n \in \Z$,
+form an orthonormal family. Indeed $\phi_{n}\cl{\phi_{m}} = e^{i(n - m)x}/(2\pi)$ is continuous, so by
+\cref{ex:lebesgue-continuous-integral} its Lebesgue integral equals its Riemann integral. For $k \ne 0$
+the function $e^{ikx}/(ik)$ is an antiderivative of $e^{ikx}$ (\cref{def:exp,thm:trig-props}) and takes
+the same value at $\pm\pi$ because $e^{2\pi i k} = 1$, so $\int_{-\pi}^{\pi} e^{ikx} \, \dd x = 0$ by
+\cref{thm:ftc-2}; for $k = 0$ the integral is $2\pi$. The coefficients of $f$ are
+$\inner{f}{\phi_{n}} = \sqrt{2\pi}\, c_{n}$, where
+$c_{n} = \frac{1}{2\pi} \int_{[-\pi, \pi]} f(x) e^{-inx} \, \dd x$ are the Fourier coefficients of
+\cref{def:fourier-series}.
+\end{example}
+
+\begin{lemma}[Best approximation and Bessel's inequality]\label{lem:lebesgue-bessel}
+Let $\set{\phi_{n}}_{n \in J}$ be orthonormal in $\mathcal{L}^{2}(\mu)$ on $E$, let
+$f \in \mathcal{L}^{2}(\mu)$ have coefficients $c_{n}$, and let $F \subseteq J$ be finite. For complex numbers
+$\gamma_{n}$ ($n \in F$) put $t = \sum_{n \in F} \gamma_{n} \phi_{n}$, and let
+$s_{F} = \sum_{n \in F} c_{n} \phi_{n}$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-pythagoras} $\norm{t}^{2} = \sum_{n \in F} \abs{\gamma_{n}}^{2}$;
+  \item\label{item:lebesgue-best-approx}
+  $\norm{f - t}^{2} = \norm{f}^{2} - \sum_{n \in F} \abs{c_{n}}^{2} + \sum_{n \in F} \abs{\gamma_{n} - c_{n}}^{2}$,
+  so $\norm{f - s_{F}} \le \norm{f - t}$ and $\norm{f - s_{F}}^{2} = \norm{f}^{2} - \sum_{F} \abs{c_{n}}^{2}$;
+  \item\label{item:lebesgue-bessel-ineq} $\norm{s_{F}} \le \norm{f}$, and
+  $\sum_{n \in J} \abs{c_{n}}^{2} \le \norm{f}^{2}$ (Bessel's inequality).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All computations use the rules of \cref{item:lebesgue-inner} of \cref{thm:schwarz-l2}. (a)
+$\norm{t}^{2} = \sum_{n, m \in F} \gamma_{n} \cl{\gamma_{m}} \inner{\phi_{n}}{\phi_{m}} = \sum_{n} \abs{\gamma_{n}}^{2}$
+by \cref{def:lebesgue-orthonormal}. (b) Since $\inner{f}{t} = \sum \cl{\gamma_{n}} c_{n}$,
+\[
+  \norm{f - t}^{2} = \norm{f}^{2} - \sum_{F} \cl{\gamma_{n}} c_{n} - \sum_{F} \gamma_{n} \cl{c_{n}}
+  + \sum_{F} \abs{\gamma_{n}}^{2}
+  = \norm{f}^{2} - \sum_{F} \abs{c_{n}}^{2} + \sum_{F} \abs{\gamma_{n} - c_{n}}^{2},
+\]
+as one checks by expanding $\abs{\gamma_{n} - c_{n}}^{2}$. The last term vanishes exactly for
+$\gamma_{n} = c_{n}$. (c) By (a) and (b), $\norm{s_{F}}^{2} = \sum_{F} \abs{c_{n}}^{2} \le \norm{f}^{2}$. The
+partial sums of the nonnegative series $\sum \abs{c_{n}}^{2}$ are therefore bounded by $\norm{f}^{2}$, and
+\cref{thm:nonneg-series-bounded} gives Bessel's inequality.
+\end{proof}
+
+This is the $\mathcal{L}^{2}$ form of \cref{thm:bessel}. The next lemmas show that $\mathcal{L}^{2}[a, b]$ is
+the completion, in a precise sense, of the space of continuous functions.
+
+\begin{lemma}[Simple functions are dense]\label{lem:lebesgue-simple-dense}
+Let $f \in \mathcal{L}^{2}(\mu)$ on $E$ and $\eps > 0$. There is a complex measurable simple function $s$
+(finitely many values) on $E$ with $\norm{f - s} < \eps$ and $\mu(\set{s \ne 0}) < \infty$.
+\end{lemma}
+
+\begin{proof}
+First let $h \ge 0$ be real with $h \in \mathcal{L}^{2}$; by \cref{lem:lebesgue-chebyshev} and
+\cref{cor:lebesgue-null-sets-ignored} we may assume $h$ is finite everywhere. Take simple $s_{n} \uparrow h$ from
+\cref{thm:simple-approximation}. Then $\abs{h - s_{n}}^{2} \le h^{2}$, which is integrable, and
+$\abs{h - s_{n}}^{2} \to 0$ pointwise; by \cref{thm:dominated-convergence},
+$\norm{h - s_{n}} \to 0$. Moreover $s_{n} \ge 2^{-n}$ wherever $s_{n} \ne 0$ (see the construction), so
+$\set{s_{n} \ne 0} \subseteq \set{h^{2} \ge 4^{-n}}$ has finite measure by \cref{lem:lebesgue-chebyshev}.
+
+In general write $f = u^{+} - u^{-} + i(v^{+} - v^{-})$. Each of the four parts $h$ satisfies
+$0 \le h \le \abs{f}$, so lies in $\mathcal{L}^{2}$ (\cref{thm:lebesgue-integral-props}); approximate each
+within $\eps/4$ as above and combine with \cref{item:lebesgue-minkowski} of \cref{thm:schwarz-l2}. The
+resulting combination has finitely many values and vanishes outside a set of finite measure.
+\end{proof}
+
+\begin{lemma}[Indicators are nearly continuous]\label{lem:lebesgue-indicator-continuous}
+Let $A \subseteq [a, b]$ be Lebesgue measurable and $\eps > 0$. There is a continuous
+$g \colon [a, b] \to [0, 1]$ with $\norm{\chi_{A} - g} < \eps$ in $\mathcal{L}^{2}[a, b]$.
+\end{lemma}
+
+\begin{proof}
+By \cref{prop:lebesgue-regular} there are a compact $K$ and an open $G$ with $K \subseteq A \subseteq G$ and
+$\mu(G \setminus K) < \eps^{2}$; replacing $G$ by $G \cap (a - 1, b + 1)$ we may assume
+$S = \R \setminus G$ is nonempty, and $S$ is closed (\cref{thm:open-iff-complement-closed}). If
+$K = \emptyset$ take $g = 0$; then $\norm{\chi_{A}}^{2} = \mu(A) \le \mu(G \setminus K) < \eps^{2}$.
+
+Otherwise, for a nonempty set $C \subseteq \R$ let $\rho_{C}(x) = \inf \set{\abs{x - y} : y \in C}$. The
+triangle inequality gives $\abs{\rho_{C}(x) - \rho_{C}(x')} \le \abs{x - x'}$, so $\rho_{C}$ is continuous
+(\cref{def:continuous}), and $\rho_{C}(x) = 0$ exactly when $x$ is in the closure of $C$
+(\cref{def:closure}), that is, when $x \in C$ for closed $C$ (\cref{thm:closure-closed}). As $K$ and $S$ are
+disjoint closed sets, $\rho_{S} + \rho_{K} > 0$ everywhere, and
+\[
+  g(x) = \frac{\rho_{S}(x)}{\rho_{S}(x) + \rho_{K}(x)}
+\]
+is continuous by \cref{thm:continuous-algebra}, with values in $[0, 1]$, $g = 1$ on $K$ and $g = 0$
+on $S$. Hence $\abs{\chi_{A} - g}$ vanishes on $K$ and outside $G$, and is at most $1$ on $G \setminus K$,
+so $\norm{\chi_{A} - g}^{2} \le \mu(G \setminus K) < \eps^{2}$ by \cref{thm:lebesgue-integral-props}. ($g$ is
+measurable by \cref{ex:lebesgue-continuous-measurable}.)
+\end{proof}
+
+\begin{theorem}[Continuous functions are dense in $\mathcal{L}^{2}$]\label{thm:l2-continuous-dense}
+Let $f \in \mathcal{L}^{2}[a, b]$ and $\eps > 0$. There is a continuous complex function $g$ on
+$[a, b]$ with $\norm{f - g} < \eps$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:lebesgue-simple-dense} there is a simple $s = \sum_{j=1}^{J} c_{j} \chi_{A_{j}}$ with
+$A_{j} \subseteq [a, b]$ measurable and $\norm{f - s} < \eps / 2$. By
+\cref{lem:lebesgue-indicator-continuous} choose continuous $g_{j}$ with
+$\norm{\chi_{A_{j}} - g_{j}} < \eps / (2J(\abs{c_{j}} + 1))$. The function $g = \sum c_{j} g_{j}$ is continuous
+(\cref{thm:continuous-algebra}), and by \cref{item:lebesgue-minkowski} of \cref{thm:schwarz-l2}
+\[
+  \norm{f - g} \le \norm{f - s} + \sum_{j=1}^{J} \abs{c_{j}} \, \norm{\chi_{A_{j}} - g_{j}} < \eps . \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The space of continuous functions on $[a, b]$ with the metric $d$ is not complete: the continuous
+functions that rise from $0$ to $1$ on $[\frac12 - \frac1n, \frac12]$ and vanish to the left of that
+interval form a Cauchy sequence whose $\mathcal{L}^{2}$ limit is the indicator of $(\frac12, 1]$, which
+is not a.e. equal to any continuous function. The next theorem shows that $\mathcal{L}^{2}$ has no such
+gaps.
+\end{remark}
+
+\begin{theorem}[Riesz--Fischer]\label{thm:riesz-fischer}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-l2-complete} $\mathcal{L}^{2}(\mu)$ on $E$ is complete: for every Cauchy
+  sequence $\set{f_{n}}$ in the metric $d$ (\cref{def:cauchy}) there is $f \in \mathcal{L}^{2}(\mu)$ with
+  $\norm{f_{n} - f} \to 0$. Moreover a subsequence of $\set{f_{n}}$ converges to $f$ a.e.
+  \item\label{item:lebesgue-rf-coefficients} If $\set{\phi_{n}}_{n \ge 1}$ is orthonormal in
+  $\mathcal{L}^{2}(\mu)$ on $E$ and $\sum_{n} \abs{c_{n}}^{2} < \infty$, there is $f \in \mathcal{L}^{2}(\mu)$
+  with $\inner{f}{\phi_{n}} = c_{n}$ for every $n$; moreover
+  $\norm{f - \sum_{n \le N} c_{n} \phi_{n}} \to 0$ and $\norm{f}^{2} = \sum_{n} \abs{c_{n}}^{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By \cref{def:cauchy} we can choose $n_{1} < n_{2} < \cdots$ with $\norm{f_{m} - f_{n_{k}}} < 2^{-k}$ for
+all $m \ge n_{k}$. Let
+\[
+  g = \abs{f_{n_{1}}} + \sum_{k=1}^{\infty} \abs{f_{n_{k+1}} - f_{n_{k}}}, \qquad
+  G_{K} = \abs{f_{n_{1}}} + \sum_{k=1}^{K-1} \abs{f_{n_{k+1}} - f_{n_{k}}} .
+\]
+By \cref{item:lebesgue-minkowski} of \cref{thm:schwarz-l2} and \cref{thm:geometric-series},
+$\norm{G_{K}} \le \norm{f_{n_{1}}} + 1 =: C$. The functions $G_{K}^{2}$ are measurable and increase to
+$g^{2}$, so \cref{thm:monotone-convergence} gives $\int_{E} g^{2} \le C^{2}$. By
+\cref{lem:lebesgue-chebyshev} the measurable set $N = \set{g = \infty}$ is null. For $x \in E \setminus N$
+the series $f_{n_{1}}(x) + \sum_{k} (f_{n_{k+1}}(x) - f_{n_{k}}(x))$ converges absolutely, hence converges
+(\cref{thm:absolute-implies-convergence}); its partial sums are $f_{n_{K}}(x)$. Define
+$f(x) = \lim_{K} f_{n_{K}}(x)$ on $E \setminus N$ and $f = 0$ on $N$. Then $f$ is the pointwise limit of
+$f_{n_{K}} \chi_{E \setminus N}$, hence measurable (\cref{thm:measurable-limits,cor:lebesgue-measurable-algebra},
+applied to real and imaginary parts), and $\abs{f} \le g$, so $f \in \mathcal{L}^{2}(\mu)$ by
+\cref{thm:lebesgue-integral-props}. This already gives the a.e. convergence of the subsequence.
+
+Now let $\eps > 0$ and choose $M$ with $\norm{f_{m} - f_{n}} < \eps$ for $m, n \ge M$. Fix $m \ge M$. On
+$E \setminus N$, $\abs{f_{m} - f_{n_{k}}}^{2} \to \abs{f_{m} - f}^{2}$ as $k \to \infty$, so by \cref{thm:fatou}
+and \cref{cor:lebesgue-null-sets-ignored},
+\[
+  \norm{f_{m} - f}^{2} = \int_{E \setminus N} \abs{f_{m} - f}^{2} \, \dd\mu
+  \le \liminf_{k \to \infty} \int_{E \setminus N} \abs{f_{m} - f_{n_{k}}}^{2} \, \dd\mu \le \eps^{2}
+\]
+(note $n_{k} \ge k \ge M$ for large $k$). Hence $\norm{f_{m} - f} \to 0$.
+
+(b) Let $s_{N} = \sum_{n \le N} c_{n} \phi_{n}$. For $M > N$, \cref{item:lebesgue-pythagoras} of
+\cref{lem:lebesgue-bessel} gives $\norm{s_{M} - s_{N}}^{2} = \sum_{N < n \le M} \abs{c_{n}}^{2}$, which is small
+for large $N$ by \cref{thm:cauchy-criterion-series}. So $\set{s_{N}}$ is Cauchy, and by (a) there is
+$f$ with $\norm{f - s_{N}} \to 0$. For fixed $k$ and $N \ge k$, $\inner{s_{N}}{\phi_{k}} = c_{k}$, so by
+\cref{thm:schwarz-l2}
+\[
+  \abs{\inner{f}{\phi_{k}} - c_{k}} = \abs{\inner{f - s_{N}}{\phi_{k}}} \le \norm{f - s_{N}} \to 0 .
+\]
+Finally $\abs{\norm{f} - \norm{s_{N}}} \le \norm{f - s_{N}}$ by the triangle inequality, and
+$\norm{s_{N}}^{2} = \sum_{n \le N} \abs{c_{n}}^{2}$, so $\norm{f}^{2} = \sum_{n} \abs{c_{n}}^{2}$.
+\end{proof}
+
+We can now prove that Fourier series of square-integrable functions converge to them in the
+mean-square sense, which is the natural sense for this class: \cref{ex:lebesgue-dirichlet} shows that
+$\mathcal{L}^{2}$ contains functions that are discontinuous everywhere.
+
+\begin{theorem}[Parseval's theorem in $\mathcal{L}^{2}$]\label{thm:parseval-l2}
+Let $f \in \mathcal{L}^{2}[-\pi, \pi]$ have Fourier coefficients $c_{n}$ (as in
+\cref{ex:lebesgue-trig-orthonormal}) and let $s_{N}(x) = \sum_{n=-N}^{N} c_{n} e^{inx}$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-parseval-mean} $\displaystyle \lim_{N \to \infty} \frac{1}{2\pi}
+  \int_{[-\pi, \pi]} \abs{f - s_{N}}^{2} \, \dd x = 0$;
+  \item\label{item:lebesgue-parseval-identity} $\displaystyle \frac{1}{2\pi} \int_{[-\pi, \pi]}
+  \abs{f}^{2} \, \dd x = \sum_{n=-\infty}^{\infty} \abs{c_{n}}^{2}$;
+  \item\label{item:lebesgue-parseval-inner} if $g \in \mathcal{L}^{2}[-\pi, \pi]$ has Fourier coefficients
+  $d_{n}$, then $\displaystyle \frac{1}{2\pi} \int_{[-\pi, \pi]} f \cl{g} \, \dd x
+  = \sum_{n=-\infty}^{\infty} c_{n} \cl{d_{n}}$, the series converging absolutely.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+With $\phi_{n}$ as in \cref{ex:lebesgue-trig-orthonormal}, $s_{N} = \sum_{\abs{n} \le N} \inner{f}{\phi_{n}} \phi_{n}$,
+so by \cref{lem:lebesgue-bessel} $\norm{s_{N}(h)} \le \norm{h}$ for every $h \in \mathcal{L}^{2}$, where
+$s_{N}(h)$ denotes the corresponding partial sum for $h$. Note that $s_{N}(h)$ depends linearly on $h$
+(\cref{lem:lebesgue-complex-abs}).
+
+(a) Let $\eps > 0$. By \cref{thm:l2-continuous-dense} there is a continuous $h$ on $[-\pi, \pi]$ with
+$\norm{f - h} < \eps$. Let $\tilde{h}$ be the $2\pi$-periodic function equal to $h$ on $(-\pi, \pi]$. It is
+bounded and has at most one discontinuity in $[-\pi, \pi]$, so it is Riemann integrable by
+\cref{thm:finite-discontinuities-integrable}, and since it agrees with $h$ except possibly at $-\pi$,
+its Fourier coefficients are those of $h$ (\cref{thm:riemann-lebesgue-compare,cor:lebesgue-null-sets-ignored}).
+By \cref{thm:parseval}, the Fourier partial sums of the Riemann integrable periodic function $\tilde{h}$
+converge to it in mean square: $\int_{-\pi}^{\pi} \abs{\tilde{h} - s_{N}(\tilde{h})}^{2} \, \dd x \to 0$. The
+integrand is Riemann integrable, so by \cref{thm:riemann-lebesgue-compare} this Riemann integral equals
+$\norm{h - s_{N}(h)}^{2}$, which therefore tends to $0$. Choose $N_{0}$ with
+$\norm{h - s_{N}(h)} < \eps$ for $N \ge N_{0}$. For such $N$, \cref{thm:schwarz-l2} gives
+\[
+  \norm{f - s_{N}(f)} \le \norm{f - h} + \norm{h - s_{N}(h)} + \norm{s_{N}(h - f)} < 3\eps .
+\]
+
+(b) By \cref{item:lebesgue-best-approx} of \cref{lem:lebesgue-bessel},
+$\norm{f - s_{N}}^{2} = \norm{f}^{2} - 2\pi \sum_{\abs{n} \le N} \abs{c_{n}}^{2}$; by (a) this tends to $0$.
+
+(c) The series converges absolutely because $\abs{c_{n} \cl{d_{n}}} \le \frac12 (\abs{c_{n}}^{2} + \abs{d_{n}}^{2})$
+and (b). By orthonormality $\inner{s_{N}(f)}{g} = 2\pi \sum_{\abs{n} \le N} c_{n} \cl{d_{n}}$, and
+\[
+  \abs{\inner{f}{g} - \inner{s_{N}(f)}{g}} \le \norm{f - s_{N}(f)} \, \norm{g} \to 0
+\]
+by \cref{thm:schwarz-l2} and (a).
+\end{proof}
+
+\begin{corollary}[Fourier coefficients determine the function]\label{cor:lebesgue-fourier-unique}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:lebesgue-unique} If $f \in \mathcal{L}^{2}[-\pi, \pi]$ and all its Fourier coefficients
+  vanish, then $f = 0$ a.e.
+  \item\label{item:lebesgue-onto} For every two-sided sequence $\set{c_{n}}$ with
+  $\sum_{n=-\infty}^{\infty} \abs{c_{n}}^{2} < \infty$ there is $f \in \mathcal{L}^{2}[-\pi, \pi]$, unique up to
+  equality a.e., whose Fourier coefficients are the $c_{n}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) By \cref{thm:parseval-l2}, $\int \abs{f}^{2} = 0$, so $f = 0$ a.e. by \cref{lem:lebesgue-chebyshev}.
+(b) Enumerate $\Z$ as $0, 1, -1, 2, -2, \dots$ and apply \cref{item:lebesgue-rf-coefficients} of
+\cref{thm:riesz-fischer} to the orthonormal sequence of \cref{ex:lebesgue-trig-orthonormal} in this order,
+with coefficients $\sqrt{2\pi}\, c_{n}$; the rearranged series of $\abs{c_{n}}^{2}$ still converges by
+\cref{thm:rearrangement-absolute}. Uniqueness follows from (a) applied to the difference of two such
+functions.
+\end{proof}
+
+\begin{remark}
+Together, \cref{thm:riesz-fischer,thm:parseval-l2} say that $f \mapsto \set{c_{n}}$ is a bijection
+between $\mathcal{L}^{2}[-\pi, \pi]$ (modulo null functions) and the square-summable sequences that
+preserves distances up to the factor $\sqrt{2\pi}$. Nothing comparable holds for Riemann integrable
+functions, whose space is not complete; this is perhaps the most convincing argument for the Lebesgue
+integral.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Let $\mathcal{R}$ be a ring of subsets of $X$. Show that $\mathcal{R}$ is closed under symmetric
+  differences $A \mathbin{\triangle} B = (A \setminus B) \cup (B \setminus A)$, and that a ring which contains
+  $X$ is closed under complements. Give an example of a $\sigma$-ring in $\R$ that is not a
+  $\sigma$-algebra.
+
+  \item Show that for every $E \subseteq \R^{p}$, $\mu^{*}(E) = \inf \set{\mu(G) : G \supseteq E,\ G \text{ open}}$,
+  and that $E$ is measurable if and only if for every $\eps > 0$ there is an open $G \supseteq E$ with
+  $\mu^{*}(G \setminus E) < \eps$. (For the second part, treat $E \cap [-k, k]^{p}$ first.)
+
+  \item For $x_{0} \in \R^{p}$ and $t > 0$ show that $\mu^{*}(E + x_{0}) = \mu^{*}(E)$ and
+  $\mu^{*}(tE) = t^{p} \mu^{*}(E)$, and that $E + x_{0}$ and $tE$ are measurable when $E$ is.
+
+  \item Enumerate the rationals as $r_{1}, r_{2}, \dots$ and let
+  $G = \bigcup_{n} (r_{n} - \eps 2^{-n}, r_{n} + \eps 2^{-n})$. Show that $G$ is open and dense in $\R$ but
+  $\mu(G) \le 2\eps$. Deduce that the closed set $\R \setminus G$ contains no interval yet has infinite measure.
+
+  \item Modify the construction of the Cantor set by removing, at the $n$-th stage, open middle
+  intervals of length $4^{-n}$ from each of the $2^{n-1}$ remaining intervals. Show that the resulting
+  compact set contains no interval and has measure $\frac12$.
+
+  \item Let $E_{n}$ be measurable with $\sum_{n} \mu(E_{n}) < \infty$. Show that almost every $x$ lies in only
+  finitely many $E_{n}$. (Consider $\bigcap_{m} \bigcup_{n \ge m} E_{n}$ and use
+  \cref{prop:lebesgue-continuity}.)
+
+  \item Let $\mu$ be counting measure on $\set{1, 2, 3, \dots}$ (\cref{ex:lebesgue-counting-measure}).
+  Show that every function is measurable, that $\int f \, \dd\mu = \sum_{n} f(n)$ for $f \ge 0$, and that
+  $f \in \mathcal{L}(\mu)$ exactly when $\sum f(n)$ converges absolutely. State what
+  \cref{thm:monotone-convergence,thm:dominated-convergence} say in this case.
+
+  \item Let $f_{n}(x) = n^{2} x e^{-nx}$ on $[0, 1]$. Find the pointwise limit, compute
+  $\lim \int_{[0,1]} f_{n} \, \dd x$, and explain which hypothesis of \cref{thm:dominated-convergence} fails.
+  Do the same for $f_{n}(x) = n x^{n-1}(1 - x)$.
+
+  \item Let $f(x) = 1/q$ if $x = p/q$ in lowest terms ($q \ge 1$) and $f(x) = 0$ for irrational $x$. Use
+  \cref{thm:riemann-lebesgue-compare} to show that $f \in \Rint$ on $[0, 1]$ and compute its integral.
+
+  \item Let $f \in \mathcal{L}(\mu)$ on $X$. Prove that for every $\eps > 0$ there is $\delta > 0$ with
+  $\int_{A} \abs{f} \, \dd\mu < \eps$ whenever $\mu(A) < \delta$. (Apply \cref{thm:monotone-convergence} to
+  $\min(\abs{f}, n)$.)
+
+  \item Let $\mu(E) < \infty$ and let $f_{n} \to f$ pointwise on $E$, all functions measurable and
+  real-valued. Prove that for every $\eps > 0$ there is a measurable $A \subseteq E$ with
+  $\mu(E \setminus A) < \eps$ such that $f_{n} \to f$ uniformly on $A$.
+
+  \item Suppose $f \colon [a, b] \times (c, d) \to \R$ is such that $f(\cdot, t)$ is measurable for each $t$,
+  $\partial f / \partial t$ exists everywhere, and $\abs{\partial f/\partial t (x, t)} \le g(x)$ with
+  $g \in \mathcal{L}$ on $[a, b]$. Use the mean value theorem and \cref{thm:dominated-convergence} to show
+  that $t \mapsto \int_{[a,b]} f(x, t) \, \dd x$ is differentiable, and compare with
+  \cref{thm:differentiation-under-integral}.
+
+  \item Let $f \in \mathcal{L}$ on $\R$. Show that $\int_{\R} \abs{f(x + h) - f(x)} \, \dd x \to 0$ as $h \to 0$.
+  (Prove it first for indicators of bounded intervals, then use simple functions and
+  \cref{prop:lebesgue-regular}.)
+
+  \item For $k \ge 0$ and $0 \le j < 2^{k}$, let $f$ be the indicator of $[j 2^{-k}, (j+1) 2^{-k}]$, and
+  arrange these functions in a single sequence by increasing $k$ and then $j$. Show that the sequence
+  tends to $0$ in $\mathcal{L}^{2}[0, 1]$ but converges at no point of $[0, 1]$. Which subsequences converge
+  a.e., in accordance with \cref{thm:riesz-fischer}?
+
+  \item Show that $\mathcal{L}^{2}[a, b] \subseteq \mathcal{L}[a, b]$ and that $\int \abs{f} \le \sqrt{b - a}\, \norm{f}$.
+  Is a sequence that converges in $\mathcal{L}^{2}[a, b]$ also convergent in the metric
+  $\int \abs{f - g} \, \dd x$? Is the converse true?
+
+  \item Apply \cref{thm:parseval-l2} to $f(x) = x$ on $[-\pi, \pi]$ to evaluate
+  $\sum_{n=1}^{\infty} n^{-2}$, and to $f(x) = \abs{x}$ to evaluate $\sum_{k=0}^{\infty} (2k+1)^{-4}$.
+
+  \item Let $f \in \mathcal{L}$ on $[-\pi, \pi]$ (not necessarily in $\mathcal{L}^{2}$). Show that its Fourier
+  coefficients tend to $0$ as $\abs{n} \to \infty$. (Approximate $f$ in the metric $\int \abs{f - g}$ by
+  functions $g \in \mathcal{L}^{2}$ and use \cref{thm:parseval-l2}.)
+
+  \item Let $\set{\phi_{n}}$ be orthonormal in $\mathcal{L}^{2}(\mu)$ on $E$. Show that the following are
+  equivalent: (i) the only $f \in \mathcal{L}^{2}$ with all coefficients zero is $f = 0$ a.e.; (ii) Parseval's
+  identity $\norm{f}^{2} = \sum \abs{\inner{f}{\phi_{n}}}^{2}$ holds for all $f \in \mathcal{L}^{2}$; (iii) finite
+  linear combinations of the $\phi_{n}$ are dense in $\mathcal{L}^{2}$.
+\end{enumerate}

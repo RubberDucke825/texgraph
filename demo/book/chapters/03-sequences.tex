@@ -1,0 +1,1493 @@
+\chapter{Numerical Sequences and Series}\label{ch:sequences}
+
+A sequence is the simplest kind of infinite process: a rule that produces one point after
+another. This chapter studies when such a process settles down. We begin in an arbitrary metric
+space, where convergence, subsequences and Cauchy sequences make sense, and where the compactness
+results of \cref{ch:topology} turn into statements about sequences. We then specialise to real and
+complex numbers, introduce upper and lower limits, and spend the second half of the chapter on
+infinite series: tests for convergence, power series, the number $e$, products of series and
+rearrangements.
+
+\section{Convergent sequences}\label{sec:sequences-convergent}
+
+\begin{definition}[Convergent sequence]\label{def:convergence}
+A \emph{sequence} in a set $X$ is a function from the positive integers into $X$
+(\cref{def:function}); its value at $n$ is written $p_n$, and the sequence itself $\seq{p}$. The
+set $\set{p_n : n \ge 1}$ of values is the \emph{range} of the sequence.
+
+Let $(X, d)$ be a metric space (\cref{def:metric-space}). A sequence $\seq{p}$ in $X$
+\emph{converges} to $p \in X$ if for every $\eps > 0$ there is an integer $N$ such that
+\[
+  d(p_n, p) < \eps \qquad\text{for all } n \ge N .
+\]
+We then write $p_n \to p$ or $\lim_{n \to \infty} p_n = p$, and call $p$ a \emph{limit} of the
+sequence. A sequence that converges to no point of $X$ \emph{diverges}. The sequence is
+\emph{bounded} if its range is a bounded set (\cref{def:bounded-set}).
+\end{definition}
+
+Convergence depends on the ambient space as well as on the points: a sequence may diverge in $X$
+only because the point it is heading for has been removed from $X$. For a point $p$ and $r > 0$
+we write $B(p, r) = \set{q \in X : d(p, q) < r}$ for the open ball of \cref{def:ball}.
+
+\begin{example}[First examples]\label{ex:sequences-basic}
+We use the metric $d(x, y) = \abs{x - y}$ on $\R$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-one-over-n} $1/n \to 0$. Given $\eps > 0$, the Archimedean property
+  (\cref{thm:archimedean}) gives an integer $N$ with $N\eps > 1$, and then
+  $\abs{1/n - 0} \le 1/N < \eps$ for $n \ge N$.
+  \item The sequence $s_n = (-1)^n$ is bounded but diverges. If $s_n \to s$, take $\eps = 1$ in
+  \cref{def:convergence}: for large $n$ both $\abs{s_n - s} < 1$ and $\abs{s_{n+1} - s} < 1$,
+  whence $2 = \abs{s_n - s_{n+1}} < 2$, which is absurd.
+  \item The sequence $s_n = n^2$ is unbounded; by \cref{thm:limit-props} below it diverges.
+  \item In the metric space $X = (0, \infty)$ with the same metric, $\set{1/n}$ diverges: its only
+  candidate for a limit would be $0$, which is not in $X$. To make this precise, if
+  $1/n \to x > 0$ in $X$ then $1/n < x/2$ for $n$ large by \cref{item:sequences-one-over-n},
+  so $\abs{1/n - x} > x/2$ for all large $n$, contradicting convergence.
+\end{enumerate}
+\end{example}
+
+\begin{theorem}[Basic properties of limits]\label{thm:limit-props}
+Let $\seq{p}$ be a sequence in a metric space $(X, d)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-nbhd} $p_n \to p$ if and only if every ball $B(p, r)$ contains $p_n$
+  for all but finitely many $n$.
+  \item\label{item:sequences-unique} A sequence has at most one limit.
+  \item\label{item:sequences-bounded} A convergent sequence is bounded.
+  \item\label{item:sequences-approach} If $E \subseteq X$ and $p$ is a limit point of $E$, then
+  there is a sequence of points of $E$ converging to $p$.
+  \item\label{item:sequences-closure} If $p_n \in E$ for every $n$ and $p_n \to p$, then
+  $p \in \cl{E}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-nbhd} The condition ``$d(p_n, p) < r$ for $n \ge N$'' says exactly that the
+indices $n$ with $p_n \notin B(p, r)$ are among $1, \dots, N - 1$; conversely, if only finitely
+many indices are exceptional, take $N$ larger than all of them. Compare \cref{def:convergence}
+and \cref{def:ball}.
+
+\ref{item:sequences-unique} Suppose $p_n \to p$ and $p_n \to q$. Given $\eps > 0$, for $n$ large we
+have $d(p_n, p) < \eps/2$ and $d(p_n, q) < \eps/2$, so by the triangle inequality of
+\cref{def:metric-space}, $d(p, q) \le d(p, p_n) + d(p_n, q) < \eps$. As $\eps$ is arbitrary,
+$d(p, q) = 0$ and $p = q$.
+
+\ref{item:sequences-bounded} Let $p_n \to p$ and choose $N$ with $d(p_n, p) < 1$ for $n \ge N$. Put
+$r = 1 + \max\set{d(p_1, p), \dots, d(p_{N-1}, p)}$. Then $d(p_n, p) < r$ for all $n$, so the range
+lies in $B(p, r)$ and is bounded (\cref{def:bounded-set}).
+
+\ref{item:sequences-approach} By \cref{def:limit-point}, for each $n$ the ball $B(p, 1/n)$ contains
+a point $p_n \in E$ (with $p_n \ne p$). Given $\eps > 0$, \cref{thm:archimedean} gives $N$ with
+$1/N < \eps$, and then $d(p_n, p) < 1/n \le 1/N < \eps$ for $n \ge N$.
+
+\ref{item:sequences-closure} If $p = p_n$ for some $n$, then $p \in E \subseteq \cl{E}$. Otherwise
+every ball $B(p, r)$ contains some $p_n$ by \ref{item:sequences-nbhd}, and this $p_n$ is a point
+of $E$ different from $p$. Hence $p$ is a limit point of $E$ (\cref{def:limit-point}), and again
+$p \in \cl{E}$ by \cref{def:closure}.
+\end{proof}
+
+The next lemma is the workhorse for proving convergence: it reduces a question in an arbitrary
+metric space to showing that some real numbers become small.
+
+\begin{lemma}[Domination by a null sequence]\label{lem:sequences-squeeze}
+Let $\seq{p}$ be a sequence in a metric space $(X, d)$, let $p \in X$, and let $\seq{t}$ be a real
+sequence with $t_n \to 0$. If $d(p_n, p) \le t_n$ for all $n \ge N_0$, then $p_n \to p$.
+\end{lemma}
+
+\begin{proof}
+Given $\eps > 0$, \cref{def:convergence} gives $N \ge N_0$ with $\abs{t_n} < \eps$ for $n \ge N$;
+then $d(p_n, p) \le t_n < \eps$ for those $n$.
+\end{proof}
+
+We now turn to the complex field $\C$ (which contains $\R$), with the metric
+$d(z, w) = \abs{z - w}$ coming from \cref{def:complex-abs}.
+
+\begin{theorem}[Algebra of limits]\label{thm:limit-algebra}
+Let $\seq{s}$ and $\seq{t}$ be complex sequences with $s_n \to s$ and $t_n \to t$, and let
+$c \in \C$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-sum} $s_n + t_n \to s + t$;
+  \item\label{item:sequences-scalar} $c s_n \to c s$ and $c + s_n \to c + s$;
+  \item\label{item:sequences-product} $s_n t_n \to s t$;
+  \item\label{item:sequences-quotient} if $s \ne 0$ and $s_n \ne 0$ for all $n$, then
+  $1/s_n \to 1/s$;
+  \item\label{item:sequences-modulus} $\abs{s_n} \to \abs{s}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All estimates below use the field rules of \cref{thm:complex-field} and the properties of the
+absolute value in \cref{thm:abs-props}, in particular the triangle inequality.
+
+\ref{item:sequences-sum} Given $\eps > 0$, choose $N$ such that $\abs{s_n - s} < \eps/2$ and
+$\abs{t_n - t} < \eps/2$ for $n \ge N$. Then
+$\abs{(s_n + t_n) - (s + t)} \le \abs{s_n - s} + \abs{t_n - t} < \eps$.
+
+\ref{item:sequences-scalar} We have $\abs{c s_n - c s} = \abs{c}\,\abs{s_n - s}$ and
+$\abs{(c + s_n) - (c + s)} = \abs{s_n - s}$; apply \cref{lem:sequences-squeeze} with
+$t_n = (\abs{c} + 1)\abs{s_n - s}$, which tends to $0$.
+
+\ref{item:sequences-product} By \cref{thm:limit-props}\ref{item:sequences-bounded} there is $M > 0$
+with $\abs{s_n} \le M$ for all $n$. Then
+\[
+  \abs{s_n t_n - s t} = \abs{s_n (t_n - t) + t (s_n - s)}
+  \le M \abs{t_n - t} + \abs{t}\,\abs{s_n - s} .
+\]
+Given $\eps > 0$, choose $N$ with $\abs{t_n - t} < \eps / (2M)$ and
+$\abs{s_n - s} < \eps / (2\abs{t} + 2)$ for $n \ge N$; the right side is then less than $\eps$.
+
+\ref{item:sequences-quotient} Choose $m$ with $\abs{s_n - s} < \abs{s}/2$ for $n \ge m$. For such
+$n$ the triangle inequality gives $\abs{s_n} > \abs{s}/2$, hence
+\[
+  \abs{\frac{1}{s_n} - \frac{1}{s}} = \frac{\abs{s - s_n}}{\abs{s_n}\,\abs{s}}
+  < \frac{2}{\abs{s}^2}\, \abs{s_n - s} ,
+\]
+and the right side tends to $0$ by \ref{item:sequences-scalar}. Now apply
+\cref{lem:sequences-squeeze}.
+
+\ref{item:sequences-modulus} The triangle inequality gives
+$\bigl\lvert \abs{s_n} - \abs{s} \bigr\rvert \le \abs{s_n - s}$; apply \cref{lem:sequences-squeeze}.
+\end{proof}
+
+For real sequences the order of $\R$ gives two more tools.
+
+\begin{proposition}[Limits and inequalities]\label{prop:sequences-limit-order}
+Let $\seq{s}$, $\seq{t}$, $\seq{u}$ be real sequences.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-weak-ineq} If $s_n \to s$, $t_n \to t$ and $s_n \le t_n$ for all
+  $n \ge N_0$, then $s \le t$.
+  \item\label{item:sequences-sandwich} If $s_n \le u_n \le t_n$ for all $n \ge N_0$ and
+  $s_n \to a$, $t_n \to a$, then $u_n \to a$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\ref{item:sequences-weak-ineq} Suppose $s > t$ and put $\eps = (s - t)/2 > 0$. For large $n$ we have
+$s_n > s - \eps = t + \eps > t_n$, contradicting $s_n \le t_n$. Only the rules of
+\cref{prop:ordered-field} are used.
+
+\ref{item:sequences-sandwich} For $n \ge N_0$ we have $s_n - a \le u_n - a \le t_n - a$, so
+$\abs{u_n - a} \le \abs{s_n - a} + \abs{t_n - a}$. The right side tends to $0$ by
+\cref{thm:limit-algebra}, and \cref{lem:sequences-squeeze} finishes the proof.
+\end{proof}
+
+\begin{remark}
+Strict inequalities are not preserved: $0 < 1/n$ for all $n$, while both sides of the inequality
+have the limit $0$.
+\end{remark}
+
+In Euclidean space everything reduces to coordinates. Recall from \cref{def:euclidean-space} that
+$\R^k$ carries the norm $\abs{x} = (x_1^2 + \dots + x_k^2)^{1/2}$.
+
+\begin{theorem}[Coordinatewise convergence]\label{thm:rk-convergence}
+Let $x_n = (x_{1,n}, \dots, x_{k,n})$ be points of $\R^k$ and $x = (x_1, \dots, x_k)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-coordinates} $x_n \to x$ if and only if $x_{j,n} \to x_j$ for each
+  $j = 1, \dots, k$.
+  \item\label{item:sequences-vector-algebra} If $x_n \to x$, $y_n \to y$ in $\R^k$ and
+  $\lambda_n \to \lambda$ in $\R$, then $x_n + y_n \to x + y$, $\lambda_n x_n \to \lambda x$, and
+  $x_n \cdot y_n \to x \cdot y$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any $z \in \R^k$ we have
+\begin{equation}\label{eq:sequences-coordinate-bound}
+  \abs{z_j} \le \abs{z} \le \abs{z_1} + \dots + \abs{z_k} \qquad (1 \le j \le k).
+\end{equation}
+The first inequality holds because $\abs{z}^2$ is a sum of squares one of which is $z_j^2$; the
+second follows by writing $z$ as the sum of the vectors $z_j e_j$ ($e_j$ the standard basis
+vectors) and applying the triangle inequality of \cref{thm:euclidean-norm}.
+
+\ref{item:sequences-coordinates} If $x_n \to x$, the first inequality in
+\eqref{eq:sequences-coordinate-bound} with $z = x_n - x$ and \cref{lem:sequences-squeeze} give
+$x_{j,n} \to x_j$. Conversely, if every coordinate converges, the second inequality bounds
+$\abs{x_n - x}$ by a sum of $k$ sequences tending to $0$, which tends to $0$ by
+\cref{thm:limit-algebra}; apply \cref{lem:sequences-squeeze}.
+
+\ref{item:sequences-vector-algebra} By \ref{item:sequences-coordinates} it suffices to check
+coordinates. The $j$-th coordinates of $x_n + y_n$ and $\lambda_n x_n$ are $x_{j,n} + y_{j,n}$ and
+$\lambda_n x_{j,n}$, and $x_n \cdot y_n = \sum_j x_{j,n} y_{j,n}$ is a finite sum of products. All
+three converge to the expected limits by \cref{thm:limit-algebra}.
+\end{proof}
+
+\begin{remark}
+Identifying $z = a + bi \in \C$ with $(a, b) \in \R^2$ identifies $\abs{z}$ with the Euclidean norm
+(\cref{def:complex-abs}). Thus a complex sequence converges if and only if its real and imaginary
+parts converge.
+\end{remark}
+
+\section{Subsequences}\label{sec:sequences-subsequences}
+
+\begin{definition}[Subsequence]\label{def:subsequence}
+Let $\seq{p}$ be a sequence and let $n_1 < n_2 < n_3 < \cdots$ be a strictly increasing sequence
+of positive integers. The sequence $\set{p_{n_k}}$, indexed by $k$, is a \emph{subsequence} of
+$\seq{p}$. If it converges, its limit is called a \emph{subsequential limit} of $\seq{p}$.
+\end{definition}
+
+A trivial induction shows $n_k \ge k$ for every $k$. A subsequence of a subsequence is again a
+subsequence of the original sequence, since a composition of strictly increasing index maps is
+strictly increasing.
+
+\begin{proposition}[Subsequences inherit limits]\label{prop:sequences-subseq-same-limit}
+A sequence $\seq{p}$ in a metric space converges to $p$ if and only if every subsequence of
+$\seq{p}$ converges to $p$.
+\end{proposition}
+
+\begin{proof}
+If $p_n \to p$ and $\eps > 0$, choose $N$ as in \cref{def:convergence}. For $k \ge N$ we have
+$n_k \ge k \ge N$, hence $d(p_{n_k}, p) < \eps$. The converse holds because $\seq{p}$ is a
+subsequence of itself (\cref{def:subsequence}, with $n_k = k$).
+\end{proof}
+
+The following criterion says that a subsequential limit is a point the sequence keeps returning
+to, arbitrarily closely.
+
+\begin{lemma}[Recognising subsequential limits]\label{lem:sequences-subseq-criterion}
+Let $\seq{p}$ be a sequence in a metric space $(X, d)$ and $q \in X$. Then $q$ is a subsequential
+limit of $\seq{p}$ if and only if for every $\eps > 0$ there are infinitely many $n$ with
+$d(p_n, q) < \eps$.
+\end{lemma}
+
+\begin{proof}
+If $p_{n_k} \to q$ and $\eps > 0$, then $d(p_{n_k}, q) < \eps$ for all large $k$ by
+\cref{def:convergence}; the corresponding indices $n_k$ are distinct, so there are infinitely
+many of them.
+
+Conversely, choose $n_1$ with $d(p_{n_1}, q) < 1$. Having chosen $n_1 < \dots < n_{k-1}$, the
+hypothesis with $\eps = 1/k$ provides infinitely many admissible indices, so one of them,
+$n_k$, exceeds $n_{k-1}$. Then $\set{p_{n_k}}$ is a subsequence (\cref{def:subsequence}) with
+$d(p_{n_k}, q) < 1/k$, and $1/k \to 0$ by \cref{ex:sequences-basic}; hence $p_{n_k} \to q$ by
+\cref{lem:sequences-squeeze}.
+\end{proof}
+
+\begin{theorem}[Sequential compactness]\label{thm:subseq-compact}
+Let $K$ be a compact subset of a metric space $X$ (possibly $K = X$). Every sequence in $K$ has a
+subsequence converging to a point of $K$.
+\end{theorem}
+
+\begin{proof}
+Let $\seq{p}$ be a sequence in $K$ with range $E \subseteq K$. If some point $q$ satisfies
+$p_n = q$ for infinitely many $n$, then $q \in K$ is a subsequential limit by
+\cref{lem:sequences-subseq-criterion}. Otherwise each point of $E$ is taken only finitely often,
+so $E$ is infinite. By \cref{thm:infinite-subset-limit-point}, $E$ has a limit point $q \in K$.
+By \cref{thm:limit-point-infinite}, each ball $B(q, \eps)$ contains infinitely many points of $E$;
+since each value is taken only finitely often, there are infinitely many $n$ with
+$d(p_n, q) < \eps$. Again \cref{lem:sequences-subseq-criterion} shows that $q$ is a subsequential
+limit.
+\end{proof}
+
+\begin{theorem}[Bolzano--Weierstrass]\label{thm:bolzano-weierstrass}
+Every bounded sequence in $\R^k$ has a convergent subsequence.
+\end{theorem}
+
+\begin{proof}
+Let $\seq{x}$ be bounded. By \cref{def:bounded-set} there are $q \in \R^k$ and $M > 0$ with
+$\abs{x_n - q} \le M$ for all $n$. Each coordinate then satisfies $\abs{x_{j,n} - q_j} \le M$
+(by \eqref{eq:sequences-coordinate-bound} in the proof of \cref{thm:rk-convergence}), so the range
+lies in the $k$-cell $I = \prod_{j=1}^k [q_j - M, q_j + M]$. This cell is compact by
+\cref{thm:k-cell-compact}, and \cref{thm:subseq-compact} produces a subsequence converging to a
+point of $I$.
+\end{proof}
+
+\begin{theorem}[Subsequential limits form a closed set]\label{thm:subseq-limits-closed}
+The set $E^*$ of all subsequential limits of a sequence $\seq{p}$ in a metric space $X$ is closed
+in $X$.
+\end{theorem}
+
+\begin{proof}
+By \cref{def:closed} we must show that every limit point $q$ of $E^*$ belongs to $E^*$. Let
+$\eps > 0$. Since $q$ is a limit point of $E^*$ (\cref{def:limit-point}), there is $x \in E^*$
+with $d(x, q) < \eps/2$. Since $x$ is a subsequential limit, \cref{lem:sequences-subseq-criterion}
+gives infinitely many $n$ with $d(p_n, x) < \eps/2$, and for each of them
+$d(p_n, q) \le d(p_n, x) + d(x, q) < \eps$. As $\eps$ was arbitrary, the same lemma shows
+$q \in E^*$.
+\end{proof}
+
+\begin{example}[Every point of an interval as a subsequential limit]\label{ex:sequences-rationals-enumeration}
+The set $\Q \cap (0, 1)$ is infinite and, by \cref{cor:q-countable} and
+\cref{thm:subset-countable}, countable, so it is the range of a one-to-one sequence $\seq{r}$
+(\cref{def:countable}). We claim that its set of subsequential limits is exactly $[0, 1]$.
+
+Let $x \in [0, 1]$ and $\eps > 0$. The interval $(x - \eps, x + \eps) \cap (0, 1)$ contains a
+nondegenerate open interval, which by \cref{thm:q-dense} contains a rational; applying
+\cref{thm:q-dense} again between that rational and an endpoint, repeatedly, we find infinitely
+many distinct rationals in it. Each is some $r_n$, so infinitely many $n$ satisfy
+$\abs{r_n - x} < \eps$, and $x$ is a subsequential limit by
+\cref{lem:sequences-subseq-criterion}. If instead $x > 1$, then no $r_n$ lies within $x - 1$ of
+$x$, so $x$ is not a subsequential limit; similarly for $x < 0$.
+
+So the set of subsequential limits can be uncountable even though the sequence takes only
+countably many values. It is closed, as \cref{thm:subseq-limits-closed} requires. By contrast,
+the sequence $(-1)^n + 1/n$ has exactly two subsequential limits, $1$ and $-1$.
+\end{example}
+
+\section{Cauchy sequences and completeness}\label{sec:sequences-cauchy}
+
+To verify convergence from \cref{def:convergence} one must know the limit in advance. The
+Cauchy condition only compares terms of the sequence with each other.
+
+\begin{definition}[Cauchy sequence]\label{def:cauchy}
+A sequence $\seq{p}$ in a metric space $(X, d)$ is a \emph{Cauchy sequence} if for every $\eps > 0$
+there is an integer $N$ such that $d(p_n, p_m) < \eps$ for all $n, m \ge N$.
+\end{definition}
+
+\begin{definition}[Diameter]\label{def:diameter}
+Let $E$ be a nonempty subset of a metric space $(X, d)$. The \emph{diameter} of $E$ is
+\[
+  \diam E = \sup \set{ d(p, q) : p, q \in E } ,
+\]
+the supremum being taken in the extended real numbers (\cref{def:sup}, \cref{def:extended-reals});
+thus $\diam E = +\infty$ exactly when $E$ is unbounded.
+\end{definition}
+
+\begin{lemma}[Cauchy sequences via tails]\label{lem:sequences-cauchy-diameter}
+For a sequence $\seq{p}$ let $T_N = \set{p_n : n \ge N}$ be its $N$-th tail. Then $\seq{p}$ is a
+Cauchy sequence if and only if for every $\eps > 0$ there is $N$ with $\diam T_N < \eps$.
+\end{lemma}
+
+\begin{proof}
+If $\seq{p}$ is Cauchy, choose $N$ for $\eps/2$ in \cref{def:cauchy}. Every distance between two
+points of $T_N$ is less than $\eps/2$, so $\eps/2$ is an upper bound for these distances, and
+$\diam T_N \le \eps/2 < \eps$ by \cref{def:diameter}. Conversely, if $\diam T_N < \eps$ and
+$n, m \ge N$, then $d(p_n, p_m) \le \diam T_N < \eps$.
+\end{proof}
+
+\begin{theorem}[Diameter of a closure; nested compact sets]\label{thm:diameter-closure}
+Let $X$ be a metric space.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-diam-closure} For every nonempty $E \subseteq X$,
+  $\diam \cl{E} = \diam E$.
+  \item\label{item:sequences-nested-compact} If $K_1 \supseteq K_2 \supseteq \cdots$ are nonempty
+  compact subsets of $X$ and $\diam K_n \to 0$, then $\bigcap_n K_n$ consists of exactly one point.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-diam-closure} Since $E \subseteq \cl{E}$, the inequality
+$\diam E \le \diam \cl{E}$ is clear, and there is nothing more to show when $\diam E = +\infty$.
+Let $p, q \in \cl{E}$ and $\eps > 0$. By \cref{def:closure}, each of $p$, $q$ is either in $E$ or a
+limit point of $E$; either way (\cref{def:limit-point}) there are $p', q' \in E$ with
+$d(p, p') < \eps$ and $d(q, q') < \eps$. The triangle inequality gives
+\[
+  d(p, q) \le d(p, p') + d(p', q') + d(q', q) < 2\eps + \diam E .
+\]
+Thus $\diam E + 2\eps$ is an upper bound for distances in $\cl{E}$, and
+$\diam \cl{E} \le \diam E + 2\eps$ for every $\eps > 0$, which gives the claim.
+
+\ref{item:sequences-nested-compact} Every finite subfamily of $\set{K_n}$ has as its intersection
+the member with the largest index, which is nonempty. By \cref{thm:finite-intersection-compact},
+$K = \bigcap_n K_n$ is nonempty. If $p, q \in K$, then $d(p, q) \le \diam K_n$ for every $n$, and
+$\diam K_n \to 0$ forces $d(p, q) = 0$ by \cref{prop:sequences-limit-order}. So $K$ has exactly one
+point.
+\end{proof}
+
+\begin{lemma}[Cauchy sequences are bounded]\label{lem:sequences-cauchy-bounded}
+Every Cauchy sequence in a metric space is bounded.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:sequences-cauchy-diameter} some tail $T_N$ has diameter less than $1$, so
+$d(p_n, p_N) < 1$ for $n \ge N$. With
+$r = 1 + \max\set{d(p_1, p_N), \dots, d(p_{N-1}, p_N)}$ the whole range lies in $B(p_N, r)$, hence
+is bounded (\cref{def:bounded-set}).
+\end{proof}
+
+\begin{lemma}[A Cauchy sequence follows its subsequences]\label{lem:sequences-cauchy-subseq}
+If a Cauchy sequence $\seq{p}$ has a subsequence converging to $p$, then $p_n \to p$.
+\end{lemma}
+
+\begin{proof}
+Let $\eps > 0$. By \cref{def:cauchy} choose $N$ with $d(p_n, p_m) < \eps/2$ for $n, m \ge N$. By
+\cref{def:subsequence} and \cref{def:convergence} there is $k$ with $n_k \ge N$ and
+$d(p_{n_k}, p) < \eps/2$. For every $n \ge N$,
+$d(p_n, p) \le d(p_n, p_{n_k}) + d(p_{n_k}, p) < \eps$.
+\end{proof}
+
+\begin{theorem}[Cauchy sequences and convergence]\label{thm:cauchy-convergent}
+Let $X$ be a metric space.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-conv-cauchy} Every convergent sequence in $X$ is a Cauchy sequence.
+  \item\label{item:sequences-compact-cauchy} If $K \subseteq X$ is compact, every Cauchy sequence
+  in $K$ converges to a point of $K$.
+  \item\label{item:sequences-rk-cauchy} Every Cauchy sequence in $\R^k$ converges.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-conv-cauchy} If $p_n \to p$ and $d(p_n, p) < \eps/2$ for $n \ge N$, then
+$d(p_n, p_m) \le d(p_n, p) + d(p, p_m) < \eps$ for $n, m \ge N$, as \cref{def:cauchy} requires.
+
+\ref{item:sequences-compact-cauchy} By \cref{thm:subseq-compact}, the sequence has a subsequence
+converging to some $p \in K$; by \cref{lem:sequences-cauchy-subseq} the whole sequence converges
+to $p$.
+
+\ref{item:sequences-rk-cauchy} A Cauchy sequence is bounded (\cref{lem:sequences-cauchy-bounded}),
+so it has a convergent subsequence by \cref{thm:bolzano-weierstrass}; conclude again with
+\cref{lem:sequences-cauchy-subseq}.
+\end{proof}
+
+\begin{definition}[Complete metric space]\label{def:complete}
+A metric space in which every Cauchy sequence converges is called \emph{complete}.
+\end{definition}
+
+\begin{corollary}[Examples of complete spaces]\label{cor:sequences-complete-spaces}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-compact-complete} Every compact metric space is complete.
+  \item\label{item:sequences-rk-complete} $\R^k$ is complete for each $k$; in particular $\R$ and
+  $\C$ are complete.
+  \item\label{item:sequences-closed-complete} A closed subset of a complete metric space, with the
+  restricted metric, is complete.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Parts \ref{item:sequences-compact-complete} and \ref{item:sequences-rk-complete} are
+\cref{thm:cauchy-convergent} restated through \cref{def:complete}; for $\C$ use the identification
+with $\R^2$ noted after \cref{thm:rk-convergence}. For \ref{item:sequences-closed-complete}, let
+$F$ be closed in a complete space $X$ and let $\seq{p}$ be Cauchy in $F$. It is Cauchy in $X$
+(same distances), so it converges to some $p \in X$. By
+\cref{thm:limit-props}\ref{item:sequences-closure}, $p \in \cl{F}$, and $\cl{F} = F$ because $F$
+is closed (\cref{thm:closure-closed}).
+\end{proof}
+
+\begin{example}[Incomplete spaces]\label{ex:sequences-q-incomplete}
+The rational numbers with the metric $\abs{x - y}$ are not complete. Let $\sqrt{2}$ be the
+positive square root from \cref{thm:nth-root}. By \cref{thm:q-dense} we can pick
+$r_n \in \Q$ with $\sqrt{2} < r_n < \sqrt{2} + 1/n$. Then $r_n \to \sqrt{2}$ in $\R$ by
+\cref{lem:sequences-squeeze}, so $\seq{r}$ is a Cauchy sequence by
+\cref{thm:cauchy-convergent}\ref{item:sequences-conv-cauchy}, and it is Cauchy in $\Q$ as well.
+If it converged in $\Q$ to some $r$, it would converge to $r$ in $\R$, and uniqueness of limits
+(\cref{thm:limit-props}) would give $r = \sqrt{2}$, contradicting \cref{ex:sqrt2-irrational}.
+
+Similarly, the interval $(0, 1)$ is not complete: $\set{1/(n+1)}$ is Cauchy there but has no limit
+in $(0, 1)$, as in \cref{ex:sequences-basic}.
+\end{example}
+
+The diameter gives a version of the nested-set property that needs completeness instead of
+compactness.
+
+\begin{proposition}[Nested sets in a complete space]\label{prop:sequences-cantor-complete}
+Let $X$ be a complete metric space and let $E_1 \supseteq E_2 \supseteq \cdots$ be nonempty
+subsets with $\diam E_n \to 0$. Then $\bigcap_n \cl{E_n}$ consists of exactly one point.
+\end{proposition}
+
+\begin{proof}
+Choose $p_n \in E_n$. The tail $T_N = \set{p_n : n \ge N}$ lies in $E_N$, so
+$\diam T_N \le \diam E_N$, and \cref{lem:sequences-cauchy-diameter} shows that $\seq{p}$ is
+Cauchy. Since $X$ is complete (\cref{def:complete}), $p_n \to p$ for some $p \in X$. For each fixed
+$N$, the sequence $p_N, p_{N+1}, \dots$ lies in $E_N$ and still converges to $p$
+(\cref{prop:sequences-subseq-same-limit}), so $p \in \cl{E_N}$ by
+\cref{thm:limit-props}\ref{item:sequences-closure}. If $q$ is another point of every
+$\cl{E_N}$, then $d(p, q) \le \diam \cl{E_N} = \diam E_N$ by
+\cref{thm:diameter-closure}\ref{item:sequences-diam-closure}, and $p = q$ follows as in the proof
+of \cref{thm:diameter-closure}\ref{item:sequences-nested-compact}.
+\end{proof}
+
+For real sequences there is a second, very concrete source of convergence: monotonicity.
+
+\begin{definition}[Monotone sequence]\label{def:sequences-monotone}
+A real sequence $\seq{s}$ is \emph{increasing} if $s_n \le s_{n+1}$ for all $n$, and
+\emph{decreasing} if $s_n \ge s_{n+1}$ for all $n$. It is \emph{monotone} if it is one of the two.
+\end{definition}
+
+\begin{theorem}[Monotone convergence for sequences]\label{thm:monotone-sequence}
+A monotone real sequence converges if and only if it is bounded. An increasing bounded sequence
+converges to the supremum of its range, and a decreasing bounded one to the infimum.
+\end{theorem}
+
+\begin{proof}
+A convergent sequence is bounded by \cref{thm:limit-props}\ref{item:sequences-bounded}.
+Conversely, let $\seq{s}$ be increasing and bounded. The range is nonempty and bounded above, so
+by the least-upper-bound property of $\R$ (\cref{thm:reals-exist}, \cref{def:lub-property}) it has
+a supremum $s$. Given $\eps > 0$, the number $s - \eps$ is not an upper bound of the range
+(\cref{def:sup}), so $s_N > s - \eps$ for some $N$. For $n \ge N$, monotonicity
+(\cref{def:sequences-monotone}) gives $s - \eps < s_N \le s_n \le s$, so $\abs{s_n - s} < \eps$.
+If $\seq{s}$ is decreasing and bounded, apply this to $\set{-s_n}$: its supremum is the negative of
+the infimum of $\set{s_n}$ (compare \cref{thm:lub-glb}), and \cref{thm:limit-algebra} transfers
+the conclusion back.
+\end{proof}
+
+\begin{example}[A recursively defined sequence]\label{ex:sequences-recursive}
+Let $x_1 = 1$ and $x_{n+1} = \sqrt{2x_n + 3}$, using the square roots of \cref{thm:nth-root}. We
+claim $x_n \to 3$. First, $0 < x_n < 3$ for all $n$: this holds for $n = 1$, and if $0 < x_n < 3$
+then $0 < 2x_n + 3 < 9$, so $0 < x_{n+1} < 3$. Next,
+\[
+  x_{n+1}^2 - x_n^2 = 2x_n + 3 - x_n^2 = (3 - x_n)(1 + x_n) > 0 ,
+\]
+so $x_{n+1} > x_n$. The sequence is increasing and bounded, so it converges to some $L$ with
+$1 \le L \le 3$ by \cref{thm:monotone-sequence} and \cref{prop:sequences-limit-order}. Passing to
+the limit in $x_{n+1}^2 = 2x_n + 3$ with \cref{thm:limit-algebra} and
+\cref{prop:sequences-subseq-same-limit} gives $L^2 = 2L + 3$, that is $(L - 3)(L + 1) = 0$. Since
+$L > 0$, $L = 3$. Note that we never needed the continuity of the square root.
+\end{example}
+
+\section{Upper and lower limits}\label{sec:sequences-limsup}
+
+A bounded real sequence need not converge, but it always has a largest and a smallest
+subsequential limit. Allowing the values $\pm\infty$ makes this true for every real sequence.
+
+\begin{definition}[Upper and lower limits]\label{def:upper-lower-limits}
+Let $\seq{s}$ be a real sequence.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-to-infinity} We write $s_n \to +\infty$ if for every real $M$ there is
+  $N$ with $s_n \ge M$ for all $n \ge N$, and $s_n \to -\infty$ if for every real $M$ there is $N$
+  with $s_n \le M$ for all $n \ge N$.
+  \item\label{item:sequences-limsup-def} Let $E$ be the set of all $x$ in the extended real line
+  $\eR$ (\cref{def:extended-reals}) such that $s_{n_k} \to x$ for some subsequence
+  (\cref{def:subsequence}), convergence being meant in the sense of \cref{def:convergence} when $x$
+  is real and in the sense of \ref{item:sequences-to-infinity} otherwise. Put
+  \[
+    \limsup_{n \to \infty} s_n = s^* = \sup E, \qquad
+    \liminf_{n \to \infty} s_n = s_* = \inf E ,
+  \]
+  suprema and infima being taken in $\eR$ (\cref{def:sup}). These are the \emph{upper} and
+  \emph{lower limits} of $\seq{s}$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Characterisation of the upper limit]\label{thm:limsup-props}
+Let $\seq{s}$ be a real sequence, with $E$ and $s^*$ as in \cref{def:upper-lower-limits}.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-limsup-in-E} $E$ is nonempty and $s^* \in E$.
+  \item\label{item:sequences-limsup-eventually} If $x$ is real and $x > s^*$, then there is $N$
+  such that $s_n < x$ for all $n \ge N$.
+  \item\label{item:sequences-limsup-unique} $s^*$ is the only element of $\eR$ having properties
+  \ref{item:sequences-limsup-in-E} and \ref{item:sequences-limsup-eventually}.
+\end{enumerate}
+The corresponding statements hold for $s_*$ with all inequalities reversed. In particular
+$s_* \le s^*$.
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-limsup-in-E} First, $E \ne \emptyset$. If $\seq{s}$ is bounded, it has a real
+subsequential limit by \cref{thm:bolzano-weierstrass} (with $k = 1$). If it is not bounded above,
+then for every $k$ there are infinitely many $n$ with $s_n > k$ (otherwise $\seq{s}$ would be
+bounded above by $k$ and finitely many further values), so we may choose $n_1 < n_2 < \cdots$ with
+$s_{n_k} > k$; then $s_{n_k} \to +\infty$ by \cref{def:upper-lower-limits}. The case of a sequence
+unbounded below is symmetric.
+
+Now we show $s^* \in E$. If $s^* = -\infty$, then $E$, being nonempty, is $\set{-\infty}$, and we
+are done. If $s^* = +\infty$ but $+\infty \notin E$, then by the argument just given $\seq{s}$ is
+bounded above, say by $M$; every real element of $E$ is then at most $M$ by
+\cref{prop:sequences-limit-order}, so $s^* \le M$, a contradiction. Finally let $s^*$ be real and
+$\eps > 0$. Since $s^* = \sup E$ (\cref{def:sup}), some $x \in E$ satisfies
+$s^* - \eps/2 < x \le s^*$; in particular $x$ is real. By \cref{lem:sequences-subseq-criterion}
+there are infinitely many $n$ with $\abs{s_n - x} < \eps/2$, and for them
+$\abs{s_n - s^*} < \eps$. The same lemma shows that $s^*$ is a subsequential limit.
+
+\ref{item:sequences-limsup-eventually} Suppose instead that $s_n \ge x$ for infinitely many $n$;
+these terms form a subsequence $\set{t_k}$ with $t_k \ge x$. If $\set{t_k}$ is bounded above, it is
+bounded, so by \cref{thm:bolzano-weierstrass} it has a subsequence converging to a real $y$, and
+$y \ge x$ by \cref{prop:sequences-limit-order}. A subsequence of a subsequence is a subsequence, so
+$y \in E$ and $y > s^*$, contradicting $s^* = \sup E$. If $\set{t_k}$ is unbounded above, the
+argument of \ref{item:sequences-limsup-in-E} yields a subsequence tending to $+\infty$, so
+$+\infty \in E$, again contradicting $s^* < x$.
+
+\ref{item:sequences-limsup-unique} Suppose $p < q$ both have the two properties. Pick a real $x$
+with $p < x < q$. By \ref{item:sequences-limsup-eventually} for $p$, we have $s_n < x$ for all
+large $n$. On the other hand $q \in E$, so some subsequence tends to $q$; since $q > x$, its terms
+eventually exceed $x$ (by \cref{def:convergence} with $\eps = q - x$ if $q$ is real, and by
+\cref{def:upper-lower-limits} if $q = +\infty$). This contradicts the previous sentence.
+
+For $s_*$, apply what was proved to $\set{-s_n}$, whose set of subsequential limits is $-E$ by
+\cref{thm:limit-algebra}, and use $\inf E = -\sup(-E)$ (\cref{thm:lub-glb}). Finally
+$s_* = \inf E \le \sup E = s^*$ because $E$ is nonempty.
+\end{proof}
+
+\begin{proposition}[Limits through upper and lower limits]\label{prop:sequences-limsup-limit}
+Let $\seq{s}$ be a real sequence and $s \in \eR$. Then $s_n \to s$ (in the sense of
+\cref{def:convergence} or \cref{def:upper-lower-limits}) if and only if
+$\limsup s_n = \liminf s_n = s$.
+\end{proposition}
+
+\begin{proof}
+If $s_n \to s$ then every subsequence tends to $s$: for real $s$ this is
+\cref{prop:sequences-subseq-same-limit}, and for $s = \pm\infty$ the same argument works, using
+$n_k \ge k$. Hence $E = \set{s}$ and $s^* = s_* = s$.
+
+Conversely, suppose $s^* = s_* = s$. If $s$ is real and $\eps > 0$, then
+\cref{thm:limsup-props}\ref{item:sequences-limsup-eventually} with $x = s + \eps$ gives
+$s_n < s + \eps$ for large $n$, and the version for $s_*$ with $x = s - \eps$ gives
+$s_n > s - \eps$ for large $n$; so $s_n \to s$. If $s = +\infty$, the version for $s_*$ says
+$s_n > M$ eventually for every real $M < s_* = +\infty$, which is \cref{def:upper-lower-limits};
+the case $s = -\infty$ is symmetric.
+\end{proof}
+
+\begin{proposition}[Upper and lower limits respect inequalities]\label{prop:sequences-limsup-order}
+If $s_n \le t_n$ for all $n \ge N_0$, then $\limsup s_n \le \limsup t_n$ and
+$\liminf s_n \le \liminf t_n$.
+\end{proposition}
+
+\begin{proof}
+Suppose $t^* < s^*$, and choose a real $x$ with $t^* < x < s^*$. By
+\cref{thm:limsup-props}\ref{item:sequences-limsup-eventually}, $t_n < x$ for large $n$, hence
+$s_n < x$ for large $n$. But $s^*$ is a subsequential limit of $\seq{s}$
+(\cref{thm:limsup-props}\ref{item:sequences-limsup-in-E}) exceeding $x$, so infinitely many $s_n$
+exceed $x$, as in the proof of part \ref{item:sequences-limsup-unique} of that theorem. This is a
+contradiction. The statement for lower limits follows by applying this one to $-t_n \le -s_n$.
+\end{proof}
+
+\begin{lemma}[Scaling upper limits]\label{lem:sequences-limsup-scaling}
+If $c > 0$ is real, then $\limsup (c s_n) = c \limsup s_n$, with the convention
+$c \cdot (\pm\infty) = \pm\infty$.
+\end{lemma}
+
+\begin{proof}
+If $s_{n_k} \to x$ with $x$ real, then $c s_{n_k} \to cx$ by \cref{thm:limit-algebra}; if
+$x = \pm\infty$, then $c s_{n_k} \to \pm\infty$ directly from \cref{def:upper-lower-limits}.
+Applying the same reasoning with $1/c$ shows that the subsequential limits of $\set{c s_n}$ are
+exactly the numbers $cx$ with $x$ a subsequential limit of $\seq{s}$. Since multiplication by
+$c > 0$ preserves order (\cref{prop:ordered-field}), the supremum of $cE$ is $c \sup E$.
+\end{proof}
+
+\begin{example}[Computing upper and lower limits]\label{ex:sequences-limsup-examples}
+\begin{enumerate}[label=(\alph*)]
+  \item Let $s_n = (-1)^n (1 + 1/n)$. The even-indexed terms tend to $1$ and the odd-indexed ones
+  to $-1$ (\cref{ex:sequences-basic}, \cref{thm:limit-algebra}). Every subsequence has infinitely
+  many even or infinitely many odd indices, so no other value is a subsequential limit. Hence
+  $\limsup s_n = 1$ and $\liminf s_n = -1$, and the sequence diverges by
+  \cref{prop:sequences-limsup-limit}.
+  \item Let $s_n = (-1)^n n$. Then $E = \set{-\infty, +\infty}$, $s^* = +\infty$ and
+  $s_* = -\infty$.
+  \item For the sequence $\seq{r}$ of \cref{ex:sequences-rationals-enumeration}, $\limsup r_n = 1$
+  and $\liminf r_n = 0$, although no $r_n$ equals $0$ or $1$.
+\end{enumerate}
+\end{example}
+
+We now collect several limits that recur constantly. For a real number $p$ and $b > 0$ we need the
+power $b^p$.
+
+\begin{remark}
+For rational $p$, $b^p$ is built from integer powers and the roots of \cref{thm:nth-root}. For
+irrational $p$ and $b > 1$ one may define $b^p$ as the supremum of the numbers $b^r$ with $r$
+rational and $r < p$ (\cref{def:sup}), and put $b^p = (1/b)^{-p}$ when $b < 1$. We use only the
+rules $b^{p+q} = b^p b^q$, $(bc)^p = b^p c^p$, $(b^p)^q = b^{pq}$, and the facts that
+$b \mapsto b^p$ is strictly increasing on $(0, \infty)$ when $p > 0$ and $p \mapsto b^p$ is strictly
+increasing when $b > 1$. Their routine verification from the definition is omitted; an independent
+construction of general powers through the exponential function is given in \cref{ch:special}.
+\end{remark}
+
+\begin{theorem}[Some special limits]\label{thm:special-limits}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-power-null} If $p > 0$, then $1/n^p \to 0$.
+  \item\label{item:sequences-root-constant} If $p > 0$, then $p^{1/n} \to 1$.
+  \item\label{item:sequences-root-n} $n^{1/n} \to 1$.
+  \item\label{item:sequences-poly-exp} If $p > 0$ and $\alpha$ is real, then
+  $n^\alpha / (1 + p)^n \to 0$.
+  \item\label{item:sequences-geometric-null} If $x \in \C$ and $\abs{x} < 1$, then $x^n \to 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-power-null} Given $\eps > 0$, choose by \cref{thm:archimedean} an integer
+$N > (1/\eps)^{1/p}$. For $n \ge N$, monotonicity of powers gives $n^p \ge N^p > 1/\eps$, so
+$0 < 1/n^p < \eps$.
+
+\ref{item:sequences-root-constant} For $p = 1$ there is nothing to prove. If $p > 1$, put
+$x_n = p^{1/n} - 1 > 0$. The binomial theorem gives $p = (1 + x_n)^n \ge 1 + n x_n$, so
+$0 < x_n \le (p - 1)/n$, and $x_n \to 0$ by \cref{ex:sequences-basic} and
+\cref{lem:sequences-squeeze}. If $0 < p < 1$, then $1/p > 1$, so $(1/p)^{1/n} \to 1$, and
+$p^{1/n} \to 1$ by \cref{thm:limit-algebra}\ref{item:sequences-quotient}.
+
+\ref{item:sequences-root-n} Put $x_n = n^{1/n} - 1 \ge 0$. For $n \ge 2$ the binomial theorem gives
+\[
+  n = (1 + x_n)^n \ge \binom{n}{2} x_n^2 = \frac{n(n-1)}{2}\, x_n^2 ,
+\]
+so $0 \le x_n \le \sqrt{2/(n-1)}$. The right side tends to $0$ by \ref{item:sequences-power-null}
+with $p = \tfrac12$ (applied along $n - 1$) and \cref{thm:limit-algebra}; hence $x_n \to 0$ by
+\cref{lem:sequences-squeeze}.
+
+\ref{item:sequences-poly-exp} Fix an integer $k$ with $k > \alpha$ and $k > 0$. For $n > 2k$ we
+have $n - k + 1 > n/2$, and the binomial theorem gives
+\[
+  (1 + p)^n > \binom{n}{k} p^k = \frac{n(n-1)\cdots(n-k+1)}{k!}\, p^k > \frac{n^k p^k}{2^k k!} .
+\]
+Hence $0 < n^\alpha/(1+p)^n < \bigl(2^k k!/p^k\bigr)\, n^{\alpha - k}$ for $n > 2k$. Since
+$k - \alpha > 0$, the right side tends to $0$ by \ref{item:sequences-power-null} and
+\cref{thm:limit-algebra}, and \cref{lem:sequences-squeeze} applies.
+
+\ref{item:sequences-geometric-null} If $x = 0$ this is trivial. Otherwise write
+$\abs{x} = 1/(1 + p)$ with $p > 0$; then $\abs{x^n - 0} = \abs{x}^n = 1/(1 + p)^n$, which tends
+to $0$ by \ref{item:sequences-poly-exp} with $\alpha = 0$. We used $\abs{x^n} = \abs{x}^n$ from
+\cref{thm:abs-props}.
+\end{proof}
+
+\section{Series and the number \texorpdfstring{$e$}{e}}\label{sec:sequences-series}
+
+\begin{definition}[Series]\label{def:series}
+Let $\seq{a}$ be a sequence of complex numbers. The \emph{series} $\sum_{n=1}^\infty a_n$ is the
+sequence of \emph{partial sums} $s_n = \sum_{k=1}^n a_k$. If $s_n \to s$, the series
+\emph{converges} and $s$ is its \emph{sum}, written $\sum_{n=1}^\infty a_n = s$; otherwise the
+series \emph{diverges}. The same conventions apply when the index starts at $0$ or at any other
+integer, and we write simply $\sum a_n$ when the range of summation is clear.
+\end{definition}
+
+\begin{remark}
+Changing finitely many terms of a series changes all partial sums from some index on by the same
+constant; so it does not affect convergence, although it may change the sum.
+\end{remark}
+
+\begin{theorem}[Linearity of series]\label{thm:series-algebra}
+Suppose $\sum a_n = A$ and $\sum b_n = B$, and let $c \in \C$. Then
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-series-sum} $\sum (a_n + b_n) = A + B$;
+  \item\label{item:sequences-series-scalar} $\sum c a_n = c A$;
+  \item\label{item:sequences-series-tail} for each $m$, the tail $\sum_{n=m+1}^\infty a_n$
+  converges and equals $A - \sum_{n=1}^m a_n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The partial sums of $\sum (a_n + b_n)$ and $\sum c a_n$ are $A_n + B_n$ and $c A_n$, where $A_n$
+and $B_n$ are the partial sums of the given series (\cref{def:series}); apply
+\cref{thm:limit-algebra}. For \ref{item:sequences-series-tail}, the $N$-th partial sum of the tail
+is $A_{m+N} - A_m$, which tends to $A - A_m$ by \cref{prop:sequences-subseq-same-limit} and
+\cref{thm:limit-algebra}.
+\end{proof}
+
+Since $\C$ is complete, a series converges exactly when its partial sums form a Cauchy sequence.
+This gives a criterion that does not mention the sum.
+
+\begin{theorem}[Cauchy criterion for series]\label{thm:cauchy-criterion-series}
+$\sum a_n$ converges if and only if for every $\eps > 0$ there is an integer $N$ such that
+\[
+  \abs{\sum_{k=n}^m a_k} < \eps \qquad\text{whenever } m \ge n \ge N .
+\]
+\end{theorem}
+
+\begin{proof}
+The displayed sum is $s_m - s_{n-1}$. So the condition says that $\seq{s}$ is a Cauchy sequence
+(\cref{def:cauchy}). Cauchy sequences in $\C$ converge by
+\cref{cor:sequences-complete-spaces}, and convergent ones are Cauchy by
+\cref{thm:cauchy-convergent}.
+\end{proof}
+
+\begin{theorem}[The terms of a convergent series tend to zero]\label{thm:terms-to-zero}
+If $\sum a_n$ converges, then $a_n \to 0$.
+\end{theorem}
+
+\begin{proof}
+Take $m = n$ in \cref{thm:cauchy-criterion-series}: $\abs{a_n} < \eps$ for $n \ge N$.
+\end{proof}
+
+The converse is false; see \cref{ex:sequences-harmonic}. For series of nonnegative terms the
+partial sums increase, and convergence becomes a question of boundedness.
+
+\begin{theorem}[Series of nonnegative terms]\label{thm:nonneg-series-bounded}
+A series of nonnegative real terms converges if and only if its partial sums are bounded.
+\end{theorem}
+
+\begin{proof}
+If $a_n \ge 0$, then $s_{n+1} = s_n + a_{n+1} \ge s_n$, so $\seq{s}$ is increasing
+(\cref{def:sequences-monotone}). Apply \cref{thm:monotone-sequence}.
+\end{proof}
+
+\begin{theorem}[Comparison test]\label{thm:comparison}
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-compare-converge} If $\abs{a_n} \le c_n$ for all $n \ge N_0$ and
+  $\sum c_n$ converges, then $\sum a_n$ converges.
+  \item\label{item:sequences-compare-diverge} If $a_n \ge d_n \ge 0$ for all $n \ge N_0$ and
+  $\sum d_n$ diverges, then $\sum a_n$ diverges.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-compare-converge} Given $\eps > 0$, \cref{thm:cauchy-criterion-series} gives
+$N \ge N_0$ with $\sum_{k=n}^m c_k < \eps$ for $m \ge n \ge N$. For such $m$, $n$ the triangle
+inequality (\cref{thm:abs-props}) gives
+$\abs{\sum_{k=n}^m a_k} \le \sum_{k=n}^m \abs{a_k} \le \sum_{k=n}^m c_k < \eps$, so $\sum a_n$
+converges by the same theorem.
+
+\ref{item:sequences-compare-diverge} If $\sum a_n$ converged, then so would $\sum d_n$ by
+\ref{item:sequences-compare-converge} with $c_n = a_n$.
+\end{proof}
+
+The comparison test is only as useful as the stock of series we can compare with. The most
+important one is the geometric series.
+
+\begin{theorem}[Geometric series]\label{thm:geometric-series}
+Let $x \in \C$. If $\abs{x} < 1$, then $\sum_{n=0}^\infty x^n = \dfrac{1}{1 - x}$. If
+$\abs{x} \ge 1$, the series diverges.
+\end{theorem}
+
+\begin{proof}
+For $x \ne 1$ the partial sums are
+\begin{equation}\label{eq:sequences-geometric-partial}
+  s_n = \sum_{k=0}^n x^k = \frac{1 - x^{n+1}}{1 - x},
+\end{equation}
+as one checks by multiplying both sides by $1 - x$. If $\abs{x} < 1$, then $x^{n+1} \to 0$ by
+\cref{thm:special-limits}\ref{item:sequences-geometric-null}, and $s_n \to 1/(1 - x)$ by
+\cref{thm:limit-algebra}. If $\abs{x} \ge 1$, then $\abs{x^n} \ge 1$ for all $n$, so the terms do
+not tend to $0$ and the series diverges by \cref{thm:terms-to-zero}.
+\end{proof}
+
+\begin{example}[A telescoping series]\label{ex:sequences-telescoping}
+Since $\frac{1}{n(n+1)} = \frac1n - \frac{1}{n+1}$, the partial sums of
+$\sum_{n=1}^\infty \frac{1}{n(n+1)}$ are $1 - \frac{1}{n+1}$, which tend to $1$ by
+\cref{ex:sequences-basic} and \cref{thm:limit-algebra}. So the series converges with sum $1$
+(\cref{def:series}). As $\frac{1}{(n+1)^2} \le \frac{1}{n(n+1)}$, the comparison test
+(\cref{thm:comparison}) shows that $\sum 1/n^2$ converges too.
+\end{example}
+
+For a decreasing sequence of nonnegative terms, a remarkably thin subsequence already decides
+convergence.
+
+\begin{theorem}[Cauchy condensation test]\label{thm:cauchy-condensation}
+Let $a_1 \ge a_2 \ge a_3 \ge \cdots \ge 0$. Then $\sum_{n=1}^\infty a_n$ converges if and only if
+$\sum_{k=0}^\infty 2^k a_{2^k}$ converges.
+\end{theorem}
+
+\begin{proof}
+Let $s_n = a_1 + \dots + a_n$ and $t_k = a_1 + 2a_2 + 4a_4 + \dots + 2^k a_{2^k}$. By
+\cref{thm:nonneg-series-bounded} it suffices to show that $\seq{s}$ is bounded if and only if
+$\set{t_k}$ is. Group the terms of $s_n$ into the blocks
+$[2^j, 2^{j+1})$, $j = 0, 1, 2, \dots$; the block with index $j$ has $2^j$ terms, each between
+$a_{2^{j+1}}$ and $a_{2^j}$ because the sequence decreases.
+
+If $n < 2^{k+1}$, the terms $a_1, \dots, a_n$ lie in the blocks $j = 0, \dots, k$, each block
+contributes at most $2^j a_{2^j}$, and so $s_n \le t_k$. Thus if $\set{t_k}$ is bounded, so is
+$\seq{s}$.
+
+If $n \ge 2^k$, then $s_n$ contains $a_1$ and the complete blocks $(2^{j-1}, 2^j]$ for
+$j = 1, \dots, k$; the $j$-th of these has $2^{j-1}$ terms, each at least $a_{2^j}$. Hence
+\[
+  s_n \ge a_1 + \sum_{j=1}^k 2^{j-1} a_{2^j} \ge \tfrac12 t_k ,
+\]
+so if $\seq{s}$ is bounded, so is $\set{t_k}$.
+\end{proof}
+
+\begin{theorem}[The $p$-series]\label{thm:p-series}
+For real $p$, the series $\sum_{n=1}^\infty \dfrac{1}{n^p}$ converges if $p > 1$ and diverges if
+$p \le 1$.
+\end{theorem}
+
+\begin{proof}
+If $p \le 0$, then $1/n^p \ge 1$, the terms do not tend to $0$, and the series diverges by
+\cref{thm:terms-to-zero}. If $p > 0$, the terms decrease (monotonicity of powers), so
+\cref{thm:cauchy-condensation} applies. The condensed series is
+\[
+  \sum_{k=0}^\infty 2^k \cdot \frac{1}{2^{kp}} = \sum_{k=0}^\infty \bigl(2^{1-p}\bigr)^k ,
+\]
+a geometric series with ratio $2^{1-p} > 0$. By \cref{thm:geometric-series} it converges if and
+only if $2^{1-p} < 1$, that is, if and only if $p > 1$.
+\end{proof}
+
+\begin{example}[The harmonic series]\label{ex:sequences-harmonic}
+The series $\sum_{n=1}^\infty 1/n$ diverges by \cref{thm:p-series} with $p = 1$, although its
+terms tend to $0$ (\cref{ex:sequences-basic}). Its partial sums are therefore unbounded
+(\cref{thm:nonneg-series-bounded}). They grow very slowly: the condensation argument shows that
+$s_{2^k} \ge 1 + k/2$, and one can show that this order of growth is correct up to a constant
+factor.
+\end{example}
+
+\begin{remark}
+\Cref{thm:cauchy-condensation} also decides series such as $\sum 1/(n (\log n)^p)$, once the
+logarithm is available (\cref{ch:special}): they converge exactly when $p > 1$. These series
+converge or diverge more slowly than any $p$-series, and no single comparison series can serve
+as a universal test.
+\end{remark}
+
+We close the section with one particular series of positive terms, which defines the most
+important constant of analysis after $\pi$.
+
+\begin{lemma}[The factorial series]\label{lem:sequences-factorial-series}
+The series $\sum_{n=0}^\infty 1/n!$ converges, and its sum lies strictly between $2$ and $3$.
+\end{lemma}
+
+\begin{proof}
+For $n \ge 1$ we have $n! \ge 2^{n-1}$ (induction: $n! = n \cdot (n-1)! \ge 2 \cdot 2^{n-2}$ for
+$n \ge 2$), with strict inequality for $n \ge 3$. Hence for $n \ge 3$ the partial sums satisfy
+\[
+  s_n = 1 + \sum_{k=1}^n \frac{1}{k!}
+  \le 1 + \sum_{k=1}^n \frac{1}{2^{k-1}} - \Bigl(\frac14 - \frac16\Bigr)
+  < 3 - \frac{1}{12},
+\]
+using \eqref{eq:sequences-geometric-partial} from \cref{thm:geometric-series} to bound the
+geometric sum by $2$. So the series converges by \cref{thm:nonneg-series-bounded}, its sum is at
+most $3 - \frac{1}{12} < 3$ by \cref{prop:sequences-limit-order}, and it is at least
+$s_2 = \frac52 > 2$ because the partial sums increase.
+\end{proof}
+
+\begin{definition}[The number $e$]\label{def:e}
+We define
+\[
+  e = \sum_{n=0}^\infty \frac{1}{n!} ,
+\]
+the sum existing by \cref{lem:sequences-factorial-series}.
+\end{definition}
+
+The partial sums $s_n = \sum_{k=0}^n 1/k!$ approach $e$ very fast.
+
+\begin{proposition}[Error of the partial sums]\label{prop:sequences-e-error}
+For every $n \ge 1$,
+\begin{equation}\label{eq:sequences-e-error}
+  0 < e - s_n < \frac{1}{n!\, n} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By \cref{thm:series-algebra}\ref{item:sequences-series-tail}, $e - s_n = \sum_{k=n+1}^\infty 1/k!$,
+which is positive. For $k \ge n + 1$ we have $\frac{1}{k!} \le \frac{1}{(n+1)!}\,(n+1)^{-(k-n-1)}$,
+since $k!/(n+1)!$ is a product of $k - n - 1$ factors each at least $n + 1$; the inequality is
+strict for $k \ge n + 3$. Summing (the partial sums of the two sides compare, and limits preserve
+the comparison by \cref{prop:sequences-limit-order}) and using \cref{thm:geometric-series},
+\[
+  e - s_n < \frac{1}{(n+1)!} \sum_{j=0}^\infty \frac{1}{(n+1)^j}
+  = \frac{1}{(n+1)!} \cdot \frac{n+1}{n} = \frac{1}{n!\, n} .
+\]
+The inequality is strict because the omitted difference contains the positive amount
+$\frac{1}{(n+1)!}\bigl((n+1)^{-2} - \frac{1}{(n+2)(n+3)}\bigr)$ coming from $k = n + 3$.
+\end{proof}
+
+\begin{theorem}[$e$ as a limit]\label{thm:e-limit}
+$\displaystyle \lim_{n \to \infty} \Bigl(1 + \frac1n\Bigr)^n = e$.
+\end{theorem}
+
+\begin{proof}
+Let $t_n = (1 + 1/n)^n$ and $s_n = \sum_{k=0}^n 1/k!$. The binomial theorem gives
+\begin{equation}\label{eq:sequences-binomial-tn}
+  t_n = \sum_{k=0}^n \binom{n}{k} \frac{1}{n^k}
+      = \sum_{k=0}^n \frac{1}{k!} \prod_{j=0}^{k-1} \Bigl(1 - \frac{j}{n}\Bigr) ,
+\end{equation}
+since $\binom{n}{k} n^{-k} = \frac{1}{k!} \cdot \frac{n(n-1)\cdots(n-k+1)}{n^k}$. Each product
+lies in $[0, 1]$, so $t_n \le s_n \le e$, and \cref{prop:sequences-limsup-order} (comparing with
+the constant sequence $e$) gives $\limsup t_n \le e$.
+
+Fix $m$. For $n \ge m$, dropping the terms with $k > m$ in \eqref{eq:sequences-binomial-tn}
+gives
+\[
+  t_n \ge u_n := \sum_{k=0}^m \frac{1}{k!} \prod_{j=0}^{k-1} \Bigl(1 - \frac{j}{n}\Bigr) .
+\]
+As $n \to \infty$ with $m$ fixed, each factor $1 - j/n$ tends to $1$ (\cref{ex:sequences-basic}),
+and $u_n$ is a finite sum of finite products of such factors, so $u_n \to s_m$ by
+\cref{thm:limit-algebra}. By \cref{prop:sequences-limsup-order} and
+\cref{prop:sequences-limsup-limit}, $\liminf t_n \ge \liminf u_n = s_m$. This holds for every
+$m$, and $s_m \to e$, so $\liminf t_n \ge e$ by \cref{prop:sequences-limit-order}. Together,
+$e \le \liminf t_n \le \limsup t_n \le e$, and \cref{prop:sequences-limsup-limit} gives
+$t_n \to e$.
+\end{proof}
+
+\begin{theorem}[$e$ is irrational]\label{thm:e-irrational}
+The number $e$ is irrational.
+\end{theorem}
+
+\begin{proof}
+Suppose $e = p/q$ with positive integers $p$, $q$. Multiply \eqref{eq:sequences-e-error} of
+\cref{prop:sequences-e-error}, for $n = q$, by $q!$:
+\[
+  0 < q!\,e - q!\,s_q < \frac{1}{q} \le 1 .
+\]
+Here $q!\,e = p\,(q-1)!$ is an integer, and so is $q!\,s_q = \sum_{k=0}^q q!/k!$. Their difference
+is therefore an integer strictly between $0$ and $1$, which is impossible.
+\end{proof}
+
+\section{Tests for convergence and power series}\label{sec:sequences-tests}
+
+The comparison test with a geometric series, organised through upper limits, yields two tests
+that need no guesswork.
+
+\begin{theorem}[Root test]\label{thm:root-test}
+Given $\sum a_n$, put $\alpha = \limsup_{n \to \infty} \abs{a_n}^{1/n}$. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-root-converge} if $\alpha < 1$, $\sum a_n$ converges;
+  \item\label{item:sequences-root-diverge} if $\alpha > 1$, $\sum a_n$ diverges;
+  \item\label{item:sequences-root-inconclusive} if $\alpha = 1$, the test gives no information.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-root-converge} Choose $\beta$ with $\alpha < \beta < 1$. By
+\cref{thm:limsup-props}\ref{item:sequences-limsup-eventually} there is $N$ with
+$\abs{a_n}^{1/n} < \beta$, that is $\abs{a_n} < \beta^n$, for $n \ge N$. Since $\sum \beta^n$
+converges (\cref{thm:geometric-series}), so does $\sum a_n$ by \cref{thm:comparison}.
+
+\ref{item:sequences-root-diverge} By \cref{thm:limsup-props}\ref{item:sequences-limsup-in-E} some
+subsequence of $\abs{a_n}^{1/n}$ tends to $\alpha$. Whether $\alpha$ is a real number greater
+than $1$ or $+\infty$, the terms of that subsequence eventually exceed $1$
+(\cref{def:convergence}, \cref{def:upper-lower-limits}). So $\abs{a_n} > 1$ for infinitely many
+$n$, the terms do not tend to $0$, and the series diverges by \cref{thm:terms-to-zero}.
+
+\ref{item:sequences-root-inconclusive} For $a_n = 1/n$ and for $a_n = 1/n^2$ we have
+$\abs{a_n}^{1/n} = (n^{1/n})^{-1}$ and $(n^{1/n})^{-2}$, both tending to $1$ by
+\cref{thm:special-limits}\ref{item:sequences-root-n} and \cref{thm:limit-algebra}; so $\alpha = 1$
+in both cases (\cref{prop:sequences-limsup-limit}). The first series diverges and the second
+converges (\cref{thm:p-series}).
+\end{proof}
+
+\begin{theorem}[Ratio test]\label{thm:ratio-test}
+Let $a_n \ne 0$ for all $n$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:sequences-ratio-converge} If
+  $\limsup_{n \to \infty} \abs{a_{n+1}/a_n} < 1$, then $\sum a_n$ converges.
+  \item\label{item:sequences-ratio-diverge} If $\abs{a_{n+1}/a_n} \ge 1$ for all $n \ge N_0$, then
+  $\sum a_n$ diverges.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:sequences-ratio-converge} Choose $\beta < 1$ above the upper limit. By
+\cref{thm:limsup-props}\ref{item:sequences-limsup-eventually} there is $N$ with
+$\abs{a_{n+1}} < \beta \abs{a_n}$ for $n \ge N$, and by induction
+$\abs{a_n} \le \abs{a_N} \beta^{-N} \beta^n$ for $n \ge N$. The right side is a constant multiple
+of the terms of a convergent geometric series (\cref{thm:geometric-series},
+\cref{thm:series-algebra}), so $\sum a_n$ converges by \cref{thm:comparison}.
+
+\ref{item:sequences-ratio-diverge} Then $\abs{a_n} \ge \abs{a_{N_0}} > 0$ for $n \ge N_0$, so
+$a_n \not\to 0$; apply \cref{thm:terms-to-zero}.
+\end{proof}
+
+The next theorem compares the quantities used in the two tests. It shows that the root test is
+the stronger one, while the ratio test is often easier to apply.
+
+\begin{theorem}[Ratios versus roots]\label{thm:ratio-root-compare}
+For every sequence $\seq{c}$ of positive numbers,
+\[
+  \liminf_{n \to \infty} \frac{c_{n+1}}{c_n} \le \liminf_{n \to \infty} c_n^{1/n}
+  \le \limsup_{n \to \infty} c_n^{1/n} \le \limsup_{n \to \infty} \frac{c_{n+1}}{c_n} .
+\]
+\end{theorem}
+
+\begin{proof}
+The middle inequality is part of \cref{thm:limsup-props}. We prove the last one; the first is
+proved in the same way with inequalities reversed. Let $\alpha$ be the right-hand side; if
+$\alpha = +\infty$ there is nothing to prove. Otherwise let $\beta > \alpha$ be real. By
+\cref{thm:limsup-props}\ref{item:sequences-limsup-eventually} there is $N$ with
+$c_{n+1} < \beta c_n$ for $n \ge N$, hence $c_n \le C \beta^n$ for $n \ge N$, where
+$C = c_N \beta^{-N} > 0$. Taking $n$-th roots,
+\[
+  c_n^{1/n} \le C^{1/n} \beta \qquad (n \ge N) .
+\]
+By \cref{thm:special-limits}\ref{item:sequences-root-constant} and \cref{thm:limit-algebra}, the
+right side tends to $\beta$, so by \cref{prop:sequences-limsup-order} and
+\cref{prop:sequences-limsup-limit}, $\limsup c_n^{1/n} \le \beta$. As $\beta > \alpha$ was
+arbitrary, $\limsup c_n^{1/n} \le \alpha$.
+\end{proof}
+
+\begin{remark}
+Consequently, whenever the ratio test proves convergence, so does the root test, and whenever
+the root test is inconclusive, so is part \ref{item:sequences-ratio-converge} of the ratio test.
+The converse fails, as the next example shows.
+\end{remark}
+
+\begin{example}[The root test succeeds where the ratio test fails]\label{ex:sequences-ratio-fails}
+Let $a_n = 3 \cdot 2^{-n}$ for even $n$ and $a_n = 2^{-n}$ for odd $n$. Then
+\[
+  \frac{a_{n+1}}{a_n} = \frac{3}{2} \ (n \text{ odd}), \qquad
+  \frac{a_{n+1}}{a_n} = \frac{1}{6} \ (n \text{ even}),
+\]
+so the upper limit of the ratios is $\frac32$ and the lower limit is $\frac16$: neither part of
+\cref{thm:ratio-test} applies. On the other hand
+$\frac12 \le a_n^{1/n} \le \frac12\, 3^{1/n}$, and the right side tends to $\frac12$ by
+\cref{thm:special-limits}\ref{item:sequences-root-constant}, so $a_n^{1/n} \to \frac12$ by
+\cref{prop:sequences-limit-order}. The root test (\cref{thm:root-test}) shows convergence. Note
+how the numbers $\frac16 \le \frac12 \le \frac12 \le \frac32$ illustrate
+\cref{thm:ratio-root-compare}.
+\end{example}
+
+\begin{definition}[Power series]\label{def:power-series}
+Given complex numbers $c_0, c_1, c_2, \dots$, the series $\sum_{n=0}^\infty c_n z^n$, considered
+for $z \in \C$, is a \emph{power series} with \emph{coefficients} $c_n$.
+\end{definition}
+
+\begin{theorem}[Radius of convergence]\label{thm:radius-convergence}
+Given the power series $\sum c_n z^n$, let
+\[
+  \alpha = \limsup_{n \to \infty} \abs{c_n}^{1/n}, \qquad
+  R = \frac{1}{\alpha},
+\]
+with $R = +\infty$ if $\alpha = 0$ and $R = 0$ if $\alpha = +\infty$. Then the series converges
+for every $z$ with $\abs{z} < R$ and diverges for every $z$ with $\abs{z} > R$. The number $R$ is
+the \emph{radius of convergence}.
+\end{theorem}
+
+\begin{proof}
+For $z = 0$ the series trivially converges. For $z \ne 0$ we have
+$\abs{c_n z^n}^{1/n} = \abs{z}\,\abs{c_n}^{1/n}$, so by \cref{lem:sequences-limsup-scaling}
+\[
+  \limsup_{n \to \infty} \abs{c_n z^n}^{1/n} = \abs{z}\,\alpha .
+\]
+If $\abs{z} < R$, this number is less than $1$; if $\abs{z} > R$, it is greater than $1$ (or
+$+\infty$). Both claims now follow from \cref{thm:root-test} applied to $\sum c_n z^n$, which is a
+series in the sense of \cref{def:series}.
+\end{proof}
+
+\begin{example}[Radii of convergence]\label{ex:sequences-power-series}
+\begin{enumerate}[label=(\alph*)]
+  \item $\sum n^n z^n$: here $\abs{c_n}^{1/n} = n \to +\infty$, so $R = 0$ and the series converges
+  only at $z = 0$.
+  \item $\sum z^n / n!$: the ratios $c_{n+1}/c_n = 1/(n+1)$ tend to $0$, so
+  $\alpha = 0$ by \cref{thm:ratio-root-compare} (an upper limit of positive numbers that is at
+  most $0$), and $R = +\infty$.
+  \item $\sum z^n$: $R = 1$, and the series diverges at every point of the circle $\abs{z} = 1$
+  (\cref{thm:geometric-series}).
+  \item $\sum z^n / n$: since $(1/n)^{1/n} \to 1$ (\cref{thm:special-limits}), $R = 1$. The series
+  diverges at $z = 1$ (\cref{ex:sequences-harmonic}) but converges at every other point of the
+  circle $\abs{z} = 1$, as \cref{cor:sequences-power-series-boundary} will show.
+  \item $\sum z^n / n^2$: again $R = 1$, and the series converges at every point of the circle,
+  by comparison (\cref{thm:comparison}) with the convergent series $\sum 1/n^2$
+  (\cref{thm:p-series}).
+\end{enumerate}
+So nothing general can be said about convergence on the circle $\abs{z} = R$.
+\end{example}
+
+\section{Summation by parts and absolute convergence}\label{sec:sequences-absolute}
+
+The root and ratio tests only detect series whose terms shrink geometrically. Series that
+converge because of cancellation need another tool: a discrete analogue of integration by parts.
+
+\begin{theorem}[Summation by parts]\label{thm:summation-by-parts}
+Let $\seq{a}$, $\seq{b}$ be complex sequences indexed from $0$, let
+$A_n = \sum_{k=0}^n a_k$ for $n \ge 0$, and put $A_{-1} = 0$. Then for $0 \le p \le q$,
+\begin{equation}\label{eq:sequences-abel-summation}
+  \sum_{n=p}^q a_n b_n = \sum_{n=p}^{q-1} A_n (b_n - b_{n+1}) + A_q b_q - A_{p-1} b_p .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Substitute $a_n = A_n - A_{n-1}$ and split the sum:
+\[
+  \sum_{n=p}^q a_n b_n = \sum_{n=p}^q A_n b_n - \sum_{n=p-1}^{q-1} A_n b_{n+1} .
+\]
+The first sum contributes $A_q b_q$ plus the terms $A_n b_n$ with $p \le n \le q - 1$; the
+second contributes $A_{p-1} b_p$ plus the terms $A_n b_{n+1}$ with $p \le n \le q - 1$. Collecting
+gives \eqref{eq:sequences-abel-summation}.
+\end{proof}
+
+\begin{theorem}[Dirichlet's test]\label{thm:dirichlet-test}
+Suppose that
+\begin{enumerate}[label=(\alph*)]
+  \item the partial sums $A_n$ of $\sum a_n$ are bounded,
+  \item $b_0 \ge b_1 \ge b_2 \ge \cdots$ are real, and
+  \item $b_n \to 0$.
+\end{enumerate}
+Then $\sum a_n b_n$ converges.
+\end{theorem}
+
+\begin{proof}
+The $b_n$ decrease to $0$, so they are nonnegative (\cref{prop:sequences-limit-order}). Let
+$\abs{A_n} \le M$ for all $n$ (also for $A_{-1} = 0$). By \cref{thm:summation-by-parts}, for
+$q \ge p \ge 0$,
+\[
+  \abs{\sum_{n=p}^q a_n b_n}
+  \le M \Bigl( \sum_{n=p}^{q-1} (b_n - b_{n+1}) + b_q + b_p \Bigr) = 2M b_p ,
+\]
+because each $b_n - b_{n+1}$ is nonnegative and the sum telescopes to $b_p - b_q$. Given
+$\eps > 0$, choose $N$ with $b_N < \eps / (2M + 1)$; then for $q \ge p \ge N$ the left side is
+less than $\eps$, and \cref{thm:cauchy-criterion-series} gives convergence.
+\end{proof}
+
+\begin{theorem}[Alternating series test]\label{thm:alternating-series}
+Let $\seq{c}$ be real with $\abs{c_1} \ge \abs{c_2} \ge \abs{c_3} \ge \cdots$, with
+$c_n \to 0$, and with alternating signs: $c_{2m-1} \ge 0$ and $c_{2m} \le 0$ for all $m$. Then
+$\sum c_n$ converges.
+\end{theorem}
+
+\begin{proof}
+Write $c_n = (-1)^{n+1} \abs{c_n}$. The partial sums of $\sum (-1)^{n+1}$ are $1$ and $0$
+alternately, hence bounded, and $\abs{c_n}$ decreases to $0$ (\cref{thm:limit-algebra}). Apply
+\cref{thm:dirichlet-test} with $a_n = (-1)^{n+1}$ and $b_n = \abs{c_n}$.
+\end{proof}
+
+\begin{example}[The alternating harmonic series]\label{ex:sequences-alternating-harmonic}
+$\sum_{n=1}^\infty (-1)^{n+1}/n = 1 - \frac12 + \frac13 - \cdots$ converges by
+\cref{thm:alternating-series}, although the series of absolute values is the divergent
+harmonic series (\cref{ex:sequences-harmonic}). Its sum is $\log 2$, as will follow from
+\cref{ch:special}.
+\end{example}
+
+\begin{corollary}[Power series on the boundary circle]\label{cor:sequences-power-series-boundary}
+If $c_0 \ge c_1 \ge c_2 \ge \cdots$ and $c_n \to 0$, then $\sum c_n z^n$ converges at every $z$
+with $\abs{z} = 1$ and $z \ne 1$.
+\end{corollary}
+
+\begin{proof}
+Put $a_n = z^n$. By \eqref{eq:sequences-geometric-partial} in the proof of
+\cref{thm:geometric-series}, $A_n = (1 - z^{n+1})/(1 - z)$, so
+$\abs{A_n} \le 2/\abs{1 - z}$ for all $n$. Apply \cref{thm:dirichlet-test} with $b_n = c_n$.
+\end{proof}
+
+Cancellation is a fragile reason for convergence. The robust kind is defined next.
+
+\begin{definition}[Absolute convergence]\label{def:absolute-convergence}
+A series $\sum a_n$ \emph{converges absolutely} if $\sum \abs{a_n}$ converges. A series that
+converges but not absolutely is said to converge \emph{conditionally}.
+\end{definition}
+
+\begin{theorem}[Absolute convergence implies convergence]\label{thm:absolute-implies-convergence}
+If $\sum a_n$ converges absolutely, then it converges, and
+$\abs{\sum a_n} \le \sum \abs{a_n}$.
+\end{theorem}
+
+\begin{proof}
+Convergence is \cref{thm:comparison}\ref{item:sequences-compare-converge} with $c_n = \abs{a_n}$
+(\cref{def:absolute-convergence}). For the inequality, the triangle inequality gives
+$\abs{s_n} \le \sum_{k \le n} \abs{a_k} \le \sum_{k=1}^\infty \abs{a_k}$, the last step because the
+partial sums of a series of nonnegative terms increase to its sum
+(\cref{thm:monotone-sequence}). Let $n \to \infty$: $\abs{s_n} \to \abs{\sum a_n}$ by
+\cref{thm:limit-algebra}\ref{item:sequences-modulus}, and \cref{prop:sequences-limit-order} gives
+the inequality.
+\end{proof}
+
+\begin{remark}
+The root and ratio tests in fact establish absolute convergence, since they only look at
+$\abs{a_n}$. In particular a power series converges absolutely at every point inside its circle
+of convergence (\cref{thm:radius-convergence}). \Cref{ex:sequences-alternating-harmonic} is a
+conditionally convergent series.
+\end{remark}
+
+\section{Products and rearrangements}\label{sec:sequences-products}
+
+Finite sums can be multiplied term by term and reordered freely. For infinite series both
+operations require care, and absolute convergence is what makes them safe.
+
+\begin{definition}[Cauchy product]\label{def:sequences-cauchy-product}
+Given series $\sum_{n=0}^\infty a_n$ and $\sum_{n=0}^\infty b_n$, their \emph{Cauchy product} is
+the series $\sum_{n=0}^\infty c_n$ with
+\[
+  c_n = \sum_{k=0}^n a_k b_{n-k} \qquad (n \ge 0) .
+\]
+\end{definition}
+
+The definition is modelled on multiplying power series: collecting the terms of
+$\bigl(\sum a_n z^n\bigr)\bigl(\sum b_n z^n\bigr)$ by powers of $z$ produces $\sum c_n z^n$.
+
+\begin{example}[A divergent product of convergent series]\label{ex:sequences-product-diverges}
+Let $a_n = b_n = (-1)^n (n+1)^{-1/3}$ for $n \ge 0$. Both series converge by
+\cref{thm:alternating-series}. Their Cauchy product (\cref{def:sequences-cauchy-product}) has
+\[
+  c_n = (-1)^n \sum_{k=0}^n \bigl((k+1)(n-k+1)\bigr)^{-1/3} .
+\]
+For positive $x$, $y$ we have $xy \le \bigl(\frac{x+y}{2}\bigr)^2$, so
+$(k+1)(n-k+1) \le \bigl(\frac{n+2}{2}\bigr)^2$, and each of the $n+1$ summands is at least
+$\bigl(\frac{2}{n+2}\bigr)^{2/3}$. Using $n + 2 \le 2(n+1)$,
+\[
+  \abs{c_n} \ge (n+1) \Bigl(\frac{2}{n+2}\Bigr)^{2/3} \ge (n+1)^{1/3} \ge 1 .
+\]
+So $c_n \not\to 0$ and $\sum c_n$ diverges by \cref{thm:terms-to-zero}.
+\end{example}
+
+\begin{lemma}[Convolution with a null sequence]\label{lem:sequences-convolution-null}
+If $\sum_{n=0}^\infty a_n$ converges absolutely and $\beta_n \to 0$, then
+$\gamma_n = \sum_{k=0}^n a_k \beta_{n-k} \to 0$.
+\end{lemma}
+
+\begin{proof}
+Let $S = \sum \abs{a_k}$ (\cref{def:absolute-convergence}) and let $M$ bound $\abs{\beta_n}$
+(\cref{thm:limit-props}\ref{item:sequences-bounded}). Given $\eps > 0$, choose $N$ with
+$\abs{\beta_j} < \eps$ for $j \ge N$, and, by \cref{thm:cauchy-criterion-series} applied to
+$\sum \abs{a_k}$, choose $L$ with $\sum_{k=n}^m \abs{a_k} < \eps$ whenever $m \ge n \ge L$. For
+$n \ge N + L$ split $\gamma_n$ according to whether $n - k \ge N$:
+\[
+  \abs{\gamma_n} \le \sum_{k=0}^{n-N} \abs{a_k}\,\abs{\beta_{n-k}}
+  + \sum_{k=n-N+1}^{n} \abs{a_k}\,\abs{\beta_{n-k}}
+  \le \eps S + M \eps ,
+\]
+since in the second sum all indices are at least $n - N + 1 > L$. As $\eps$ is arbitrary,
+$\gamma_n \to 0$ (\cref{lem:sequences-squeeze}).
+\end{proof}
+
+\begin{theorem}[Mertens' theorem]\label{thm:mertens}
+Suppose $\sum_{n=0}^\infty a_n = A$ converges absolutely and $\sum_{n=0}^\infty b_n = B$
+converges. Then their Cauchy product converges, and $\sum_{n=0}^\infty c_n = AB$.
+\end{theorem}
+
+\begin{proof}
+Let $A_n$, $B_n$, $C_n$ be the partial sums of the three series. Regrouping the finite double sum
+in \cref{def:sequences-cauchy-product} by the index of $a$,
+\[
+  C_n = \sum_{m=0}^n \sum_{k=0}^m a_k b_{m-k} = \sum_{k=0}^n a_k \sum_{m=k}^n b_{m-k}
+      = \sum_{k=0}^n a_k B_{n-k} .
+\]
+Write $B_j = B + \beta_j$, where $\beta_j \to 0$. Then
+\[
+  C_n = A_n B + \sum_{k=0}^n a_k \beta_{n-k} .
+\]
+The first term tends to $AB$ by \cref{thm:limit-algebra}, and the second tends to $0$ by
+\cref{lem:sequences-convolution-null}. Hence $C_n \to AB$.
+\end{proof}
+
+\begin{corollary}[Products of absolutely convergent series]\label{cor:sequences-product-absolute}
+If $\sum a_n = A$ and $\sum b_n = B$ both converge absolutely, then their Cauchy product converges
+absolutely, and its sum is $AB$.
+\end{corollary}
+
+\begin{proof}
+We have $\abs{c_n} \le \sum_{k=0}^n \abs{a_k}\,\abs{b_{n-k}}$, the $n$-th term of the Cauchy
+product of $\sum \abs{a_n}$ and $\sum \abs{b_n}$. That product converges by \cref{thm:mertens}, so
+$\sum \abs{c_n}$ converges by \cref{thm:comparison}. The value of the sum is given by
+\cref{thm:mertens} again.
+\end{proof}
+
+\begin{remark}
+If $\sum a_n$, $\sum b_n$ and their Cauchy product all converge, the product always has the sum
+$AB$, even without absolute convergence; this follows from the theory of power series in
+\cref{ch:special}.
+\end{remark}
+
+We turn to reordering.
+
+\begin{definition}[Rearrangement]\label{def:rearrangement}
+Let $k \colon n \mapsto k_n$ be a one-to-one function from the positive integers onto the positive
+integers (\cref{def:function}). The series $\sum_{n=1}^\infty a_{k_n}$ is a \emph{rearrangement}
+of $\sum_{n=1}^\infty a_n$.
+\end{definition}
+
+\begin{lemma}[Positive and negative parts]\label{lem:sequences-pos-neg-parts}
+For real $a_n$ put $a_n^+ = \tfrac12(\abs{a_n} + a_n)$ and $a_n^- = \tfrac12(\abs{a_n} - a_n)$, so
+that $a_n^\pm \ge 0$, $a_n = a_n^+ - a_n^-$ and $\abs{a_n} = a_n^+ + a_n^-$. If $\sum a_n$
+converges conditionally, then $\sum a_n^+$ and $\sum a_n^-$ both diverge.
+\end{lemma}
+
+\begin{proof}
+If both converged, then $\sum \abs{a_n} = \sum (a_n^+ + a_n^-)$ would converge by
+\cref{thm:series-algebra}, contrary to \cref{def:absolute-convergence}. If just one converged, say
+$\sum a_n^-$, then $\sum a_n^+ = \sum (a_n + a_n^-)$ would converge by \cref{thm:series-algebra},
+and we are back in the first case; similarly if $\sum a_n^+$ converged.
+\end{proof}
+
+\begin{theorem}[Riemann's rearrangement theorem]\label{thm:riemann-rearrangement}
+Let $\sum a_n$ be a conditionally convergent series of real numbers, and let
+$-\infty \le \alpha \le \beta \le +\infty$. Then there is a rearrangement $\sum a_{k_n}$ whose
+partial sums $s_n'$ satisfy
+\[
+  \liminf_{n \to \infty} s_n' = \alpha, \qquad \limsup_{n \to \infty} s_n' = \beta .
+\]
+In particular, a conditionally convergent real series can be rearranged to converge to any
+prescribed real number, or to diverge to $+\infty$ or $-\infty$.
+\end{theorem}
+
+\begin{proof}
+Let $P_1, P_2, \dots$ be the nonnegative terms of $\seq{a}$ in the order in which they occur, and
+$Q_1, Q_2, \dots$ the absolute values of the negative terms, in order. Both lists are infinite and
+$\sum P_m$, $\sum Q_m$ both have unbounded partial sums. Indeed, each partial sum of
+$\sum a_n^+$ (\cref{lem:sequences-pos-neg-parts}) equals a partial sum of $\sum P_m$, because
+$a_n^+$ is either one of the $P_m$ or $0$; since $\sum a_n^+$ diverges, its partial sums are
+unbounded (\cref{thm:nonneg-series-bounded}), and this would be impossible if there were only
+finitely many $P_m$. The same holds for $Q_m$ and $a_n^-$. Moreover $P_m \to 0$ and $Q_m \to 0$,
+because $a_n \to 0$ (\cref{thm:terms-to-zero}) and these are subsequences of $\seq{a}$ and
+$\set{-a_n}$ (\cref{prop:sequences-subseq-same-limit}).
+
+Choose real sequences $\alpha_j \to \alpha$ and $\beta_j \to \beta$ with $\alpha_j < \beta_j$ and
+$\alpha_j < \beta_{j+1}$ for all $j$. (If $\alpha$ and $\beta$ are finite, $\alpha_j = \alpha - 1/j$
+and $\beta_j = \beta + 1/j$ will do; in the infinite cases use terms such as $\pm j$ shifted by
+suitable constants.)
+
+Build the rearrangement in rounds. In round $j$ we first append $P$-terms, continuing from the
+first unused one, and stop as soon as the running total exceeds $\beta_j$; then we append
+$Q$-terms with minus signs, again continuing from the first unused one, and stop as soon as the
+running total falls below $\alpha_j$. Each phase takes at least one term and terminates, because
+$\sum P_m$ and $\sum Q_m$ have unbounded partial sums. Since every round uses new $P$'s and new
+$Q$'s, every term of $\seq{a}$ is used exactly once, and we obtain a rearrangement
+(\cref{def:rearrangement}).
+
+Let $x_j$ be the running total at the end of the $P$-phase of round $j$, $y_j$ that at the end of
+the $Q$-phase, and $P_{m_j}$, $Q_{l_j}$ the last terms used in these phases. For $j \ge 2$, the
+total just before the last $P$-term of round $j$ is either $y_{j-1} < \alpha_{j-1} < \beta_j$ or
+an intermediate total at which we did not stop; either way it is at most $\beta_j$. Similarly the
+total just before the last $Q$-term is at least $\alpha_j$, since $x_j > \beta_j > \alpha_j$.
+Hence
+\begin{equation}\label{eq:sequences-overshoot}
+  \beta_j < x_j \le \beta_j + P_{m_j}, \qquad \alpha_j - Q_{l_j} \le y_j < \alpha_j .
+\end{equation}
+Since $m_j$ and $l_j$ increase strictly, $P_{m_j} \to 0$ and $Q_{l_j} \to 0$; with
+\eqref{eq:sequences-overshoot} this gives $x_j \to \beta$ and $y_j \to \alpha$ (also when these
+are infinite, by \cref{def:upper-lower-limits}). So $\beta$ and $\alpha$ are subsequential limits
+of $\set{s_n'}$, and therefore $\limsup s'_n \ge \beta$ and $\liminf s'_n \le \alpha$ by
+\cref{def:upper-lower-limits}.
+
+For the reverse inequalities, note that during the $P$-phase of round $j$ the totals increase from
+$y_{j-1}$ to $x_j$, and during the $Q$-phase they decrease from $x_j$ to $y_j$. Thus if $s'_n$ is
+a total formed in round $j \ge 2$, then $\min(y_{j-1}, y_j) \le s'_n \le x_j$. Writing $j(n)$ for
+the round of $n$, which tends to $+\infty$ with $n$, the sequences $x_{j(n)}$ and
+$\min(y_{j(n)-1}, y_{j(n)})$ tend to $\beta$ and $\alpha$ respectively, so
+\cref{prop:sequences-limsup-order} and \cref{prop:sequences-limsup-limit} give
+$\limsup s'_n \le \beta$ and $\liminf s'_n \ge \alpha$.
+\end{proof}
+
+\begin{theorem}[Rearranging absolutely convergent series]\label{thm:rearrangement-absolute}
+If $\sum a_n$ is a series of complex numbers that converges absolutely, then every rearrangement
+of $\sum a_n$ converges absolutely, and all of them have the same sum.
+\end{theorem}
+
+\begin{proof}
+Let $\sum a_{k_n}$ be a rearrangement (\cref{def:rearrangement}), with partial sums $s'_n$, and
+let $s_n$ be the partial sums of $\sum a_n$. Given $\eps > 0$, by
+\cref{thm:cauchy-criterion-series} applied to $\sum \abs{a_n}$ choose $N$ with
+$\sum_{i=n}^m \abs{a_i} \le \eps$ for $m \ge n \ge N$. Since $n \mapsto k_n$ is onto, there is
+$p$ such that $\set{1, \dots, N} \subseteq \set{k_1, \dots, k_p}$. For $n \ge \max(p, N)$, the
+terms $a_1, \dots, a_N$ occur in both $s_n$ and $s'_n$ and cancel in $s_n - s'_n$. What remains
+is a sum of terms $\pm a_i$ with distinct indices $i > N$, each index occurring at most once,
+so the triangle inequality gives $\abs{s_n - s'_n} \le \sum_{i=N+1}^{M} \abs{a_i} \le \eps$ for a
+suitable $M$. Hence $s_n - s'_n \to 0$, and $s'_n$ has the same limit as $s_n$ by
+\cref{thm:limit-algebra}. Applying the same argument to $\sum \abs{a_n}$ shows that
+$\sum \abs{a_{k_n}}$ converges, that is, the rearrangement converges absolutely
+(\cref{def:absolute-convergence}).
+\end{proof}
+
+\begin{remark}
+\Cref{thm:riemann-rearrangement,thm:rearrangement-absolute} together show that, for real series,
+absolute convergence is exactly the property that makes the sum independent of the order of the
+terms. Applied to a series of complex numbers, \cref{thm:rearrangement-absolute} is used in
+\cref{ch:special} to manipulate double series and the exponential function.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Let $s_n \to s$ in $\C$ and put $\sigma_n = (s_1 + \dots + s_n)/n$. Prove that
+  $\sigma_n \to s$. Give an example in which $\set{\sigma_n}$ converges but $\seq{s}$ does not.
+
+  \item Show that a sequence $\seq{p}$ in a metric space converges to $p$ if and only if every
+  subsequence of $\seq{p}$ has a further subsequence converging to $p$.
+
+  \item Let $\seq{p}$ be a sequence in a metric space with $d(p_n, p_{n+1}) \le 2^{-n}$ for all
+  $n$. Prove that $\seq{p}$ is a Cauchy sequence. Then find a real sequence with
+  $\abs{s_{n+1} - s_n} \to 0$ that is not a Cauchy sequence.
+
+  \item Let $K \subseteq \R^k$ be compact and let $\seq{x}$ be a sequence in $K$ with exactly one
+  subsequential limit $p$. Prove that $x_n \to p$. Show by an example that the conclusion fails
+  for unbounded sequences in $\R$.
+
+  \item Construct a real sequence whose set of subsequential limits is
+  $\set{0} \cup \set{1/m : m \ge 1}$. Can a real sequence have $\set{1/m : m \ge 1}$ as its set of
+  subsequential limits? Use \cref{thm:subseq-limits-closed}.
+
+  \item Let $x_1 = 1$ and $x_{n+1} = 1/(1 + x_n)$. Show that $\set{x_{2m}}$ and $\set{x_{2m-1}}$
+  are monotone, that they have a common limit, and find it.
+
+  \item Let $\seq{s}$ and $\seq{t}$ be bounded real sequences and suppose $t_n \to t > 0$. Prove
+  that $\limsup (s_n t_n) = t \limsup s_n$. Compare with \cref{lem:sequences-limsup-scaling}.
+
+  \item Prove that if $a_n \ge 0$ and $\sum a_n$ converges, then
+  $\sum \sqrt{a_n a_{n+1}}$ converges. Show that the converse fails.
+
+  \item Suppose $a_1 \ge a_2 \ge \dots \ge 0$ and $\sum a_n$ converges. Prove that
+  $n a_n \to 0$. (Estimate $a_{n+1} + \dots + a_{2n}$ from below.)
+
+  \item Decide whether $\sum_{n=1}^\infty \dfrac{1}{n \cdot n^{1/n}}$ converges. (Use
+  \cref{thm:special-limits} and \cref{thm:comparison}.)
+
+  \item Find the radius of convergence of $\sum (2^n + 3^n) z^n / n$ and decide convergence at
+  $z = 1/3$ and $z = -1/3$.
+
+  \item Let $c_n \ne 0$ and suppose $\abs{c_{n+1}/c_n} \to L$ with $0 \le L \le +\infty$. Prove
+  that the radius of convergence of $\sum c_n z^n$ is $1/L$ (interpreted suitably when $L$ is
+  $0$ or $+\infty$).
+
+  \item Prove that $t_n = (1 + 1/n)^n$ is increasing. (Apply the inequality between the
+  arithmetic and geometric means to the $n + 1$ numbers $1, 1 + \frac1n, \dots, 1 + \frac1n$.)
+
+  \item Prove Abel's test: if $\sum a_n$ converges and $\seq{b}$ is a bounded monotone real
+  sequence, then $\sum a_n b_n$ converges. (Reduce to \cref{thm:dirichlet-test}.)
+
+  \item If $\sum a_n$ converges absolutely and $\seq{b}$ is bounded, show that $\sum a_n b_n$
+  converges absolutely. Deduce that $\sum z^n / n^2$ and $\sum z^{n^2}$ converge absolutely for
+  $\abs{z} \le 1$ and $\abs{z} < 1$ respectively.
+
+  \item Rearrange the alternating harmonic series by taking two positive terms, then one negative
+  term, then two positive terms, and so on. Show that the rearranged series converges and that its
+  sum is larger than that of \cref{ex:sequences-alternating-harmonic}.
+
+  \item Show that a subset $E$ of a complete metric space $X$ is complete, with the restricted
+  metric, if and only if $E$ is closed in $X$.
+\end{enumerate}

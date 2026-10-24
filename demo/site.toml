@@ -5,13 +5,6 @@ title = "texgraph demo"
 notice_file = "notice.html"
 
 [[books]]
-name = "basic-analysis-1"
-path = "_src/ra"
-config = "ra-vol1.toml"
-title = "Basic Analysis I: Introduction to Real Analysis"
-
-[[books]]
-name = "basic-analysis-2"
-path = "_src/ra"
-config = "ra-vol2.toml"
-title = "Basic Analysis II: Introduction to Real Analysis"
+name = "foundations-of-analysis"
+path = "book"
+title = "Foundations of Mathematical Analysis"
