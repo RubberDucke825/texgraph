@@ -161,6 +161,7 @@ closed sets in the sense of \cref{def:open,def:closed}, and every box is bounded
 \end{remark}
 
 \begin{lemma}[Elementary sets form a ring]\label{lem:lebesgue-elementary-ring}
+With boxes and elementary sets as in \cref{def:lebesgue-box}:
 \begin{enumerate}[label=(\alph*)]
   \item\label{item:lebesgue-box-cap} The intersection of two boxes is a box.
   \item\label{item:lebesgue-box-minus} If $I$ and $J$ are boxes, $I \setminus J$ is a union of
@@ -1327,7 +1328,7 @@ $\int_{E} f \, \dd\mu = \int_{E} u \, \dd\mu + i \int_{E} v \, \dd\mu$.
 \end{definition}
 
 \begin{lemma}[Complex integrals]\label{lem:lebesgue-complex-abs}
-Let $f, g$ be complex measurable functions on $E$.
+Let $f, g$ be complex measurable functions on $E$ (\cref{def:lebesgue-complex}).
 \begin{enumerate}[label=(\alph*)]
   \item\label{item:lebesgue-complex-meas} $f + g$, $fg$, $\cl{f}$ and $\abs{f}$ are measurable.
   \item\label{item:lebesgue-complex-linear} If $f, g \in \mathcal{L}(\mu)$ on $E$ and $\alpha, \beta \in \C$,
