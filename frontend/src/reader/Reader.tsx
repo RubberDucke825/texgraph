@@ -21,25 +21,17 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
   const restoreNonce = useRef<number | null>(null)
   const proofsRef = useRef(proofsCollapsed)
   const settleRef = useRef<(() => void) | null>(null)
+  const mountedHtml = useRef<string | null>(null)
 
   // Mount the fragment, inject proof toggles, then apply store state that arrived before mount.
   useLayoutEffect(() => {
     const root = rootRef.current!
-    root.innerHTML = rebaseData(html)
-    for (const header of root.querySelectorAll<HTMLElement>('.proof > .proof-header')) {
-      const btn = document.createElement('button')
-      btn.type = 'button'
-      btn.className = 'proof-toggle'
-      btn.dataset.testid = 'proof-toggle'
-      header.prepend(btn) // absolutely positioned on the proof rule by reader.css
+    // Write the DOM once per html value: StrictMode re-runs this effect in dev, and replacing the book a second
+    // time would detach every element (and its typeset math) that anything already holds on to.
+    if (mountedHtml.current !== html) {
+      mountedHtml.current = html
+      mountBook(root, html)
     }
-    // The header is the click target (reader.css styles :focus-visible): make it reachable by keyboard.
-    for (const header of root.querySelectorAll<HTMLElement>('.result > .result-header')) {
-      header.tabIndex = 0
-      header.setAttribute('role', 'button')
-      header.setAttribute('aria-label', `${header.textContent?.trim() ?? ''}: see dependencies`)
-    }
-    expandEnumLabels(root)
     setAllProofs(root, proofsRef.current)
     const s = useSession.getState()
     markSelected(root, null, s.selectedId)
@@ -167,6 +159,25 @@ export const Reader = memo(function Reader({ html, proofsCollapsed }: Props) {
     </div>
   )
 })
+
+/** book.html → DOM, plus the proof toggles, keyboard-reachable headers and list labels the reader adds. */
+function mountBook(root: HTMLElement, html: string) {
+  root.innerHTML = rebaseData(html)
+  for (const header of root.querySelectorAll<HTMLElement>('.proof > .proof-header')) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'proof-toggle'
+    btn.dataset.testid = 'proof-toggle'
+    header.prepend(btn) // absolutely positioned on the proof rule by reader.css
+  }
+  // The header is the click target (reader.css styles :focus-visible): make it reachable by keyboard.
+  for (const header of root.querySelectorAll<HTMLElement>('.result > .result-header')) {
+    header.tabIndex = 0
+    header.setAttribute('role', 'button')
+    header.setAttribute('aria-label', `${header.textContent?.trim() ?? ''}: see dependencies`)
+  }
+  expandEnumLabels(root)
+}
 
 /**
  * Set scrollTop to exactly `top`, and keep re-applying it while the book is still laying out (web fonts,

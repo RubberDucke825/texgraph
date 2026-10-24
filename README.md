@@ -1,5 +1,7 @@
 # texgraph
 
+[![CI](https://github.com/RubberDucke825/texgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/RubberDucke825/texgraph/actions/workflows/ci.yml)
+
 **Read a LaTeX math book as a web page, and see what every theorem depends on.**
 
 texgraph turns a theorem-heavy LaTeX document (a textbook, lecture notes, a thesis, a paper) into
@@ -49,8 +51,10 @@ and re-parses if anything changed.
 | `texgraph list` / `texgraph forget NAME` | manage cached books |
 | `texgraph demo` | serve the bundled sample book |
 
-Options: `--port N` (default 9000), `--no-open`, `--host` (LAN; default loopback only),
-`--out DIR` (cache elsewhere), `--config FILE` (a `texgraph.toml`), `--math chtml|svg|client|none`.
+Options for `parse` and `serve`: `--out DIR` (cache elsewhere), `--config FILE` (a `texgraph.toml`),
+`--math chtml|svg|client|none|auto` (`client` typesets in the browser and is the automatic fallback when
+`node` is missing). For `serve` and `demo`: `--port N` (default 9000), `--no-open`, `--host` (LAN; default
+loopback only).
 
 ## Configuring a book (`texgraph.toml`)
 
@@ -86,7 +90,9 @@ Declarations found in the book always apply; the config adds to or overrides the
 
 ## Known limits
 
-TikZ, Xy-pic and algorithm environments render as source with a warning. `\newenvironment`
+TikZ renders to SVG only when `tectonic` and `dvisvgm` are installed; otherwise TikZ, Xy-pic and algorithm
+environments render as source with a warning. In `--math client` mode, "Back to origin" can land a little off
+if math above the target was still being typeset when the position was recorded. `\newenvironment`
 bodies render without their begin/end code. Resolution of references to figures, sections and
 body equations is reported but creates no edges (by design).
 

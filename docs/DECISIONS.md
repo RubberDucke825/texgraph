@@ -1,4 +1,9 @@
-# DECISIONS.md
+# Design decisions (development log)
+
+This is the running decision log kept while texgraph was built, preserved as-is for the record. "Agent A/B/C/D",
+"orchestrator" and "reviewer" refer to the parallel coding agents used during development. "QuantBook" is the
+private textbook that served as the primary test input; it is not part of this repository (the QuantBook-specific
+tests run only when `TEXGRAPH_QUANTBOOK` points at it).
 
 All answers from the 2026-10-23 question batch (user replied "yes" = all defaults), plus later
 decisions logged by the orchestrator with a one-line rationale.

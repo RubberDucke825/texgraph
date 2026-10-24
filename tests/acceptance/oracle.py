@@ -1,6 +1,6 @@
 """Independent, deliberately simple extractor used as a test oracle.
 
-It understands only the regular LaTeX subset QuantBook uses (BOOK_SURVEY.md):
+It understands only the regular LaTeX subset QuantBook uses (the (private) survey of the primary test book):
 amsthm \\newtheorem declarations, one shared counter reset per \\chapter, every
 proof directly after its result, and \\cref/\\Cref/\\eqref/\\ref/\\autoref refs.
 It is NOT the parser under test and must never import from texgraph.

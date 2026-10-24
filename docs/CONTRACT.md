@@ -1,4 +1,8 @@
-# CONTRACT.md — shared contract for all agents
+# Data contract and conventions
+
+This document was the shared contract between the parallel coding agents that built texgraph ("Agent A/B/C/D",
+"orchestrator"). It remains the reference for the data files, JSON schema, DOM conventions, CLI and server routes.
+Sections about agent ownership are historical. "QuantBook" is the private primary test book (not included).
 
 Fixed by the orchestrator on 2026-10-23. Agents implement against this; if something here is
 impossible, say so in your report instead of silently changing it.
@@ -17,9 +21,9 @@ impossible, say so in your report instead of silently changing it.
 
 ```
 LaTeX-DAG/
-  BOOK_SURVEY.md  DECISIONS.md  CONTRACT.md  README.md  tasks/
+  README.md  docs/CONTRACT.md  docs/DECISIONS.md
   schema/graph.schema.json          (orchestrator)  JSON Schema for graph.json
-  tools/make_mock.py                (orchestrator)  regenerates the mock from QuantBook
+  tools/refresh_mock.sh             regenerates frontend/public/data from examples/sample-book
   pyproject.toml                    (orchestrator skeleton; Agent A may add deps)
   texgraph/                         (Agent A)  Python package: parser, prerender driver, CLI, server
     cli.py  server.py  parser/...  prerender/prerender.mjs

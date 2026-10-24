@@ -5,7 +5,7 @@ most parser fixes start as a new corpus case.
 
 ## Development setup
 
-You need Python 3.13+, [uv](https://docs.astral.sh/uv/), and Node 22+.
+You need Python 3.12+, [uv](https://docs.astral.sh/uv/), and Node 20+.
 
 ```sh
 git clone https://github.com/RubberDucke825/texgraph
