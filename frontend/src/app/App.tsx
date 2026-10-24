@@ -43,12 +43,44 @@ async function loadReport(): Promise<ParseReport | null> {
  */
 function useMathJaxCss() {
   useEffect(() => {
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.href = `${dataBase()}/mathjax.css`
-    document.head.prepend(link)
-    return () => link.remove()
+    const link = ensureMathJaxCss()
+    return () => { link.remove(); mathCss = null; mathFonts = null }
   }, [])
+}
+
+let mathCss: HTMLLinkElement | null = null
+let mathFonts: Promise<void> | null = null
+
+function ensureMathJaxCss(): HTMLLinkElement {
+  if (mathCss) return mathCss
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = `${dataBase()}/mathjax.css`
+  document.head.prepend(link)
+  mathCss = link
+  return link
+}
+
+/**
+ * Browsers hide text in a web font until that font arrives, and they only request a font once a glyph needs it.
+ * Without this, the book's prose appears first and the math stays blank until the MathJax fonts download.
+ * Start the core fonts as soon as the stylesheet is in, so they download alongside the book data, and let the
+ * caller wait for them (capped, so a missing font can never block the reader).
+ */
+export function mathFontsReady(capMs = 4000): Promise<void> {
+  if (mathFonts) return mathFonts
+  const link = ensureMathJaxCss()
+  const cssLoaded = new Promise<void>((resolve) => {
+    if (link.sheet) return resolve()
+    link.addEventListener('load', () => resolve(), { once: true })
+    link.addEventListener('error', () => resolve(), { once: true })
+  })
+  const families = ['MJXZERO', 'MJXTEX', 'MJXTEX-I', 'MJXTEX-B', 'MJXTEX-S1', 'MJXTEX-A']
+  const loaded = cssLoaded
+    .then(() => Promise.allSettled(families.map((f) => document.fonts.load(`16px ${f}`))))
+    .then(() => undefined)
+  mathFonts = Promise.race([loaded, new Promise<void>((r) => setTimeout(r, capMs))])
+  return mathFonts
 }
 
 export function App() {
@@ -103,7 +135,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
       if (cancelled) return
       setLoad({ state: 'loading', step: 'Loading book…' })
       try {
-        const [g, html] = await Promise.all([loadGraph(), loadBookHtml()])
+        const [g, html] = await Promise.all([loadGraph(), loadBookHtml(), mathFontsReady()])
         if (cancelled) return
         setGraph(g)
         injectTypeColors(g)
