@@ -1,1 +1,1399 @@
 \chapter{Functions of Several Variables}\label{ch:several}
+
+A function of one real variable is differentiable at a point when, near that point, it is well
+approximated by a function of the form $h \mapsto ch$. For a map between Euclidean spaces of higher
+dimension the role of the number $c$ is played by a linear transformation. The chapter therefore
+opens with the linear algebra we need, measures the size of linear maps by the operator norm, and
+then develops the derivative of a map from $\R^n$ to $\R^m$. The central results are the inverse
+and implicit function theorems, which say that the local behaviour of a continuously
+differentiable map is governed by that of its derivative. Determinants, symmetry of second
+derivatives and differentiation under the integral sign complete the toolkit needed for the
+integration of differential forms in \cref{ch:forms}.
+
+Throughout, $\R^k$ carries its Euclidean norm $\abs{x}$ and the metric $\abs{x-y}$
+(\cref{def:euclidean-space,thm:euclidean-norm}), and $x \cdot y$ denotes the inner product
+$\sum_i x_i y_i$. We write $e_1, \dots, e_n$ for the standard basis of $\R^n$; when a second space
+$\R^m$ is in play, its standard basis is written $u_1, \dots, u_m$.
+
+\section{Vector spaces and linear maps}\label{sec:several-linear}
+
+\begin{definition}[Vector space]\label{def:vector-space}
+A (real) \emph{vector space} is a set $X$ together with an addition $X \times X \to X$ and a
+scalar multiplication $\R \times X \to X$ such that $X$ is a commutative group under addition
+(with neutral element $0$), and for all $x, y \in X$ and $c, d \in \R$
+\[
+  c(x + y) = cx + cy, \qquad (c + d)x = cx + dx, \qquad c(dx) = (cd)x, \qquad 1x = x.
+\]
+A nonempty subset $Y \subseteq X$ is a \emph{subspace} if $x + y \in Y$ and $cx \in Y$ whenever
+$x, y \in Y$ and $c \in \R$; a subspace is itself a vector space.
+\end{definition}
+
+The basic example is $\R^n$ with componentwise operations (\cref{def:euclidean-space}). The
+scalars form a field (\cref{def:field}), and all the algebra below uses only the field axioms.
+Other examples are the set of real polynomials, and the set of all real-valued functions on a
+fixed set, with pointwise operations.
+
+\begin{definition}[Span, independence, basis]\label{def:several-basis}
+Let $X$ be a vector space. A \emph{linear combination} of $x_1, \dots, x_k \in X$ is a vector
+$c_1 x_1 + \dots + c_k x_k$ with $c_i \in \R$. The \emph{span} $\Span\set{x_1, \dots, x_k}$ is the
+set of all such combinations; it is a subspace. The vectors are \emph{linearly independent} if
+$c_1 x_1 + \dots + c_k x_k = 0$ forces $c_1 = \dots = c_k = 0$, and \emph{dependent} otherwise.
+They form a \emph{basis} of $X$ if they are independent and span $X$. The space $X$ is
+\emph{finite-dimensional} if it is spanned by finitely many vectors (the space $\set{0}$ is
+spanned by the empty family).
+\end{definition}
+
+If $x_1, \dots, x_k$ is a basis, every $x \in X$ has exactly one representation
+$x = \sum c_i x_i$: two representations differ by a vanishing combination, whose coefficients are
+zero by independence. The numbers $c_i$ are the \emph{coordinates} of $x$ in this basis.
+
+The next lemma is the combinatorial heart of dimension theory: a spanning family can be traded,
+one vector at a time, for an independent family.
+
+\begin{lemma}[Exchange lemma]\label{lem:several-exchange}
+If $x_1, \dots, x_r$ span a vector space $X$ and $y_1, \dots, y_s \in X$ are linearly independent,
+then $s \le r$.
+\end{lemma}
+
+\begin{proof}
+We show by induction on $k \in \set{0, \dots, s}$ that $k \le r$ and that, after renumbering the
+$x_i$, the family $y_1, \dots, y_k, x_{k+1}, \dots, x_r$ spans $X$; the case $k = s$ gives the
+claim. For $k = 0$ this is the hypothesis. Suppose it holds for some $k < s$. By the spanning
+property,
+\[
+  y_{k+1} = a_1 y_1 + \dots + a_k y_k + b_{k+1} x_{k+1} + \dots + b_r x_r
+\]
+for some scalars. If all $b_i$ vanished (in particular, if $k = r$), then $y_{k+1}$ would be a
+combination of $y_1, \dots, y_k$, contradicting independence (\cref{def:several-basis}). Hence
+$k < r$ and some $b_i \ne 0$; renumber so that $b_{k+1} \ne 0$. Solving for $x_{k+1}$ expresses it
+as a combination of $y_1, \dots, y_{k+1}, x_{k+2}, \dots, x_r$, so this family spans everything
+the previous one spanned, namely $X$. This completes the induction.
+\end{proof}
+
+\begin{theorem}[Bases and dimension]\label{thm:basis-dimension}
+Let $X$ be a finite-dimensional vector space.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-dim-bases} $X$ has a basis, and any two bases of $X$ have the same
+    number of elements. This number is the \emph{dimension} $\dim X$.
+  \item\label{item:several-dim-rn} $\dim \R^n = n$.
+  \item\label{item:several-dim-bound} If $\dim X = n$, every independent family in $X$ has at
+    most $n$ members and every spanning family has at least $n$ members.
+  \item\label{item:several-dim-n-vectors} If $\dim X = n$, a family of $n$ vectors in $X$ is
+    independent if and only if it spans $X$, and then it is a basis.
+  \item\label{item:several-dim-extend} Every independent family in $X$ can be enlarged to a
+    basis of $X$.
+  \item\label{item:several-dim-subspace} Every subspace $Y$ of $X$ is finite-dimensional, and
+    $\dim Y \le \dim X$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose $X$ is spanned by $x_1, \dots, x_r$. By \cref{lem:several-exchange} every independent
+family has at most $r$ members, so there is an independent family $y_1, \dots, y_s$ of maximal
+size. It spans $X$: if some $x \in X$ were not in its span, then $y_1, \dots, y_s, x$ would be
+independent (in a vanishing combination the coefficient of $x$ must be $0$, and then all others
+are $0$), contradicting maximality. So bases exist. If $y_1, \dots, y_s$ and $z_1, \dots, z_t$ are
+two bases, applying \cref{lem:several-exchange} in both directions gives $s \le t$ and $t \le s$.
+This proves \ref{item:several-dim-bases}, and \ref{item:several-dim-bound} is
+\cref{lem:several-exchange} applied with a basis in the role of the spanning or of the independent
+family.
+
+For \ref{item:several-dim-rn}: $e_1, \dots, e_n$ span $\R^n$ since $x = \sum x_i e_i$, and
+$\sum c_i e_i = (c_1, \dots, c_n)$ vanishes only if every $c_i = 0$.
+
+For \ref{item:several-dim-n-vectors}: an independent family of $n$ vectors is maximal by
+\ref{item:several-dim-bound}, so it spans, by the argument of the first paragraph. Conversely, if
+$n$ vectors span $X$ but are dependent, one of them is a combination of the others, and removing it
+leaves a spanning family of $n - 1$ vectors, contradicting \ref{item:several-dim-bound}.
+
+For \ref{item:several-dim-extend}: enlarge the given independent family one vector at a time, each
+time adding a vector outside the current span (which preserves independence, as in the first
+paragraph). By \ref{item:several-dim-bound} the process stops after at most $\dim X$ steps, and it
+stops only when the family spans $X$.
+
+For \ref{item:several-dim-subspace}: an independent family in $Y$ is independent in $X$, so it has
+at most $n = \dim X$ members. An independent family in $Y$ of maximal size spans $Y$, as in the
+first paragraph, so it is a basis of $Y$ with at most $n$ members.
+\end{proof}
+
+\begin{definition}[Linear map]\label{def:linear-map}
+Let $X$ and $Y$ be vector spaces. A map $A \colon X \to Y$ is \emph{linear} if
+$A(x_1 + x_2) = Ax_1 + Ax_2$ and $A(cx) = cAx$ for all $x_1, x_2, x \in X$ and $c \in \R$. The set
+of linear maps from $X$ to $Y$ is written $\Lin(X, Y)$, and $\Lin(X) = \Lin(X, X)$. The
+\emph{null space} of $A$ is $\mathcal{N}(A) = \set{x \in X : Ax = 0}$ and its \emph{range} is
+$\mathcal{R}(A) = A(X)$; both are subspaces. When $\mathcal{R}(A)$ is finite-dimensional, its
+dimension is the \emph{rank} of $A$, written $\rank A$. A linear map $A \in \Lin(X)$ is
+\emph{invertible} if it is a bijection of $X$ onto $X$ (\cref{def:function}); its inverse
+$A^{-1}$ is then linear as well. With the pointwise operations $(A + B)x = Ax + Bx$ and
+$(cA)x = c(Ax)$, $\Lin(X, Y)$ is a vector space, and the composition $BA$ of linear maps is linear.
+\end{definition}
+
+A linear map is injective exactly when its null space is $\set{0}$, because $Ax_1 = Ax_2$ means
+$A(x_1 - x_2) = 0$. A linear map is determined by its values on a basis, and any assignment of
+values to the vectors of a basis extends (uniquely) to a linear map, by linearity in the
+coordinates.
+
+\begin{lemma}[Rank and nullity]\label{lem:several-rank-nullity}
+If $X$ is finite-dimensional and $A \in \Lin(X, Y)$, then
+$\dim \mathcal{N}(A) + \rank A = \dim X$.
+\end{lemma}
+
+\begin{proof}
+By \cref{thm:basis-dimension}, $\mathcal{N}(A)$ has a basis $z_1, \dots, z_k$ which can be enlarged
+to a basis $z_1, \dots, z_k, w_1, \dots, w_p$ of $X$, where $k + p = \dim X$. We show that
+$Aw_1, \dots, Aw_p$ is a basis of $\mathcal{R}(A)$ (\cref{def:several-basis}). Every $x \in X$ is
+$\sum a_i z_i + \sum b_j w_j$, so $Ax = \sum b_j Aw_j$, and these vectors span the range. If
+$\sum b_j Aw_j = 0$, then $\sum b_j w_j \in \mathcal{N}(A)$, so
+$\sum b_j w_j = \sum a_i z_i$ for some $a_i$; independence of the full basis forces all
+$b_j = 0$. Hence $\rank A = p$ (\cref{def:linear-map}).
+\end{proof}
+
+\begin{corollary}[Injective equals surjective]\label{cor:several-injective-surjective}
+Let $X$ be finite-dimensional and $A \in \Lin(X)$. Then $A$ is injective if and only if it is
+surjective, and in that case $A$ is invertible.
+\end{corollary}
+
+\begin{proof}
+By \cref{lem:several-rank-nullity}, $\mathcal{N}(A) = \set{0}$ if and only if
+$\rank A = \dim X$, and by \cref{thm:basis-dimension} (part \ref{item:several-dim-subspace} and
+part \ref{item:several-dim-n-vectors}) a subspace of $X$ of dimension $\dim X$ is all of $X$.
+\end{proof}
+
+\begin{example}[Infinite dimension]\label{ex:several-shift}
+\Cref{cor:several-injective-surjective} fails without finite dimension. On the space $X$ of all
+real sequences $(x_1, x_2, \dots)$ the right shift $(x_1, x_2, \dots) \mapsto (0, x_1, x_2, \dots)$
+is linear and injective but not surjective, while the left shift
+$(x_1, x_2, \dots) \mapsto (x_2, x_3, \dots)$ is surjective but not injective.
+\end{example}
+
+\begin{definition}[Matrix of a linear map]\label{def:several-matrix}
+For $A \in \Lin(\R^n, \R^m)$ let $a_{ij} \in \R$ be determined by
+$Ae_j = \sum_{i=1}^m a_{ij} u_i$ for $1 \le j \le n$. The rectangular array $[A] = (a_{ij})$ with
+$m$ rows and $n$ columns is the \emph{matrix} of $A$; its $j$-th column holds the coordinates of
+$Ae_j$. By linearity,
+\begin{equation}\label{eq:several-matrix-action}
+  Ax = \sum_{i=1}^m \Bigl( \sum_{j=1}^n a_{ij} x_j \Bigr) u_i \qquad (x \in \R^n).
+\end{equation}
+Conversely, every array $(a_{ij})$ defines through \eqref{eq:several-matrix-action} a linear map
+whose matrix it is.
+\end{definition}
+
+\begin{proposition}[Composition and matrix product]\label{prop:several-matrix-composition}
+If $A \in \Lin(\R^n, \R^m)$ and $B \in \Lin(\R^m, \R^k)$ have matrices $(a_{ij})$ and $(b_{li})$,
+then the matrix of $BA$ has entries $\sum_{i=1}^m b_{li} a_{ij}$.
+\end{proposition}
+
+\begin{proof}
+By \cref{def:several-matrix}, $BAe_j = B\bigl(\sum_i a_{ij} u_i\bigr) = \sum_i a_{ij} Bu_i
+= \sum_i a_{ij} \sum_l b_{li} w_l$, where $w_l$ is the standard basis of $\R^k$; collect the
+coefficient of $w_l$.
+\end{proof}
+
+Two facts about rank will let us reduce the rank theorem of \cref{sec:several-implicit} to a
+normal form.
+
+\begin{lemma}[Rank is invariant under invertible factors]\label{lem:several-rank-invariance}
+Let $A \in \Lin(\R^n, \R^m)$, and let $S \in \Lin(\R^n)$ and $T \in \Lin(\R^m)$ be invertible.
+Then $\rank (TAS) = \rank A$.
+\end{lemma}
+
+\begin{proof}
+Since $S$ is surjective, $\mathcal{R}(AS) = \mathcal{R}(A)$. The map $T$ restricts to an injective
+linear map of $\mathcal{R}(A)$ onto $\mathcal{R}(TA)$; it carries a basis of the first onto an
+independent spanning family of the second, so the dimensions agree
+(\cref{def:several-basis,def:linear-map}).
+\end{proof}
+
+\begin{lemma}[Normal form of a linear map]\label{lem:several-linear-normal-form}
+Let $A \in \Lin(\R^n, \R^m)$ have rank $r$, and let $J_r \in \Lin(\R^n, \R^m)$ be the map
+$J_r(x_1, \dots, x_n) = (x_1, \dots, x_r, 0, \dots, 0)$. There are invertible $S \in \Lin(\R^n)$
+and $T \in \Lin(\R^m)$ with $TAS = J_r$.
+\end{lemma}
+
+\begin{proof}
+Choose a basis $y_1, \dots, y_r$ of $\mathcal{R}(A)$ and enlarge it to a basis
+$y_1, \dots, y_m$ of $\R^m$ (\cref{thm:basis-dimension}). Let $T$ be the linear map with
+$Ty_i = u_i$; it is injective because $y_1, \dots, y_m$ is a basis, hence invertible by
+\cref{cor:several-injective-surjective}. Pick $x_i \in \R^n$ with $Ax_i = y_i$ for $i \le r$, and by
+\cref{lem:several-rank-nullity} choose a basis $z_{r+1}, \dots, z_n$ of $\mathcal{N}(A)$. The $n$
+vectors $x_1, \dots, x_r, z_{r+1}, \dots, z_n$ are independent: applying $A$ to a vanishing
+combination kills the $z_j$ and leaves $\sum_{i \le r} c_i y_i = 0$, so the $c_i$ vanish, and then
+the coefficients of the $z_j$ vanish too. By \cref{thm:basis-dimension} they form a basis of
+$\R^n$, so the linear map $S$ with $Se_i = x_i$ $(i \le r)$ and $Se_j = z_j$ $(j > r)$ is invertible
+(\cref{cor:several-injective-surjective}). Now $TASe_i = Ty_i = u_i$ for $i \le r$ and $TASe_j = 0$
+for $j > r$, which is $J_r$ on the basis, hence everywhere.
+\end{proof}
+
+\section{The operator norm}\label{sec:several-norm}
+
+To speak of a derivative that depends continuously on the point, we need a distance between
+linear maps.
+
+\begin{definition}[Operator norm]\label{def:operator-norm}
+For $A \in \Lin(\R^n, \R^m)$ put
+\[
+  \norm{A} = \sup \set{\abs{Ax} : x \in \R^n,\ \abs{x} \le 1},
+\]
+a supremum in the sense of \cref{def:sup}. When $\norm{A}$ is finite, homogeneity gives
+\begin{equation}\label{eq:several-norm-bound}
+  \abs{Ax} \le \norm{A} \, \abs{x} \qquad (x \in \R^n),
+\end{equation}
+and $\norm{A}$ is the smallest constant with this property.
+\end{definition}
+
+\begin{lemma}[Norm and matrix entries]\label{lem:several-norm-entries}
+Let $A \in \Lin(\R^n, \R^m)$ have matrix $(a_{ij})$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-entries-bound} $\abs{a_{ij}} \le \norm{A} \le
+    \bigl(\sum_{i,j} a_{ij}^2\bigr)^{1/2}$ for all $i, j$.
+  \item\label{item:several-entries-continuity} If $S$ is a metric space and
+    $p \mapsto A(p)$ is a map from $S$ to $\Lin(\R^n, \R^m)$ whose matrix entries $a_{ij}(p)$ are
+    continuous real functions on $S$, then $\norm{A(p) - A(q)} \to 0$ as $q \to p$, for every
+    $p \in S$. Conversely, if $\norm{A(p) - A(q)} \to 0$ as $q \to p$, each entry is continuous
+    at $p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \ref{item:several-entries-bound}, by \eqref{eq:several-matrix-action} and the
+Cauchy--Schwarz inequality (\cref{thm:cauchy-schwarz}),
+\[
+  \abs{Ax}^2 = \sum_i \Bigl( \sum_j a_{ij} x_j \Bigr)^2
+  \le \sum_i \Bigl( \sum_j a_{ij}^2 \Bigr) \abs{x}^2,
+\]
+which gives the upper bound via \cref{def:operator-norm}. For the lower bound, $a_{ij}$ is the
+$i$-th coordinate of $Ae_j$ (\cref{def:several-matrix}), so
+$\abs{a_{ij}} \le \abs{Ae_j} \le \norm{A}$.
+
+For \ref{item:several-entries-continuity}, apply \ref{item:several-entries-bound} to
+$A(p) - A(q)$, whose entries are $a_{ij}(p) - a_{ij}(q)$: given $\eps > 0$, continuity of the
+finitely many entries at $p$ (\cref{def:continuous}) yields $\delta > 0$ such that each
+$\abs{a_{ij}(p) - a_{ij}(q)} < \eps / \sqrt{mn}$ when $d(p, q) < \delta$, and then
+$\norm{A(p) - A(q)} < \eps$. The converse is the lower bound in
+\ref{item:several-entries-bound}.
+\end{proof}
+
+\begin{theorem}[Properties of the operator norm]\label{thm:operator-norm-props}
+Let $A, B \in \Lin(\R^n, \R^m)$, $C \in \Lin(\R^m, \R^k)$ and $c \in \R$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-norm-finite} $\norm{A} < \infty$, and
+    $\abs{Ax - Ay} \le \norm{A} \abs{x - y}$; in particular $A$ is uniformly continuous on
+    $\R^n$.
+  \item\label{item:several-norm-metric} $\norm{A + B} \le \norm{A} + \norm{B}$,
+    $\norm{cA} = \abs{c} \norm{A}$, and $\norm{A} = 0$ only if $A = 0$. Consequently
+    $d(A, B) = \norm{A - B}$ is a metric on $\Lin(\R^n, \R^m)$.
+  \item\label{item:several-norm-product} $\norm{CA} \le \norm{C} \, \norm{A}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:several-norm-finite}: finiteness is \cref{lem:several-norm-entries}; the inequality is
+\eqref{eq:several-norm-bound} applied to $x - y$, and it gives uniform continuity
+(\cref{def:uniformly-continuous}) with $\delta = \eps / (1 + \norm{A})$.
+
+\ref{item:several-norm-metric}: for $\abs{x} \le 1$, $\abs{(A + B)x} \le \abs{Ax} + \abs{Bx}
+\le \norm{A} + \norm{B}$ by the triangle inequality (\cref{thm:euclidean-norm}), and
+$\abs{cAx} = \abs{c}\abs{Ax}$. If $\norm{A} = 0$ then $Ax = 0$ for all $x$ by
+\eqref{eq:several-norm-bound}. These are the norm properties, and the metric axioms of
+\cref{def:metric-space} follow from them exactly as for $\R^k$.
+
+\ref{item:several-norm-product}: by \eqref{eq:several-norm-bound} twice,
+$\abs{CAx} \le \norm{C} \abs{Ax} \le \norm{C}\norm{A}\abs{x}$.
+\end{proof}
+
+From now on $\Lin(\R^n, \R^m)$ is a metric space with the distance of
+\cref{thm:operator-norm-props}. By \cref{lem:several-norm-entries} a sequence or a function with
+values in $\Lin(\R^n, \R^m)$ is continuous or convergent in this metric exactly when its matrix
+entries are.
+
+\begin{example}[Diagonal maps]\label{ex:several-diagonal-norm}
+If $A \in \Lin(\R^n)$ has $Ae_j = \lambda_j e_j$ for each $j$, then
+$\norm{A} = \max_j \abs{\lambda_j}$: indeed $\abs{Ax}^2 = \sum \lambda_j^2 x_j^2 \le
+(\max_j \lambda_j^2) \abs{x}^2$, with equality at the appropriate $e_j$. The upper bound of
+\cref{lem:several-norm-entries} equals $\bigl(\sum \lambda_j^2\bigr)^{1/2}$, which is larger as
+soon as two $\lambda_j$ are nonzero, so that bound is not sharp.
+\end{example}
+
+The set of invertible maps is open, and inversion is continuous on it. This is the linear
+seed of the inverse function theorem.
+
+\begin{theorem}[Invertible maps form an open set]\label{thm:invertible-open}
+Let $\Omega$ be the set of invertible elements of $\Lin(\R^n)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-inv-open} If $A \in \Omega$, $B \in \Lin(\R^n)$ and
+    $\norm{B - A} \, \norm{A^{-1}} < 1$, then $B \in \Omega$. Hence $\Omega$ is an open subset of
+    $\Lin(\R^n)$.
+  \item\label{item:several-inv-continuous} The map $A \mapsto A^{-1}$ is a continuous map of
+    $\Omega$ onto $\Omega$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Put $\alpha = 1 / \norm{A^{-1}}$ and $\beta = \norm{B - A} < \alpha$. For every $x$,
+using \eqref{eq:several-norm-bound},
+\[
+  \alpha \abs{x} = \alpha \abs{A^{-1}Ax} \le \abs{Ax} \le \abs{(A - B)x} + \abs{Bx}
+  \le \beta \abs{x} + \abs{Bx},
+\]
+so
+\begin{equation}\label{eq:several-inverse-lower}
+  (\alpha - \beta)\abs{x} \le \abs{Bx} \qquad (x \in \R^n).
+\end{equation}
+Thus $Bx = 0$ only for $x = 0$, and $B$ is invertible by \cref{cor:several-injective-surjective}.
+So the open ball of radius $\alpha$ about $A$ (\cref{def:ball}) lies in $\Omega$, which is
+therefore open (\cref{def:open}).
+
+For \ref{item:several-inv-continuous}, substituting $x = B^{-1}y$ in
+\eqref{eq:several-inverse-lower} gives $\norm{B^{-1}} \le 1/(\alpha - \beta)$. From
+$B^{-1} - A^{-1} = B^{-1}(A - B)A^{-1}$ and \cref{thm:operator-norm-props},
+\[
+  \norm{B^{-1} - A^{-1}} \le \norm{B^{-1}} \, \norm{A - B} \, \norm{A^{-1}}
+  \le \frac{\beta}{\alpha(\alpha - \beta)},
+\]
+which tends to $0$ as $\beta \to 0$. This is continuity at $A$ (\cref{def:continuous}). The map is
+onto $\Omega$ because $(A^{-1})^{-1} = A$.
+\end{proof}
+
+\section{The derivative}\label{sec:several-derivative}
+
+In this section $E$ is an open subset of $\R^n$ and $f$ maps $E$ into $\R^m$.
+
+\begin{definition}[Differentiability]\label{def:differentiable-several}
+The map $f \colon E \to \R^m$ is \emph{differentiable at} $x \in E$ if there is
+$A \in \Lin(\R^n, \R^m)$ such that
+\begin{equation}\label{eq:several-derivative-limit}
+  \lim_{h \to 0} \frac{\abs{f(x + h) - f(x) - Ah}}{\abs{h}} = 0,
+\end{equation}
+the limit being taken over $h \in \R^n \setminus \set{0}$ with $x + h \in E$, in the sense of
+\cref{def:function-limit}. We then write $f'(x) = A$ and call it the \emph{derivative} of $f$ at $x$
+(the next theorem shows that it is well defined). Equivalently,
+$f(x + h) = f(x) + f'(x)h + r(h)$ with $\abs{r(h)} / \abs{h} \to 0$. If $f$ is differentiable at
+every point of $E$, it is \emph{differentiable in} $E$, and $f'$ is a map from $E$ to
+$\Lin(\R^n, \R^m)$.
+\end{definition}
+
+\begin{remark}
+For $n = 1$, a linear map $A \colon \R \to \R^m$ is $h \mapsto hv$ with $v = A1 \in \R^m$, and
+\eqref{eq:several-derivative-limit} says exactly that $(f(x + h) - f(x))/h \to v$. So the present
+notion agrees with that of \cref{def:derivative} once the vector $v$ is identified with the map
+$h \mapsto hv$; we use this identification freely, in particular for curves.
+\end{remark}
+
+\begin{theorem}[Uniqueness of the derivative]\label{thm:derivative-unique}
+If \eqref{eq:several-derivative-limit} holds with $A = A_1$ and with $A = A_2$, then $A_1 = A_2$.
+\end{theorem}
+
+\begin{proof}
+Let $B = A_1 - A_2$. By the triangle inequality (\cref{thm:euclidean-norm}),
+\[
+  \abs{Bh} \le \abs{f(x + h) - f(x) - A_1h} + \abs{f(x + h) - f(x) - A_2h},
+\]
+so $\abs{Bh}/\abs{h} \to 0$ as $h \to 0$ by \cref{def:differentiable-several}. Fix $h \ne 0$. For
+small $t > 0$ we have $x + th \in E$, and by linearity (\cref{def:linear-map})
+$\abs{B(th)}/\abs{th} = \abs{Bh}/\abs{h}$ does not depend on $t$; since it tends to $0$ as
+$t \to 0$, it is $0$. Hence $Bh = 0$ for all $h$.
+\end{proof}
+
+\begin{proposition}[Differentiable implies continuous]\label{prop:several-differentiable-continuous}
+If $f$ is differentiable at $x$, then $f$ is continuous at $x$.
+\end{proposition}
+
+\begin{proof}
+With $r$ as in \cref{def:differentiable-several} and \eqref{eq:several-norm-bound},
+$\abs{f(x + h) - f(x)} \le \norm{f'(x)}\abs{h} + \abs{r(h)}$, and both terms tend to $0$ with $h$
+(\cref{thm:operator-norm-props}). This is \cref{def:continuous}.
+\end{proof}
+
+\begin{example}[Linear and affine maps]\label{ex:several-derivative-linear}
+If $A \in \Lin(\R^n, \R^m)$ and $c \in \R^m$, the affine map $f(x) = Ax + c$ satisfies
+$f(x + h) - f(x) - Ah = 0$, so $f'(x) = A$ at every $x$ (\cref{def:differentiable-several}). In
+particular a constant map has derivative $0$, and a linear map is its own derivative at every
+point.
+\end{example}
+
+\begin{proposition}[Sums and scalar multiples]\label{prop:several-derivative-sum}
+If $f, g \colon E \to \R^m$ are differentiable at $x$ and $c \in \R$, then $f + g$ and $cf$ are
+differentiable at $x$, with $(f + g)'(x) = f'(x) + g'(x)$ and $(cf)'(x) = cf'(x)$.
+\end{proposition}
+
+\begin{proof}
+The remainder of $f + g$ with respect to $f'(x) + g'(x)$ is the sum of the remainders of $f$ and
+$g$, and that of $cf$ is $c$ times the remainder of $f$. Apply the triangle inequality
+(\cref{thm:euclidean-norm}) and \cref{def:differentiable-several}.
+\end{proof}
+
+\begin{theorem}[Chain rule]\label{thm:chain-rule-several}
+Let $E \subseteq \R^n$ be open, $f \colon E \to \R^m$ differentiable at $x_0$, and
+$g$ a map from an open set $F \supseteq f(E)$ into $\R^k$ that is differentiable at $f(x_0)$. Then
+$\Phi = g \circ f$ is differentiable at $x_0$ and
+\[
+  \Phi'(x_0) = g'(f(x_0)) \, f'(x_0).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $y_0 = f(x_0)$, $A = f'(x_0)$ and $B = g'(y_0)$. By \cref{def:differentiable-several} we can
+write
+\[
+  f(x_0 + h) - f(x_0) = Ah + u(h), \qquad g(y_0 + k) - g(y_0) = Bk + v(k),
+\]
+where $\abs{u(h)} = \eps(h)\abs{h}$ and $\abs{v(k)} = \eta(k)\abs{k}$ with $\eps(h) \to 0$ as
+$h \to 0$ and $\eta(k) \to 0$ as $k \to 0$; set $\eta(0) = 0$, so that $\eta$ is continuous at
+$0$. For given $h$ put $k = f(x_0 + h) - f(x_0)$. Then
+$\abs{k} \le (\norm{A} + \eps(h))\abs{h}$ by \eqref{eq:several-norm-bound}, and
+\[
+  \Phi(x_0 + h) - \Phi(x_0) - BAh = g(y_0 + k) - g(y_0) - BAh = Bu(h) + v(k).
+\]
+Hence, by \cref{thm:operator-norm-props},
+\[
+  \frac{\abs{\Phi(x_0 + h) - \Phi(x_0) - BAh}}{\abs{h}}
+  \le \norm{B}\eps(h) + \eta(k)\bigl(\norm{A} + \eps(h)\bigr).
+\]
+As $h \to 0$ we have $k \to 0$, so $\eta(k) \to 0$ by \cref{thm:composition-continuous}, and the
+right side tends to $0$. So $\Phi'(x_0) = BA$, which is linear (\cref{def:linear-map}).
+\end{proof}
+
+To compute derivatives we express them through derivatives of real functions of one variable.
+
+\begin{definition}[Partial derivatives]\label{def:partial-derivatives}
+Write $f = (f_1, \dots, f_m)$, so that $f(x) = \sum_i f_i(x) u_i$ with real \emph{components}
+$f_i \colon E \to \R$. For $x \in E$ and $1 \le j \le n$, the \emph{partial derivative}
+\[
+  (D_j f_i)(x) = \lim_{t \to 0} \frac{f_i(x + te_j) - f_i(x)}{t}
+\]
+is the derivative (\cref{def:derivative}) at $t = 0$ of the real function $t \mapsto
+f_i(x + te_j)$, whenever it exists. For a real-valued $f$ we write simply $D_j f$.
+\end{definition}
+
+\begin{theorem}[The Jacobian matrix]\label{thm:jacobian}
+If $f$ is differentiable at $x \in E$, then every partial derivative $(D_jf_i)(x)$ exists, and
+\[
+  f'(x)e_j = \sum_{i=1}^m (D_jf_i)(x)\, u_i \qquad (1 \le j \le n).
+\]
+In other words, the matrix of $f'(x)$ is $\bigl((D_jf_i)(x)\bigr)$, the \emph{Jacobian matrix}
+of $f$ at $x$.
+\end{theorem}
+
+\begin{proof}
+Take $h = te_j$ in \cref{def:differentiable-several}; since $\abs{h} = \abs{t}$,
+\[
+  \Bigl| \frac{f(x + te_j) - f(x)}{t} - f'(x)e_j \Bigr| \to 0 \qquad (t \to 0).
+\]
+The $i$-th coordinate of a vector is bounded in absolute value by its norm, so
+$(f_i(x + te_j) - f_i(x))/t$ tends to the $i$-th coordinate of $f'(x)e_j$. By
+\cref{def:partial-derivatives} that coordinate is $(D_jf_i)(x)$, and by \cref{def:several-matrix}
+it is the $(i, j)$ entry of the matrix of $f'(x)$.
+\end{proof}
+
+\begin{definition}[Gradient and directional derivative]\label{def:several-gradient}
+Let $f \colon E \to \R$ and $x \in E$. If all $(D_jf)(x)$ exist, the \emph{gradient} of $f$ at $x$
+is $\nabla f(x) = \sum_{j=1}^n (D_jf)(x)e_j$. For a unit vector $v \in \R^n$, the
+\emph{directional derivative} of $f$ at $x$ in the direction $v$ is
+\[
+  (D_vf)(x) = \lim_{t \to 0} \frac{f(x + tv) - f(x)}{t},
+\]
+whenever the limit exists; for $v = e_j$ it is $(D_jf)(x)$.
+\end{definition}
+
+\begin{proposition}[Directional derivatives of differentiable functions]\label{prop:several-directional}
+If $f \colon E \to \R$ is differentiable at $x$, then for every unit vector $v$
+\[
+  (D_vf)(x) = \nabla f(x) \cdot v.
+\]
+Consequently $\abs{(D_vf)(x)} \le \abs{\nabla f(x)}$, and if $\nabla f(x) \ne 0$ the largest
+directional derivative is attained exactly for $v = \nabla f(x) / \abs{\nabla f(x)}$.
+\end{proposition}
+
+\begin{proof}
+Taking $h = tv$ in \cref{def:differentiable-several}, with $\abs{h} = \abs{t}$, shows that
+$(f(x + tv) - f(x))/t \to f'(x)v$. By \cref{thm:jacobian}, the $1 \times n$ matrix of $f'(x)$ has
+entries $(D_jf)(x)$, so $f'(x)v = \sum_j (D_jf)(x)v_j = \nabla f(x) \cdot v$ by
+\eqref{eq:several-matrix-action} and \cref{def:several-gradient}. The bound and the case of
+equality come from the Cauchy--Schwarz inequality (\cref{thm:cauchy-schwarz}), with equality
+for $v$ a positive multiple of $\nabla f(x)$.
+\end{proof}
+
+The converse of \cref{thm:jacobian} fails badly: even the existence of all directional
+derivatives does not imply differentiability, nor even continuity.
+
+\begin{example}[Directional derivatives without differentiability]\label{ex:several-directional-not-differentiable}
+Let $f(x, y) = x^2y/(x^4 + y^2)$ for $(x, y) \ne (0, 0)$ and $f(0, 0) = 0$. For a unit vector
+$v = (v_1, v_2)$ with $v_2 \ne 0$,
+\[
+  \frac{f(tv_1, tv_2)}{t} = \frac{v_1^2 v_2}{t^2 v_1^4 + v_2^2} \to \frac{v_1^2}{v_2}
+  \qquad (t \to 0),
+\]
+while $f(t, 0) = 0$ gives $(D_{e_1}f)(0) = 0$. So every directional derivative at the origin
+exists (\cref{def:several-gradient}) and $\nabla f(0) = 0$. If $f$ were differentiable at $0$,
+\cref{prop:several-directional} would force all of them to vanish, which they do not when
+$v_1 v_2 \ne 0$. In fact $f$ is not even continuous at $0$, since $f(t, t^2) = 1/2$ for all
+$t \ne 0$ (compare \cref{prop:several-differentiable-continuous}).
+\end{example}
+
+\section{Mean value estimates and $C^1$ maps}\label{sec:several-c1}
+
+A set $E \subseteq \R^n$ is \emph{convex} if $(1 - t)a + tb \in E$ whenever $a, b \in E$ and
+$0 \le t \le 1$. Open balls are convex: if $\abs{a - x} < r$ and $\abs{b - x} < r$, the triangle
+inequality (\cref{thm:euclidean-norm}) gives $\abs{(1-t)a + tb - x} \le (1-t)\abs{a - x} +
+t\abs{b - x} < r$.
+
+For maps into $\R^m$ with $m > 1$ there is no mean value \emph{equality}, but the inequality
+survives and is all that is ever needed.
+
+\begin{theorem}[Mean value inequality]\label{thm:mvt-several}
+Let $E \subseteq \R^n$ be open and convex, let $f \colon E \to \R^m$ be differentiable in $E$, and
+suppose $\norm{f'(x)} \le M$ for all $x \in E$. Then
+\[
+  \abs{f(b) - f(a)} \le M \abs{b - a} \qquad (a, b \in E).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $\gamma(t) = (1 - t)a + tb = a + t(b - a)$. The set $I = \set{t \in \R : \gamma(t) \in E}$ is
+open by \cref{thm:continuous-preimage-open}, because $\gamma$ is continuous
+(\cref{thm:operator-norm-props}), and it contains $[0, 1]$ by convexity. On $I$ put
+$g = f \circ \gamma$. By \cref{ex:several-derivative-linear} and the chain rule
+(\cref{thm:chain-rule-several}), $g$ is differentiable on $I$ with
+$g'(t) = f'(\gamma(t))(b - a)$, so $\abs{g'(t)} \le M\abs{b - a}$ by
+\eqref{eq:several-norm-bound}. By the mean value inequality for vector-valued functions of one
+variable (\cref{thm:vector-valued-mvt-inequality}) there is $t \in (0, 1)$ with
+$\abs{f(b) - f(a)} = \abs{g(1) - g(0)} \le \abs{g'(t)} \le M\abs{b - a}$.
+\end{proof}
+
+\begin{corollary}[Vanishing derivative]\label{cor:several-zero-derivative}
+If $E \subseteq \R^n$ is open and connected and $f'(x) = 0$ for every $x \in E$, then $f$ is
+constant on $E$.
+\end{corollary}
+
+\begin{proof}
+Fix $a \in E$, and let $P = \set{x \in E : f(x) = f(a)}$ and $Q = E \setminus P$. Each $x \in E$
+is the centre of a ball $B \subseteq E$ (\cref{def:open,def:ball}); $B$ is convex, so
+\cref{thm:mvt-several} with $M = 0$ shows that $f$ is constant on $B$. Hence $B \subseteq P$ if
+$x \in P$, and $B \subseteq Q$ if $x \in Q$. So no point of $P$ is a limit point of $Q$ and vice
+versa (\cref{def:limit-point}): $P$ and $Q$ are separated. Since $E = P \cup Q$ is connected
+(\cref{def:separated-connected}) and $a \in P$, the set $Q$ is empty.
+\end{proof}
+
+\begin{definition}[Continuously differentiable maps]\label{def:c1}
+A map $f \colon E \to \R^m$ on an open set $E \subseteq \R^n$ is \emph{continuously
+differentiable}, or of class $C^1$, written $f \in C^1(E)$, if it is differentiable in $E$ and
+$f' \colon E \to \Lin(\R^n, \R^m)$ is continuous (\cref{def:continuous}) for the metric of
+\cref{thm:operator-norm-props}: for every $x \in E$ and $\eps > 0$ there is $\delta > 0$ with
+$\norm{f'(y) - f'(x)} < \eps$ whenever $y \in E$ and $\abs{y - x} < \delta$.
+\end{definition}
+
+The following theorem makes $C^1$ easy to check: it suffices to compute partial derivatives and
+observe that they are continuous.
+
+\begin{theorem}[$C^1$ via partial derivatives]\label{thm:c1-iff-partials}
+A map $f \colon E \to \R^m$ is of class $C^1$ in the open set $E \subseteq \R^n$ if and only if
+every partial derivative $D_jf_i$ exists and is continuous on $E$.
+\end{theorem}
+
+\begin{proof}
+If $f \in C^1(E)$, then by \cref{thm:jacobian} the partials exist and are the matrix entries of
+$f'(x)$, and they are continuous by \cref{lem:several-norm-entries} and \cref{def:c1}.
+
+Conversely, assume the partials exist and are continuous. It suffices to treat $m = 1$: if each
+component $f_i$ is differentiable at $x$ with $f_i'(x) = A_i$, then the map $A$ with
+$Ah = \sum_i (A_ih)u_i$ satisfies $\abs{f(x + h) - f(x) - Ah} \le
+\sum_i \abs{f_i(x + h) - f_i(x) - A_ih}$, and $f'(x) = A$ by \cref{def:differentiable-several}.
+
+So let $f$ be real, fix $x \in E$ and $\eps > 0$. By continuity of the partials choose $r > 0$
+with $B(x, r) \subseteq E$ and $\abs{(D_jf)(y) - (D_jf)(x)} < \eps/n$ for $y \in B(x, r)$ and all
+$j$. Let $h = \sum_j h_je_j$ with $\abs{h} < r$, and put $v_0 = 0$ and
+$v_k = h_1e_1 + \dots + h_ke_k$; then $\abs{v_k} \le \abs{h}$, so every point
+$x + v_{k-1} + te_k$ with $t$ between $0$ and $h_k$ lies in $B(x, r)$. Telescoping,
+\[
+  f(x + h) - f(x) = \sum_{k=1}^n \bigl[ f(x + v_{k-1} + h_ke_k) - f(x + v_{k-1}) \bigr].
+\]
+The real function $t \mapsto f(x + v_{k-1} + te_k)$ has derivative
+$(D_kf)(x + v_{k-1} + te_k)$ by \cref{def:partial-derivatives}, so by the mean value theorem
+(\cref{thm:mvt}) the $k$-th bracket equals $h_k(D_kf)(x + v_{k-1} + \theta_kh_ke_k)$ for some
+$\theta_k \in (0, 1)$ (it is $0$ if $h_k = 0$). Therefore
+\[
+  \Bigl| f(x + h) - f(x) - \sum_{k=1}^n h_k(D_kf)(x) \Bigr|
+  \le \sum_{k=1}^n \abs{h_k}\frac{\eps}{n} \le \eps\abs{h}.
+\]
+So $f$ is differentiable at $x$ with $f'(x)h = \sum_k h_k(D_kf)(x)$
+(\cref{def:differentiable-several}). Finally, the matrix entries of $f'$ are the continuous
+functions $D_jf_i$, so $f'$ is continuous by \cref{lem:several-norm-entries}, and
+$f \in C^1(E)$ by \cref{def:c1}.
+\end{proof}
+
+\begin{example}[Differentiable but not $C^1$]\label{ex:several-differentiable-not-c1}
+Let $f(x) = \abs{x}^2 \sin(1/\abs{x})$ for $x \in \R^2 \setminus \set{0}$ and $f(0) = 0$. Since
+$\abs{f(h)} \le \abs{h}^2$, $f$ is differentiable at $0$ with $f'(0) = 0$
+(\cref{def:differentiable-several}). Away from $0$, writing $\rho = \abs{x}$, the one-variable chain
+rule (\cref{thm:chain-rule}) and the derivatives of $\sin$ and $\cos$ (\cref{thm:trig-props}) give
+\[
+  (D_1f)(x) = 2x_1\sin(1/\rho) - \frac{x_1}{\rho}\cos(1/\rho),
+\]
+and similarly for $D_2f$. These are continuous on $\R^2 \setminus \set{0}$, so $f$ is $C^1$ there
+by \cref{thm:c1-iff-partials}. But $(D_1f)(t, 0) = 2t\sin(1/t) - \cos(1/t)$ for $t > 0$ has no limit
+as $t \to 0$, so $D_1f$ is not continuous at $0$, and $f \notin C^1(\R^2)$ by
+\cref{thm:c1-iff-partials}, although $f$ is differentiable everywhere.
+\end{example}
+
+\begin{proposition}[Compositions of $C^1$ maps]\label{prop:several-c1-composition}
+If $f \in C^1(E)$ maps the open set $E \subseteq \R^n$ into the open set $F \subseteq \R^m$ and
+$g \in C^1(F)$ takes values in $\R^k$, then $g \circ f \in C^1(E)$.
+\end{proposition}
+
+\begin{proof}
+By \cref{thm:chain-rule-several}, $(g \circ f)'(x) = g'(f(x))f'(x)$. The map
+$x \mapsto g'(f(x))$ is continuous by \cref{prop:several-differentiable-continuous},
+\cref{def:c1} and \cref{thm:composition-continuous}. By \cref{thm:operator-norm-props},
+\[
+  \norm{B_1A_1 - B_2A_2} \le \norm{B_1}\,\norm{A_1 - A_2} + \norm{B_1 - B_2}\,\norm{A_2},
+\]
+so the product of two continuous $\Lin$-valued maps is continuous.
+\end{proof}
+
+\section{Contractions and the inverse function theorem}\label{sec:several-inverse}
+
+Solving $f(x) = y$ will be reduced to finding a fixed point of an auxiliary map. The tool is the
+following principle, valid in any complete metric space.
+
+\begin{definition}[Contraction]\label{def:several-contraction}
+Let $(X, d)$ be a metric space (\cref{def:metric-space}). A map $\varphi \colon X \to X$ is a
+\emph{contraction} if there is a constant $c < 1$ such that
+$d(\varphi(x), \varphi(y)) \le c\, d(x, y)$ for all $x, y \in X$. A point $x$ with
+$\varphi(x) = x$ is a \emph{fixed point} of $\varphi$.
+\end{definition}
+
+\begin{theorem}[Contraction principle]\label{thm:contraction-principle}
+Let $X$ be a nonempty complete metric space and $\varphi \colon X \to X$ a contraction with
+constant $c$. Then $\varphi$ has exactly one fixed point $x$. Moreover, for any $x_0 \in X$ the
+iterates $x_{k+1} = \varphi(x_k)$ converge to $x$, and
+\begin{equation}\label{eq:several-contraction-rate}
+  d(x_k, x) \le \frac{c^k}{1 - c}\, d(x_1, x_0) \qquad (k \ge 0).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Uniqueness: if $\varphi(x) = x$ and $\varphi(y) = y$, then $d(x, y) \le c\,d(x, y)$ with $c < 1$,
+so $d(x, y) = 0$.
+
+Existence: by induction, $d(x_{k+1}, x_k) \le c^k d(x_1, x_0)$. For $k < l$ the triangle
+inequality and the geometric series (\cref{thm:geometric-series}) give
+\[
+  d(x_k, x_l) \le \sum_{q=k}^{l-1} c^q d(x_1, x_0) \le \frac{c^k}{1 - c}\, d(x_1, x_0).
+\]
+Since $c^k \to 0$, the sequence is Cauchy (\cref{def:cauchy}), and it converges to some $x \in X$
+because $X$ is complete (\cref{def:complete}). Letting $l \to \infty$ in the display yields
+\eqref{eq:several-contraction-rate}. A contraction is continuous, so
+$\varphi(x_k) \to \varphi(x)$ by \cref{thm:continuous-sequential}; but $\varphi(x_k) = x_{k+1} \to x$,
+and limits are unique (\cref{thm:limit-props}), so $\varphi(x) = x$.
+\end{proof}
+
+\begin{lemma}[Closed subsets of $\R^n$ are complete]\label{lem:several-closed-complete}
+Every closed subset $K$ of $\R^n$, with the Euclidean metric, is a complete metric space.
+\end{lemma}
+
+\begin{proof}
+Let $\seq{x}$ be a Cauchy sequence in $K$. It is Cauchy in $\R^n$, so it converges to some
+$p \in \R^n$ by \cref{thm:cauchy-convergent}. If $p \notin K$, then $p$ is not a limit point of $K$
+because $K$ is closed (\cref{def:closed}), so some ball $B(p, r)$ meets $K$ in at most the point
+$p$, that is, not at all (\cref{def:limit-point}). But $x_n \in B(p, r)$ for large $n$ by
+\cref{def:convergence}, a contradiction. Hence $p \in K$, and $K$ is complete
+(\cref{def:complete}).
+\end{proof}
+
+\begin{example}[Solving $\cos x = x$]\label{ex:several-cosine-contraction}
+On $X = [0, 1]$, complete by \cref{lem:several-closed-complete}, consider $\varphi = \cos$. Since
+$0 < 1 < \pi/2$ (\cref{thm:pi}), $\cos$ is positive and decreasing on $[0, 1]$, so $\varphi$ maps
+$[0, 1]$ into $[\cos 1, 1] \subseteq [0, 1]$. By \cref{thm:mvt},
+$\abs{\cos x - \cos y} = \abs{\sin \xi}\abs{x - y}$ for some $\xi$ between $x$ and $y$; as
+$\sin$ is increasing on $[0, 1]$ (\cref{thm:monotone-derivative}, its derivative $\cos$ being
+positive there by \cref{thm:trig-props}), $\abs{\sin\xi} \le \sin 1 < 1$, the last because
+$\sin^2 1 = 1 - \cos^2 1$ and $\cos 1 > 0$. So $\varphi$ is a contraction with $c = \sin 1$, and
+by \cref{thm:contraction-principle} the equation $\cos x = x$ has exactly one solution in
+$[0, 1]$, the limit of $0, \cos 0, \cos\cos 0, \dots$.
+\end{example}
+
+We now fix the setting of the inverse function theorem. Let $E \subseteq \R^n$ be open,
+$f \in C^1(E)$ with values in $\R^n$, $a \in E$, and suppose $A = f'(a)$ is invertible. Define
+$\lambda > 0$ by $2\lambda\norm{A^{-1}} = 1$, and, using \cref{def:c1}, choose an open ball
+$U \subseteq E$ centred at $a$ such that
+\begin{equation}\label{eq:several-ift-ball}
+  \norm{f'(x) - A} < \lambda \qquad (x \in U).
+\end{equation}
+For $y \in \R^n$ define $\varphi_y \colon E \to \R^n$ by
+\begin{equation}\label{eq:several-ift-phi}
+  \varphi_y(x) = x + A^{-1}\bigl(y - f(x)\bigr).
+\end{equation}
+Clearly $f(x) = y$ if and only if $x$ is a fixed point of $\varphi_y$.
+
+\begin{lemma}[Local injectivity]\label{lem:several-ift-injective}
+In the setting above, for every $y \in \R^n$ and $x_1, x_2 \in U$,
+\begin{equation}\label{eq:several-ift-half}
+  \abs{\varphi_y(x_1) - \varphi_y(x_2)} \le \tfrac12\abs{x_1 - x_2}
+  \quad\text{and}\quad
+  \abs{f(x_1) - f(x_2)} \ge \lambda\abs{x_1 - x_2}.
+\end{equation}
+In particular $f$ is injective on $U$, and $f'(x)$ is invertible for every $x \in U$.
+\end{lemma}
+
+\begin{proof}
+By \cref{ex:several-derivative-linear}, \cref{prop:several-derivative-sum} and the chain rule
+(\cref{thm:chain-rule-several}), $\varphi_y'(x) = I - A^{-1}f'(x) = A^{-1}(A - f'(x))$, so for
+$x \in U$, by \cref{thm:operator-norm-props} and \eqref{eq:several-ift-ball},
+$\norm{\varphi_y'(x)} \le \norm{A^{-1}}\lambda = \tfrac12$. As $U$ is a ball, hence convex,
+\cref{thm:mvt-several} gives the first inequality. Next,
+$x_1 - x_2 = \varphi_y(x_1) - \varphi_y(x_2) + A^{-1}(f(x_1) - f(x_2))$, so
+\[
+  \abs{x_1 - x_2} \le \tfrac12\abs{x_1 - x_2} + \norm{A^{-1}}\,\abs{f(x_1) - f(x_2)},
+\]
+which rearranges to the second inequality since $2\norm{A^{-1}} = 1/\lambda$. Finally
+$\norm{f'(x) - A}\,\norm{A^{-1}} < \lambda\norm{A^{-1}} = \tfrac12$, so $f'(x)$ is invertible by
+\cref{thm:invertible-open}.
+\end{proof}
+
+\begin{lemma}[Open image]\label{lem:several-ift-open-image}
+In the setting above, $V = f(U)$ is an open subset of $\R^n$.
+\end{lemma}
+
+\begin{proof}
+Let $y_0 = f(x_0)$ with $x_0 \in U$, and choose $r > 0$ such that the closed ball
+$K = \set{x : \abs{x - x_0} \le r}$ lies in $U$. We show that every $y$ with
+$\abs{y - y_0} < \lambda r$ lies in $V$, which proves $V$ open (\cref{def:open}). For $x \in K$,
+by \eqref{eq:several-ift-half} and \eqref{eq:several-ift-phi},
+\begin{align*}
+  \abs{\varphi_y(x) - x_0} &\le \abs{\varphi_y(x) - \varphi_y(x_0)} + \abs{\varphi_y(x_0) - x_0} \\
+  &\le \tfrac{r}{2} + \norm{A^{-1}}\,\abs{y - y_0} < \tfrac{r}{2} + \tfrac{r}{2} = r.
+\end{align*}
+So $\varphi_y$ maps $K$ into $K$ and, by \eqref{eq:several-ift-half}, is a contraction of $K$
+(\cref{def:several-contraction}). The set $K$ is closed (it contains all its limit points, by
+continuity of $x \mapsto \abs{x - x_0}$ and \cref{def:closed}), so it is complete by
+\cref{lem:several-closed-complete}. By \cref{thm:contraction-principle}, $\varphi_y$ has a fixed
+point $x \in K \subseteq U$, and then $f(x) = y$.
+\end{proof}
+
+\begin{lemma}[The local inverse is $C^1$]\label{lem:several-ift-inverse-differentiable}
+In the setting above, let $g \colon V \to U$ be the inverse of the bijection $f|_U \colon U \to V$.
+Then $g \in C^1(V)$ and $g'(y) = \bigl(f'(g(y))\bigr)^{-1}$ for $y \in V$.
+\end{lemma}
+
+\begin{proof}
+Let $y, y + k \in V$, $x = g(y)$, and $h = g(y + k) - x$, so that $f(x + h) - f(x) = k$. By
+\eqref{eq:several-ift-half}, $\abs{h} \le \abs{k}/\lambda$; in particular $g$ is continuous, and
+$h \ne 0$ when $k \ne 0$. The map $T = f'(x)^{-1}$ exists by \cref{lem:several-ift-injective}, and
+\[
+  g(y + k) - g(y) - Tk = h - Tk = -T\bigl[f(x + h) - f(x) - f'(x)h\bigr].
+\]
+Hence, by \eqref{eq:several-norm-bound},
+\[
+  \frac{\abs{g(y + k) - g(y) - Tk}}{\abs{k}}
+  \le \frac{\norm{T}}{\lambda}\cdot \frac{\abs{f(x + h) - f(x) - f'(x)h}}{\abs{h}}.
+\]
+As $k \to 0$ also $h \to 0$, and the right side tends to $0$ by
+\cref{def:differentiable-several}. So $g'(y) = T$. The map $y \mapsto g'(y)$ is the composition of
+the continuous maps $g$, $f'$ (\cref{def:c1}) and inversion (\cref{thm:invertible-open}), hence
+continuous by \cref{thm:composition-continuous}; so $g \in C^1(V)$.
+\end{proof}
+
+\begin{theorem}[Inverse function theorem]\label{thm:inverse-function}
+Let $E \subseteq \R^n$ be open, $f \in C^1(E)$ with values in $\R^n$, and $a \in E$ a point where
+$f'(a)$ is invertible. Then there are open sets $U \ni a$ and $V \ni f(a)$ such that
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-ift-bijection} $f$ maps $U$ bijectively onto $V$, and $f'(x)$ is
+    invertible for all $x \in U$;
+  \item\label{item:several-ift-inverse} the inverse $g \colon V \to U$ is of class $C^1$, with
+    $g'(f(x)) = f'(x)^{-1}$ for $x \in U$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Take $U$ as in \eqref{eq:several-ift-ball} and $V = f(U)$; $U$ is open by \cref{thm:ball-open}.
+Then \ref{item:several-ift-bijection} is \cref{lem:several-ift-injective} together with
+\cref{lem:several-ift-open-image}, and \ref{item:several-ift-inverse} is
+\cref{lem:several-ift-inverse-differentiable}.
+\end{proof}
+
+\begin{remark}
+The theorem is local. A map whose derivative is invertible everywhere need not be injective, as
+the next example shows; the theorem only provides injectivity on a neighbourhood of each point.
+\end{remark}
+
+\begin{corollary}[Open mapping]\label{cor:several-open-mapping}
+If $E \subseteq \R^n$ is open, $f \in C^1(E)$ maps $E$ into $\R^n$, and $f'(x)$ is invertible for
+every $x \in E$, then $f(W)$ is open for every open $W \subseteq E$.
+\end{corollary}
+
+\begin{proof}
+Each $y \in f(W)$ is $f(x)$ for some $x \in W$. Applying \cref{thm:inverse-function} to the
+restriction of $f$ to $W$ gives an open $V$ with $y \in V \subseteq f(W)$. Hence $f(W)$ is open
+(\cref{def:open}).
+\end{proof}
+
+\begin{example}[Locally but not globally invertible]\label{ex:several-exp-plane}
+Define $f \colon \R^2 \to \R^2$ by $f(x, y) = (e^x\cos y, e^x\sin y)$. Its partial derivatives,
+computed with \cref{thm:exp-props,thm:trig-props}, are continuous, so $f \in C^1(\R^2)$ by
+\cref{thm:c1-iff-partials}, and by \cref{thm:jacobian}
+\[
+  f'(x, y)(h, k) = e^x\bigl(h\cos y - k\sin y,\ h\sin y + k\cos y\bigr).
+\]
+Using $\cos^2 + \sin^2 = 1$ one finds $\abs{f'(x, y)(h, k)} = e^x\abs{(h, k)}$, so $f'(x, y)$ is
+injective, hence invertible (\cref{cor:several-injective-surjective}), at every point. By
+\cref{thm:inverse-function} $f$ is a $C^1$ bijection near each point. Yet $f(x, y + 2\pi) = f(x, y)$
+by \cref{thm:trig-props}, so $f$ is not injective on $\R^2$.
+\end{example}
+
+\section{Implicit functions and the rank theorem}\label{sec:several-implicit}
+
+We write points of $\R^{n+m}$ as $(x, y)$ with $x \in \R^n$ and $y \in \R^m$. For
+$A \in \Lin(\R^{n+m}, \R^n)$ define $A_x \in \Lin(\R^n)$ and $A_y \in \Lin(\R^m, \R^n)$ by
+$A_xh = A(h, 0)$ and $A_yk = A(0, k)$, so that $A(h, k) = A_xh + A_yk$. The question is when an
+equation $f(x, y) = 0$ of $n$ equations in $n + m$ unknowns determines $x$ as a function of $y$.
+For linear equations the answer is immediate.
+
+\begin{lemma}[Linear implicit functions]\label{lem:several-linear-implicit}
+If $A \in \Lin(\R^{n+m}, \R^n)$ and $A_x$ is invertible, then for every $k \in \R^m$ there is
+exactly one $h \in \R^n$ with $A(h, k) = 0$, namely $h = -A_x^{-1}A_yk$.
+\end{lemma}
+
+\begin{proof}
+$A(h, k) = 0$ means $A_xh = -A_yk$, and $A_x$ is a bijection (\cref{def:linear-map}).
+\end{proof}
+
+\begin{theorem}[Implicit function theorem]\label{thm:implicit-function}
+Let $E \subseteq \R^{n+m}$ be open, $f \in C^1(E)$ with values in $\R^n$, and $(a, b) \in E$ a
+point with $f(a, b) = 0$. Put $A = f'(a, b)$ and suppose $A_x$ is invertible. Then there are open
+sets $U \subseteq \R^{n+m}$ containing $(a, b)$ and $W \subseteq \R^m$ containing $b$ such that:
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-imp-unique} for each $y \in W$ there is exactly one $x$ with
+    $(x, y) \in U$ and $f(x, y) = 0$;
+  \item\label{item:several-imp-smooth} writing $x = g(y)$ for this $x$, the map
+    $g \colon W \to \R^n$ is of class $C^1$, $g(b) = a$, $f(g(y), y) = 0$ for $y \in W$, and
+    \begin{equation}\label{eq:several-implicit-derivative}
+      g'(b) = -(A_x)^{-1}A_y.
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Define $F \colon E \to \R^{n+m}$ by $F(x, y) = (f(x, y), y)$. Its partial derivatives are those of
+$f$ together with constants, so $F \in C^1(E)$ by \cref{thm:c1-iff-partials}, and by
+\cref{thm:jacobian} $F'(a, b)(h, k) = (A(h, k), k)$. If this vanishes then $k = 0$ and $A_xh = 0$,
+so $h = 0$; thus $F'(a, b)$ is injective, hence invertible
+(\cref{lem:several-linear-implicit,cor:several-injective-surjective}). By
+\cref{thm:inverse-function} there are open $U \ni (a, b)$ and $V \ni (0, b)$ such that $F$ maps $U$
+bijectively onto $V$ with $C^1$ inverse $G$. Let $W = \set{y \in \R^m : (0, y) \in V}$; it is open
+by \cref{thm:continuous-preimage-open}, being the preimage of $V$ under the continuous map
+$y \mapsto (0, y)$, and $b \in W$.
+
+For $y \in W$ we have $(0, y) = F(x, y')$ for some $(x, y') \in U$; comparing second components,
+$y' = y$, so $f(x, y) = 0$. If also $(x_1, y) \in U$ with $f(x_1, y) = 0$, then
+$F(x_1, y) = F(x, y)$, and $x_1 = x$ by injectivity of $F$ on $U$. This proves
+\ref{item:several-imp-unique}.
+
+The map $g$ is $y \mapsto (0, y) \mapsto G(0, y) \mapsto$ (first $n$ coordinates), a composition of
+an affine map, $G$, and a linear map, so $g \in C^1(W)$ by
+\cref{ex:several-derivative-linear,prop:several-c1-composition}. Clearly $g(b) = a$ and
+$f(g(y), y) = 0$. Differentiating $\Phi(y) = (g(y), y)$ gives $\Phi'(y)k = (g'(y)k, k)$, and the
+chain rule (\cref{thm:chain-rule-several}) applied to $f \circ \Phi = 0$ at $y = b$ gives
+$A(g'(b)k, k) = 0$ for all $k$. By \cref{lem:several-linear-implicit},
+$g'(b)k = -A_x^{-1}A_yk$, which is \eqref{eq:several-implicit-derivative}.
+\end{proof}
+
+\begin{example}[The unit circle]\label{ex:several-circle}
+Let $f(x, y) = x^2 + y^2 - 1$ on $\R^2$ ($n = m = 1$). At a point $(a, b)$ of the circle,
+$A_x = 2a$ and $A_y = 2b$ by \cref{thm:jacobian}. If $a \ne 0$, \cref{thm:implicit-function}
+gives a $C^1$ function $g$ near $b$ with $g(y)^2 + y^2 = 1$ and
+$g'(b) = -b/a$; explicitly, $g(y) = \sqrt{1 - y^2}$ if $a > 0$ and $-\sqrt{1 - y^2}$ if $a < 0$. At
+$(0, \pm 1)$ the hypothesis fails, and indeed near these points every horizontal line close to
+$y = \pm 1$ meets the circle in two points or in none, so no such $g$ exists.
+\end{example}
+
+When the derivative is not invertible but has constant rank, a $C^1$ map is still, after
+$C^1$ changes of coordinates on both sides, as simple as its linearization. We call a bijection
+between open sets which is $C^1$ with a $C^1$ inverse a \emph{$C^1$ diffeomorphism}. The
+following lemma reads off rank from a block shape.
+
+\begin{lemma}[A block criterion for rank]\label{lem:several-block-rank}
+Let $B \in \Lin(\R^n, \R^m)$ with $r \le \min(n, m)$, and suppose that the matrix $(b_{ij})$ of $B$
+satisfies $b_{ij} = 1$ if $i = j \le r$ and $b_{ij} = 0$ if $i \le r$, $j \le n$, $i \ne j$. If
+$\rank B = r$, then $b_{ij} = 0$ for all $i > r$ and $j > r$.
+\end{lemma}
+
+\begin{proof}
+The $j$-th column of the matrix is $Be_j$ (\cref{def:several-matrix}). For $j \le r$ its first
+$r$ coordinates are those of $u_j$; for $j > r$ its first $r$ coordinates vanish. Suppose $Be_j \ne 0$
+for some $j > r$. If $\sum_{l \le r}c_lBe_l + cBe_j = 0$, the first $r$ coordinates give $c_l = 0$
+for all $l \le r$, and then $cBe_j = 0$ gives $c = 0$. So $Be_1, \dots, Be_r, Be_j$ are $r + 1$
+independent vectors in $\mathcal{R}(B)$, and $\rank B \ge r + 1$ by \cref{thm:basis-dimension},
+a contradiction. Hence $Be_j = 0$ for $j > r$.
+\end{proof}
+
+\begin{theorem}[Rank theorem]\label{thm:rank}
+Let $E \subseteq \R^n$ be open and $F \in C^1(E)$ with values in $\R^m$, and suppose
+$\rank F'(x) = r$ for every $x \in E$. Let $J_r$ be as in \cref{lem:several-linear-normal-form}.
+For every $a \in E$ there are an open set $U \subseteq E$ containing $a$, open sets
+$V \subseteq \R^n$ and $W, W_0 \subseteq \R^m$ with $F(U) \subseteq W$, and $C^1$
+diffeomorphisms $G \colon V \to U$ and $H \colon W \to W_0$ such that
+\begin{equation}\label{eq:several-rank-normal}
+  H\bigl(F(G(v))\bigr) = J_rv = (v_1, \dots, v_r, 0, \dots, 0) \qquad (v \in V).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: normalizing the derivative.} By \cref{lem:several-linear-normal-form} choose
+invertible $S \in \Lin(\R^n)$ and $T \in \Lin(\R^m)$ with $TF'(a)S = J_r$. The set
+$\tilde E = S^{-1}(E)$ is open (\cref{thm:operator-norm-props,thm:continuous-preimage-open}), and
+$\tilde F(x) = TF(Sx)$ defines $\tilde F \in C^1(\tilde E)$ with
+$\tilde F'(x) = TF'(Sx)S$
+(\cref{ex:several-derivative-linear,thm:chain-rule-several,prop:several-c1-composition}). By \cref{lem:several-rank-invariance} $\rank\tilde F'(x) = r$ on
+$\tilde E$, and $\tilde F'(\tilde a) = J_r$ for $\tilde a = S^{-1}a$.
+
+\emph{Step 2: straightening the domain.} Define $G_1 \colon \tilde E \to \R^n$ by
+$G_1(x) = (\tilde F_1(x), \dots, \tilde F_r(x), x_{r+1}, \dots, x_n)$. Its partials are
+partials of $\tilde F$ or constants, so $G_1 \in C^1(\tilde E)$ by \cref{thm:c1-iff-partials}, and
+by \cref{thm:jacobian} the first $r$ rows of its Jacobian matrix at $\tilde a$ are those of $J_r$;
+so $G_1'(\tilde a) = I$. By \cref{thm:inverse-function} there are open $U_1 \ni \tilde a$ and
+$V_1 \ni c = G_1(\tilde a)$ such that $G_1 \colon U_1 \to V_1$ is a bijection whose inverse
+$\Gamma$ is $C^1$ with $\Gamma'(u)$ invertible. Put $K = \tilde F \circ \Gamma$ on $V_1$. For
+$u \in V_1$ and $x = \Gamma(u)$ we have $G_1(x) = u$, hence
+\begin{equation}\label{eq:several-rank-first}
+  K_i(u) = \tilde F_i(x) = u_i \qquad (i \le r).
+\end{equation}
+
+\emph{Step 3: the remaining components depend only on $u_1, \dots, u_r$.} By the chain rule,
+$K'(u) = \tilde F'(\Gamma(u))\Gamma'(u)$ has rank $r$ (\cref{lem:several-rank-invariance}), and by
+\eqref{eq:several-rank-first} and \cref{thm:jacobian} its matrix has the shape required in
+\cref{lem:several-block-rank}. Therefore $(D_jK_i)(u) = 0$ for $i, j > r$ and $u \in V_1$.
+Write $u = (u', u'')$ with $u' \in \R^r$, $u'' \in \R^{n-r}$. Choose $\delta > 0$ with
+$B(c, \delta) \subseteq V_1$, and let $W'$ and $W''$ be the open balls of radius $\delta/2$ about
+$c'$ in $\R^r$ and about $c''$ in $\R^{n-r}$. The set $V = W' \times W''$ lies in $B(c, \delta)$,
+since $\abs{u - c}^2 = \abs{u' - c'}^2 + \abs{u'' - c''}^2$, and it is open: if $u \in V$ and
+$\rho$ is the smaller of $\delta/2 - \abs{u' - c'}$ and $\delta/2 - \abs{u'' - c''}$, then
+$B(u, \rho) \subseteq V$. For $u \in V$ and $i > r$ consider the real function
+$\theta(t) = K_i(u', c'' + t(u'' - c''))$ on $[0, 1]$; its argument stays in $V$ because $W''$ is
+convex, and by \cref{thm:chain-rule-several,thm:jacobian}
+$\theta'(t) = \sum_{j > r}(D_jK_i)(\cdots)(u_j - c_j) = 0$. By \cref{thm:mvt}, $\theta(1) = \theta(0)$:
+\[
+  K_i(u', u'') = K_i(u', c'') \qquad (u \in V,\ i > r).
+\]
+Let $\psi(u') = (K_{r+1}(u', c''), \dots, K_m(u', c''))$ for $u' \in W'$; $\psi$ is $C^1$ by
+\cref{prop:several-c1-composition}, and $K(u) = (u', \psi(u'))$ on $V$.
+
+\emph{Step 4: straightening the target.} Let $W_1 = W' \times \R^{m-r}$, open in $\R^m$ by the
+argument of Step 3, and define $H_1 \colon W_1 \to W_1$ by $H_1(v', v'') = (v', v'' - \psi(v'))$.
+It is $C^1$ by \cref{thm:c1-iff-partials}, and it is a bijection with $C^1$ inverse
+$(v', w) \mapsto (v', w + \psi(v'))$. For $u \in V$, $K(u) \in W_1$ and $H_1(K(u)) = (u', 0) = J_ru$.
+
+\emph{Step 5: undoing the normalization.} Put $G = S \circ \Gamma$ on $V$ and $U = G(V)$. Since
+$\Gamma(V) = \set{x \in U_1 : G_1(x) \in V}$ is open and $U$ is the preimage of $\Gamma(V)$ under the
+continuous map $S^{-1}$, the set $U$ is open (\cref{thm:continuous-preimage-open}); it contains
+$S\Gamma(c) = S\tilde a = a$, and $G \colon V \to U$ is a $C^1$ diffeomorphism with inverse
+$G_1 \circ S^{-1}$ (\cref{prop:several-c1-composition}). Put $W = T^{-1}(W_1)$, $W_0 = W_1$ and
+$H = H_1 \circ T$ on $W$. For $v \in V$,
+$H(F(G(v))) = H_1(TF(S\Gamma(v))) = H_1(K(v)) = J_rv$, which is
+\eqref{eq:several-rank-normal}; and $F(U) = F(G(V)) = T^{-1}K(V) \subseteq W$.
+\end{proof}
+
+\begin{remark}
+When $r = n \le m$ the theorem says that near each point $F$ looks like the inclusion of
+$\R^n$ into $\R^m$; when $r = m \le n$ it looks like a projection, and in that case it contains the
+implicit function theorem. In general $F(U) = H^{-1}(J_r(V))$ is the image of an open subset of
+$\R^r$ under a $C^1$ diffeomorphism: a piece of an $r$-dimensional surface.
+\end{remark}
+
+\section{Determinants}\label{sec:several-det}
+
+A permutation of $\set{1, \dots, n}$ is a bijection $\sigma$ of this set onto itself
+(\cref{def:function}); a \emph{transposition} exchanges two numbers and fixes the rest.
+
+\begin{definition}[Sign of a permutation]\label{def:several-permutation-sign}
+The \emph{sign} of a permutation $\sigma$ of $\set{1, \dots, n}$ is
+\[
+  \sgn\sigma = \prod_{1 \le p < q \le n} \sgn\bigl(\sigma(q) - \sigma(p)\bigr) \in \set{1, -1},
+\]
+that is, $(-1)^N$ where $N$ is the number of pairs $p < q$ whose order $\sigma$ reverses.
+\end{definition}
+
+\begin{lemma}[Properties of the sign]\label{lem:several-sign}
+Let $\sigma$, $\rho$ be permutations of $\set{1, \dots, n}$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-sign-mult} $\sgn(\sigma\rho) = \sgn\sigma\,\sgn\rho$.
+  \item\label{item:several-sign-transposition} Every transposition has sign $-1$.
+  \item\label{item:several-sign-product} Every permutation is a product of transpositions
+    $\tau_1 \cdots \tau_k$ (with $k = 0$ for the identity), and then $\sgn\sigma = (-1)^k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:several-sign-mult}: For $i \ne j$ put $Q_\sigma(i, j) = (\sigma(j) - \sigma(i))/(j - i)$;
+it is symmetric in $i$ and $j$. Since $\sigma$ induces a bijection of the two-element subsets of
+$\set{1, \dots, n}$, the products of $\abs{\sigma(q) - \sigma(p)}$ and of $\abs{q - p}$ over all
+pairs coincide, so $\sgn\sigma = \prod Q_\sigma(p, q)$, the product over the unordered pairs
+$\set{p, q}$. Now $Q_{\sigma\rho}(p, q) = Q_\sigma(\rho(p), \rho(q))\,Q_\rho(p, q)$. Taking the
+product over all pairs, and reindexing the first factor by the bijection
+$\set{p, q} \mapsto \set{\rho(p), \rho(q)}$ of pairs, gives
+$\sgn(\sigma\rho) = \sgn\sigma\,\sgn\rho$.
+
+\ref{item:several-sign-transposition}: let $\tau$ exchange $k < l$. The pairs $p < q$ reversed by
+$\tau$ are $(k, l)$ and, for each $m$ with $k < m < l$, the pairs $(k, m)$ and $(m, l)$; all other
+pairs keep their order. Their number $1 + 2(l - k - 1)$ is odd
+(\cref{def:several-permutation-sign}).
+
+\ref{item:several-sign-product}: induct on the number $N(\sigma)$ of points moved by $\sigma$. If
+$N(\sigma) = 0$, $\sigma$ is the identity. Otherwise pick $i$ with $j = \sigma(i) \ne i$ and let
+$\tau$ exchange $i$ and $j$. Then $\tau\sigma$ fixes $i$ and every point fixed by $\sigma$ (such a
+point differs from $i$, and from $j$ since $\sigma(i) = j$), so $N(\tau\sigma) < N(\sigma)$; write
+$\tau\sigma$ as a product of transpositions and use $\sigma = \tau(\tau\sigma)$. The formula for the
+sign follows from \ref{item:several-sign-mult} and \ref{item:several-sign-transposition}.
+\end{proof}
+
+\begin{definition}[Determinant]\label{def:determinant}
+The \emph{determinant} of an $n \times n$ array $(a_{ij})$ is
+\[
+  \det(a_{ij}) = \sum_{\sigma} \sgn\sigma\; a_{\sigma(1)1}\,a_{\sigma(2)2} \cdots a_{\sigma(n)n},
+\]
+the sum over all permutations $\sigma$ of $\set{1, \dots, n}$
+(\cref{def:several-permutation-sign}). The determinant of $A \in \Lin(\R^n)$ is the determinant of
+its matrix (\cref{def:several-matrix}). We also regard $\det$ as a function
+$\det(a_1, \dots, a_n)$ of the columns $a_j = \sum_i a_{ij}e_i = Ae_j \in \R^n$.
+\end{definition}
+
+\begin{lemma}[Column operations]\label{lem:several-det-alternating}
+As a function of the columns, the determinant has the following properties.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-det-identity} $\det(e_1, \dots, e_n) = 1$.
+  \item\label{item:several-det-linear} It is linear in each column when the others are fixed.
+  \item\label{item:several-det-swap} Exchanging two columns changes its sign.
+  \item\label{item:several-det-equal} It vanishes if two columns are equal, or if one column is
+    $0$.
+  \item\label{item:several-det-add} It is unchanged if a multiple of one column is added to
+    another.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{item:several-det-identity}: for the identity array $a_{\sigma(j)j} = 0$ unless
+$\sigma(j) = j$, so only $\sigma = \id$ contributes, with sign $1$.
+\ref{item:several-det-linear}: each term of \cref{def:determinant} contains exactly one factor,
+$a_{\sigma(j)j}$, from column $j$.
+\ref{item:several-det-swap}: let $\tau$ exchange $k$ and $l$; the array with columns $k$ and $l$
+exchanged has entries $a_{i\tau(j)}$. Substituting $j = \tau(m)$ in each product,
+\[
+  \sum_\sigma \sgn\sigma \prod_j a_{\sigma(j)\tau(j)}
+  = \sum_\sigma \sgn\sigma \prod_m a_{\sigma\tau(m)m}
+  = -\sum_\rho \sgn\rho \prod_m a_{\rho(m)m},
+\]
+where $\rho = \sigma\tau$ runs over all permutations as $\sigma$ does, and
+$\sgn\rho = -\sgn\sigma$ by \cref{lem:several-sign}.
+\ref{item:several-det-equal}: with two equal columns, exchanging them changes nothing and, by
+\ref{item:several-det-swap}, changes the sign; a zero column gives $0$ by
+\ref{item:several-det-linear}.
+\ref{item:several-det-add}: by \ref{item:several-det-linear} the change is a multiple of a
+determinant with two equal columns, which is $0$ by \ref{item:several-det-equal}.
+\end{proof}
+
+These properties characterize the determinant.
+
+\begin{lemma}[Uniqueness of alternating forms]\label{lem:several-det-characterization}
+Let $\Delta \colon (\R^n)^n \to \R$ be linear in each of its $n$ arguments and change sign when two
+arguments are exchanged. Then
+$\Delta(a_1, \dots, a_n) = \Delta(e_1, \dots, e_n)\det(a_1, \dots, a_n)$.
+\end{lemma}
+
+\begin{proof}
+As in \cref{lem:several-det-alternating}, $\Delta$ vanishes when two arguments are equal. Expanding
+each $a_j = \sum_i a_{ij}e_i$ by multilinearity,
+\[
+  \Delta(a_1, \dots, a_n) = \sum_{i_1, \dots, i_n} a_{i_11} \cdots a_{i_nn}\,
+  \Delta(e_{i_1}, \dots, e_{i_n}).
+\]
+Terms with two equal indices vanish, so only $i_j = \sigma(j)$ for a permutation $\sigma$ survive.
+Writing $\sigma$ as a product of $k$ transpositions (\cref{lem:several-sign}) and performing the
+corresponding $k$ exchanges of arguments, $\Delta(e_{\sigma(1)}, \dots, e_{\sigma(n)}) =
+(-1)^k\Delta(e_1, \dots, e_n) = \sgn\sigma\,\Delta(e_1, \dots, e_n)$. Comparing with
+\cref{def:determinant} gives the claim.
+\end{proof}
+
+\begin{theorem}[Properties of the determinant]\label{thm:determinant-props}
+Let $A, B \in \Lin(\R^n)$.
+\begin{enumerate}[label=(\alph*)]
+  \item\label{item:several-det-product} $\det(BA) = \det B\,\det A$.
+  \item\label{item:several-det-invertible} $A$ is invertible if and only if $\det A \ne 0$, and
+    then $\det(A^{-1}) = 1/\det A$.
+  \item\label{item:several-det-similar} If $S \in \Lin(\R^n)$ is invertible, then
+    $\det(S^{-1}AS) = \det A$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\ref{item:several-det-product}: the columns of the matrix of $BA$ are $BAe_j = Ba_j$
+(\cref{prop:several-matrix-composition}), so $\Delta(a_1, \dots, a_n) = \det(Ba_1, \dots, Ba_n)$
+is linear in each $a_j$ and changes sign when two arguments are exchanged
+(\cref{lem:several-det-alternating}). By \cref{lem:several-det-characterization},
+$\det(BA) = \Delta(e_1, \dots, e_n)\det A = \det B\,\det A$.
+
+\ref{item:several-det-invertible}: if $A$ is invertible, \ref{item:several-det-product} and
+\cref{lem:several-det-alternating} give $\det A\,\det A^{-1} = \det I = 1$. If $A$ is not invertible
+it is not injective (\cref{cor:several-injective-surjective}), so $\sum_j c_ja_j = A\bigl(\sum_j
+c_je_j\bigr) = 0$ for some coefficients with, say, $c_k \ne 0$. Replacing $a_k$ by
+$a_k + \sum_{j \ne k}(c_j/c_k)a_j = 0$ does not change the determinant
+(\cref{lem:several-det-alternating}), and the new array has a zero column, so $\det A = 0$.
+
+\ref{item:several-det-similar}: by \ref{item:several-det-product} and
+\ref{item:several-det-invertible}, $\det(S^{-1}AS) = \det S^{-1}\,\det A\,\det S = \det A$.
+\end{proof}
+
+\begin{proposition}[Continuity of the determinant]\label{prop:several-det-continuous}
+The map $\det \colon \Lin(\R^n) \to \R$ is continuous. Consequently the set of invertible maps is
+open in $\Lin(\R^n)$.
+\end{proposition}
+
+\begin{proof}
+By \cref{def:determinant}, $\det A$ is a polynomial in the matrix entries of $A$. Each entry is a
+continuous function of $A$ by \cref{lem:several-norm-entries}, so $\det$ is continuous by
+\cref{thm:continuous-algebra}. By \cref{thm:determinant-props} the invertible maps form
+$\det^{-1}(\R \setminus \set{0})$, which is open by \cref{thm:continuous-preimage-open}; this gives
+a second proof of part of \cref{thm:invertible-open}.
+\end{proof}
+
+\begin{definition}[Jacobian determinant]\label{def:jacobian-determinant}
+If $E \subseteq \R^n$ is open and $f \colon E \to \R^n$ is differentiable at $x$, the
+\emph{Jacobian} of $f$ at $x$ is $J_f(x) = \det f'(x)$, the determinant of the Jacobian matrix
+$\bigl((D_jf_i)(x)\bigr)$ of \cref{thm:jacobian} (\cref{def:determinant}).
+\end{definition}
+
+In this language, the hypothesis of the inverse function theorem is $J_f(a) \ne 0$
+(\cref{thm:determinant-props,thm:inverse-function}). In \cref{ch:forms} the Jacobian appears as
+the factor by which a map distorts volume.
+
+\begin{proposition}[Jacobian of a composition]\label{prop:several-jacobian-chain}
+If $f$ is differentiable at $x$ and $g$ is differentiable at $f(x)$, both mapping open subsets of
+$\R^n$ into $\R^n$, then $J_{g \circ f}(x) = J_g(f(x))\,J_f(x)$. If moreover $f$ and $g$ are inverse
+$C^1$ diffeomorphisms between open sets, then $J_g(f(x)) = 1/J_f(x)$.
+\end{proposition}
+
+\begin{proof}
+By the chain rule (\cref{thm:chain-rule-several}), $(g \circ f)'(x) = g'(f(x))f'(x)$; take
+determinants with \cref{thm:determinant-props} and \cref{def:jacobian-determinant}. In the second
+case $g \circ f$ is the identity, whose Jacobian is $1$ by \cref{ex:several-derivative-linear} and
+\cref{lem:several-det-alternating}.
+\end{proof}
+
+\begin{example}[Polar coordinates]\label{ex:several-polar-jacobian}
+Let $f(r, \theta) = (r\cos\theta, r\sin\theta)$ on $\R^2$. By \cref{thm:jacobian,thm:trig-props}
+its Jacobian matrix has columns $(\cos\theta, \sin\theta)$ and $(-r\sin\theta, r\cos\theta)$, so
+by \cref{def:determinant} $J_f(r, \theta) = r\cos^2\theta + r\sin^2\theta = r$. By
+\cref{thm:determinant-props,thm:inverse-function}, $f$ is a local $C^1$ diffeomorphism near every
+point with $r \ne 0$. Near $r = 0$ it is not: every point $(0, \theta)$ is mapped to the origin.
+\end{example}
+
+\section{Second derivatives and parameter integrals}\label{sec:several-higher}
+
+For a real function $f$ on an open set $E \subseteq \R^n$ whose partial derivatives $D_jf$ exist,
+we write $D_{ij}f = D_i(D_jf)$ whenever this partial derivative exists.
+
+\begin{definition}[Class $C^2$]\label{def:several-c2}
+A real function $f$ on an open set $E \subseteq \R^n$ is of class $C^2$, written $f \in C^2(E)$, if
+every $D_jf$ exists and belongs to $C^1(E)$ (\cref{def:c1}); by \cref{thm:c1-iff-partials} this
+means that all second partials $D_{ij}f$ exist and are continuous on $E$. A map into $\R^m$ is of
+class $C^2$ if each component is.
+\end{definition}
+
+Is $D_{12}f = D_{21}f$? The order of differentiation can matter
+(\cref{ex:several-mixed-unequal}), but not under a mild continuity hypothesis. The key is a
+second difference, which treats both variables symmetrically.
+
+\begin{lemma}[Second differences]\label{lem:several-second-difference}
+Let $f$ be real on an open set $E \subseteq \R^2$ and let $Q$ be the closed rectangle with opposite
+corners $(a, b)$ and $(a + h, b + k)$, where $h, k \ne 0$, contained in $E$. Suppose $D_1f$ and
+$D_{21}f$ exist at every point of $Q$. Then
+\[
+  f(a + h, b + k) - f(a + h, b) - f(a, b + k) + f(a, b) = hk\,(D_{21}f)(s, t)
+\]
+for some point $(s, t)$ of $Q$ different from its corners.
+\end{lemma}
+
+\begin{proof}
+Let $\mu(x) = f(x, b + k) - f(x, b)$ for $x$ between $a$ and $a + h$. It is differentiable with
+$\mu'(x) = (D_1f)(x, b + k) - (D_1f)(x, b)$ (\cref{def:partial-derivatives}), so by the mean value
+theorem (\cref{thm:mvt}) the left side, which is $\mu(a + h) - \mu(a)$, equals $h\mu'(s)$ for some
+$s$ strictly between $a$ and $a + h$. The function $y \mapsto (D_1f)(s, y)$ has derivative
+$(D_{21}f)(s, y)$, so applying \cref{thm:mvt} once more gives
+$\mu'(s) = k(D_{21}f)(s, t)$ for some $t$ strictly between $b$ and $b + k$.
+\end{proof}
+
+\begin{theorem}[Symmetry of mixed partials]\label{thm:mixed-partials}
+Let $f$ be real on an open set $E \subseteq \R^2$, suppose $D_1f$, $D_2f$ and $D_{21}f$ exist at
+every point of $E$, and that $D_{21}f$ is continuous at $(a, b) \in E$. Then $D_{12}f$ exists at
+$(a, b)$ and
+\[
+  (D_{12}f)(a, b) = (D_{21}f)(a, b).
+\]
+In particular $D_{12}f = D_{21}f$ on $E$ if $f \in C^2(E)$.
+\end{theorem}
+
+\begin{proof}
+Let $L = (D_{21}f)(a, b)$ and $\eps > 0$. By continuity choose $\delta > 0$ such that the closed
+square of side $2\delta$ centred at $(a, b)$ lies in $E$ and $\abs{(D_{21}f)(s, t) - L} < \eps$ on
+it. For $0 < \abs{h}, \abs{k} < \delta$, \cref{lem:several-second-difference} gives
+\[
+  \Bigl| \frac{f(a + h, b + k) - f(a + h, b) - f(a, b + k) + f(a, b)}{hk} - L \Bigr| < \eps.
+\]
+Fix $h$ and let $k \to 0$: since $D_2f$ exists at $(a + h, b)$ and at $(a, b)$
+(\cref{def:partial-derivatives}), the quotient tends to
+$\bigl((D_2f)(a + h, b) - (D_2f)(a, b)\bigr)/h$, so
+\[
+  \Bigl| \frac{(D_2f)(a + h, b) - (D_2f)(a, b)}{h} - L \Bigr| \le \eps
+  \qquad (0 < \abs{h} < \delta).
+\]
+This says $(D_1D_2f)(a, b) = L$ (\cref{def:function-limit}). The last statement follows since for
+$f \in C^2(E)$ every second partial exists and is continuous (\cref{def:several-c2}).
+\end{proof}
+
+\begin{corollary}[Symmetry in $n$ variables]\label{cor:several-c2-symmetric}
+If $f \in C^2(E)$ for an open $E \subseteq \R^n$, then $D_{ij}f = D_{ji}f$ on $E$ for all $i, j$.
+\end{corollary}
+
+\begin{proof}
+Fix $x \in E$ and $i \ne j$. The set $E_0 = \set{(s, t) \in \R^2 : x + se_i + te_j \in E}$ is open
+(\cref{thm:continuous-preimage-open}) and $g(s, t) = f(x + se_i + te_j)$ is defined on it. By
+\cref{def:partial-derivatives}, $D_1g$, $D_2g$, $D_{21}g$ and $D_{12}g$ at $(s, t)$ are $D_if$,
+$D_jf$, $D_{ji}f$ and $D_{ij}f$ at $x + se_i + te_j$, so $g \in C^2(E_0)$
+(\cref{def:several-c2}). Apply \cref{thm:mixed-partials} at $(0, 0)$.
+\end{proof}
+
+\begin{example}[Unequal mixed partials]\label{ex:several-mixed-unequal}
+Let $f(x, y) = xy(x^2 - y^2)/(x^2 + y^2)$ for $(x, y) \ne (0, 0)$ and $f(0, 0) = 0$. Since $f$
+vanishes on both axes, $(D_1f)(0, 0) = (D_2f)(0, 0) = 0$. For $y \ne 0$,
+\[
+  (D_1f)(0, y) = \lim_{t \to 0}\frac{f(t, y)}{t} = \lim_{t \to 0}\frac{y(t^2 - y^2)}{t^2 + y^2} = -y,
+\]
+and likewise $(D_2f)(x, 0) = x$. Hence $(D_{21}f)(0, 0) = -1$ while $(D_{12}f)(0, 0) = 1$. By
+\cref{thm:mixed-partials}, $D_{21}f$ cannot be continuous at the origin.
+\end{example}
+
+We turn to integrals depending on a parameter. Throughout, $\alpha$ is an increasing function on
+$[a, b]$ and integrals are Riemann--Stieltjes integrals with respect to $\alpha$
+(\cref{def:riemann-stieltjes}).
+
+\begin{lemma}[Continuous dependence on a parameter]\label{lem:several-parameter-continuous}
+Let $\varphi$ be a continuous real function on the rectangle $R = [a, b] \times [c, d]$. Then
+$F(t) = \int_a^b \varphi(x, t)\,\dd\alpha(x)$ exists for each $t \in [c, d]$ and is continuous on
+$[c, d]$; in fact for every $\eps > 0$ there is $\delta > 0$ such that
+$\abs{\varphi(x, t) - \varphi(x, s)} < \eps$ for all $x \in [a, b]$ whenever $\abs{t - s} < \delta$.
+\end{lemma}
+
+\begin{proof}
+For fixed $t$ the function $x \mapsto \varphi(x, t)$ is continuous
+(\cref{thm:composition-continuous}), hence integrable (\cref{thm:continuous-integrable}). The
+rectangle $R$ is a $2$-cell, hence compact (\cref{thm:k-cell-compact}), so $\varphi$ is uniformly
+continuous on $R$ (\cref{thm:uniform-continuity-compact}); this gives $\delta$, since
+$\abs{(x, t) - (x, s)} = \abs{t - s}$. Then
+$\abs{F(t) - F(s)} \le \eps\,(\alpha(b) - \alpha(a))$ by \cref{thm:integral-props}.
+\end{proof}
+
+\begin{theorem}[Differentiation under the integral sign]\label{thm:differentiation-under-integral}
+Let $I$ be an open interval, and let $\varphi$ be a real function on $[a, b] \times I$ such that
+$\varphi$ and $D_2\varphi$ exist and are continuous on $[a, b] \times I$. Then
+$F(t) = \int_a^b \varphi(x, t)\,\dd\alpha(x)$ is differentiable on $I$, with
+\begin{equation}\label{eq:several-leibniz}
+  F'(t) = \int_a^b (D_2\varphi)(x, t)\,\dd\alpha(x) \qquad (t \in I),
+\end{equation}
+and $F'$ is continuous on $I$.
+\end{theorem}
+
+\begin{proof}
+Fix $s \in I$ and choose $c < s < d$ with $[c, d] \subseteq I$. Both integrals exist by
+\cref{lem:several-parameter-continuous}. Let $\eps > 0$; applying
+\cref{lem:several-parameter-continuous} to $D_2\varphi$ on $[a, b] \times [c, d]$ gives
+$\delta > 0$ with $\abs{(D_2\varphi)(x, t) - (D_2\varphi)(x, s)} < \eps$ for all $x$ whenever
+$t \in [c, d]$ and $\abs{t - s} < \delta$. Let $0 < \abs{h} < \delta$ with $s + h \in [c, d]$. For
+each $x$, the mean value theorem (\cref{thm:mvt}) applied to $t \mapsto \varphi(x, t)$ gives a
+$t_x$ between $s$ and $s + h$ with $\varphi(x, s + h) - \varphi(x, s) = h(D_2\varphi)(x, t_x)$, so
+\[
+  \Bigl| \frac{\varphi(x, s + h) - \varphi(x, s)}{h} - (D_2\varphi)(x, s) \Bigr| < \eps
+  \qquad (a \le x \le b).
+\]
+Integrating with respect to $\alpha$, using linearity and the bound in \cref{thm:integral-props},
+\[
+  \Bigl| \frac{F(s + h) - F(s)}{h} - \int_a^b (D_2\varphi)(x, s)\,\dd\alpha(x) \Bigr|
+  \le \eps\,(\alpha(b) - \alpha(a)).
+\]
+This proves \eqref{eq:several-leibniz} at $s$ (\cref{def:derivative}). The continuity of $F'$ is
+\cref{lem:several-parameter-continuous} applied to $D_2\varphi$.
+\end{proof}
+
+\begin{example}[Moments of the logarithm]\label{ex:several-log-moments}
+For $x > 0$ and real $t$ let $x^t = \exp(t\log x)$ (\cref{def:exp,def:log}). On $[0, 1] \times
+(0, \infty)$ define $\varphi_k(x, t) = x^t(\log x)^k$ for $x > 0$ and $\varphi_k(0, t) = 0$,
+$k = 0, 1, 2, \dots$. By \cref{thm:exp-props,thm:log-props} and the chain rule
+(\cref{thm:chain-rule}), $D_2\varphi_k = \varphi_{k+1}$ for $x > 0$, and also at $x = 0$ where
+both vanish. Each $\varphi_k$ is continuous: away from $x = 0$ this follows from
+\cref{thm:continuous-algebra}, and near a point $(0, t_0)$, writing $x = e^{-y}$ and using
+$e^{py} \ge (py)^{k+1}/(k+1)!$ for $p, y > 0$ (from the power series of \cref{def:exp}), one gets
+$\abs{\varphi_k(x, t)} \le y^ke^{-t_0y/2} \to 0$ as $x \to 0$, uniformly for $t \ge t_0/2$.
+
+Now $\int_0^1 x^t\,\dd x = 1/(t + 1)$ for $t > 0$ by \cref{thm:ftc-2}, because
+$x \mapsto x^{t+1}/(t + 1)$ (with value $0$ at $x = 0$) has derivative $\varphi_0(x, t)$ on
+$[0, 1]$. Applying \cref{thm:differentiation-under-integral} $k$ times, with $\alpha(x) = x$,
+\[
+  \int_0^1 x^t(\log x)^k\,\dd x = \frac{(-1)^k\,k!}{(t + 1)^{k+1}} \qquad (t > 0).
+\]
+\end{example}
+
+\begin{remark}
+The hypotheses of \cref{thm:differentiation-under-integral} are designed for compact intervals of
+integration. For improper integrals the interchange of limit and integral needs an additional
+uniformity, which is most conveniently supplied by the convergence theorems of
+\cref{ch:lebesgue}.
+\end{remark}
+
+\section*{Exercises}
+
+\begin{enumerate}
+  \item Let $A \in \Lin(\R^n)$ with $\norm{A} < 1$. Show that the partial sums of
+    $I + A + A^2 + \cdots$ form a Cauchy sequence in $\Lin(\R^n)$, that they converge (use
+    \cref{lem:several-norm-entries}), and that the limit is $(I - A)^{-1}$. Deduce another proof of
+    \cref{thm:invertible-open}.
+  \item Compute $\norm{A}$ for the map $A(x_1, x_2) = (x_1 + x_2, x_2)$ of $\R^2$, and compare it
+    with the bounds of \cref{lem:several-norm-entries}.
+  \item Show that $\Omega \subseteq \Lin(\R^n)$ (the invertible maps) is dense in $\Lin(\R^n)$
+    but, for $n \ge 1$, not connected. (Hint: consider $A + tI$, and the sign of the determinant.)
+  \item Let $f(x, y) = \sqrt{\abs{xy}}$. Show that $D_1f(0, 0)$ and $D_2f(0, 0)$ exist but that $f$
+    is not differentiable at the origin.
+  \item Let $f(x, y) = x^3/(x^2 + y^2)$ for $(x, y) \ne 0$, $f(0, 0) = 0$. Show that $f$ is
+    continuous, that every directional derivative at the origin exists, and that $f$ is not
+    differentiable there.
+  \item A function $f \colon \R^n \setminus \set{0} \to \R$ is \emph{homogeneous of degree} $k$
+    if $f(sx) = s^kf(x)$ for all $s > 0$. If such an $f$ is differentiable, prove that
+    $\sum_i x_i(D_if)(x) = kf(x)$.
+  \item Let $E \subseteq \R^n$ be open and convex and let $f \colon E \to \R^m$ be differentiable
+    with $f'(x) = A$ for all $x \in E$. Show that $f(x) = Ax + c$ for some $c \in \R^m$.
+  \item Regard $\Lin(\R^n)$ as $\R^{n^2}$ via matrix entries. Show that $\det$ is $C^1$ and that
+    the derivative of $t \mapsto \det(I + tH)$ at $t = 0$ is the sum of the diagonal entries of $H$.
+  \item Show that inversion $A \mapsto A^{-1}$ is differentiable on the open set $\Omega$ of
+    \cref{thm:invertible-open}, with derivative $H \mapsto -A^{-1}HA^{-1}$.
+  \item Let $g \colon \R \to \R$ be differentiable with $\abs{g'} \le c < 1$. Using
+    \cref{thm:contraction-principle}, prove that $f(x, y) = (x + g(y), y + g(x))$ is a bijection of
+    $\R^2$ onto $\R^2$.
+  \item Show that $\varphi(x) = x + 1/(1 + e^x)$ satisfies $\abs{\varphi(x) - \varphi(y)} <
+    \abs{x - y}$ for $x \ne y$ but has no fixed point in $\R$. Which hypothesis of
+    \cref{thm:contraction-principle} fails? Also find a contraction of $(0, 1]$ without a fixed
+    point.
+  \item Show that near $(1, 1, 1)$ the system $x + y^2 + z^3 = 3$, $x^3 + y + z^2 = 3$ defines
+    $x$ and $y$ as $C^1$ functions of $z$, and compute their derivatives at $z = 1$.
+  \item Let $F(s, t) = (s, t, st)$ from $\R^2$ to $\R^3$. Check that $\rank F'(s, t) = 2$
+    everywhere, and find explicit $G$ and $H$ as in \cref{thm:rank}.
+  \item Let $F(x, y) = (x, xy)$ on $\R^2$. Determine where $F'$ has rank $2$ and where it has
+    rank $1$, and describe $F(\R^2)$. Explain why \cref{thm:rank} does not apply on all of
+    $\R^2$.
+  \item Prove that the determinant of a matrix with $a_{ij} = 0$ for $i > j$ is the product of
+    its diagonal entries.
+  \item If $f \in C^2(\R^2)$ and $D_{12}f = 0$ everywhere, show that $f(x, y) = p(x) + q(y)$ for
+    some functions $p$ and $q$ of one variable.
+  \item For $\abs{t} < 1$ evaluate $\int_0^\pi \log(1 + t\cos x)\,\dd x$ by differentiating with
+    respect to $t$ (\cref{thm:differentiation-under-integral}) and evaluating the resulting
+    integral.
+  \item Let $f \in C^1(\R^n)$ with values in $\R^n$ satisfy $\abs{f(x) - f(y)} \ge \abs{x - y}$
+    for all $x, y$. Prove that $f'(x)$ is invertible everywhere, that $f(\R^n)$ is open
+    (\cref{cor:several-open-mapping}) and closed, and hence that $f$ is a bijection of $\R^n$ onto
+    itself.
+\end{enumerate}

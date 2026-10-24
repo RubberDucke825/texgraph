@@ -178,7 +178,7 @@ have the limit $0$.
 In Euclidean space everything reduces to coordinates. Recall from \cref{def:euclidean-space} that
 $\R^k$ carries the norm $\abs{x} = (x_1^2 + \dots + x_k^2)^{1/2}$.
 
-\begin{theorem}[Convergence in $\R^k$ is coordinatewise]\label{thm:rk-convergence}
+\begin{theorem}[Coordinatewise convergence]\label{thm:rk-convergence}
 Let $x_n = (x_{1,n}, \dots, x_{k,n})$ be points of $\R^k$ and $x = (x_1, \dots, x_k)$.
 \begin{enumerate}[label=(\alph*)]
   \item\label{item:sequences-coordinates} $x_n \to x$ if and only if $x_{j,n} \to x_j$ for each
@@ -712,7 +712,7 @@ to $0$ by \ref{item:sequences-poly-exp} with $\alpha = 0$. We used $\abs{x^n} = 
 \cref{thm:abs-props}.
 \end{proof}
 
-\section{Series}\label{sec:sequences-series}
+\section{Series and the number \texorpdfstring{$e$}{e}}\label{sec:sequences-series}
 
 \begin{definition}[Series]\label{def:series}
 Let $\seq{a}$ be a sequence of complex numbers. The \emph{series} $\sum_{n=1}^\infty a_n$ is the
@@ -887,7 +887,8 @@ converge or diverge more slowly than any $p$-series, and no single comparison se
 as a universal test.
 \end{remark}
 
-\section{The number \texorpdfstring{$e$}{e}}\label{sec:sequences-e}
+We close the section with one particular series of positive terms, which defines the most
+important constant of analysis after $\pi$.
 
 \begin{lemma}[The factorial series]\label{lem:sequences-factorial-series}
 The series $\sum_{n=0}^\infty 1/n!$ converges, and its sum lies strictly between $2$ and $3$.
@@ -908,8 +909,11 @@ $s_2 = \frac52 > 2$ because the partial sums increase.
 \end{proof}
 
 \begin{definition}[The number $e$]\label{def:e}
-$\displaystyle e = \sum_{n=0}^\infty \frac{1}{n!}$, the sum existing by
-\cref{lem:sequences-factorial-series}.
+We define
+\[
+  e = \sum_{n=0}^\infty \frac{1}{n!} ,
+\]
+the sum existing by \cref{lem:sequences-factorial-series}.
 \end{definition}
 
 The partial sums $s_n = \sum_{k=0}^n 1/k!$ approach $e$ very fast.
@@ -1388,16 +1392,16 @@ Hence
 Since $m_j$ and $l_j$ increase strictly, $P_{m_j} \to 0$ and $Q_{l_j} \to 0$; with
 \eqref{eq:sequences-overshoot} this gives $x_j \to \beta$ and $y_j \to \alpha$ (also when these
 are infinite, by \cref{def:upper-lower-limits}). So $\beta$ and $\alpha$ are subsequential limits
-of $\set{s_n'}$, and $\alpha \le s'_* \le s'^* \ge \beta$ in the sense that
-$s'^* \ge \beta$ and $s'_* \le \alpha$ (\cref{def:upper-lower-limits}).
+of $\set{s_n'}$, and therefore $\limsup s'_n \ge \beta$ and $\liminf s'_n \le \alpha$ by
+\cref{def:upper-lower-limits}.
 
 For the reverse inequalities, note that during the $P$-phase of round $j$ the totals increase from
 $y_{j-1}$ to $x_j$, and during the $Q$-phase they decrease from $x_j$ to $y_j$. Thus if $s'_n$ is
 a total formed in round $j \ge 2$, then $\min(y_{j-1}, y_j) \le s'_n \le x_j$. Writing $j(n)$ for
 the round of $n$, which tends to $+\infty$ with $n$, the sequences $x_{j(n)}$ and
 $\min(y_{j(n)-1}, y_{j(n)})$ tend to $\beta$ and $\alpha$ respectively, so
-\cref{prop:sequences-limsup-order} and \cref{prop:sequences-limsup-limit} give $s'^* \le \beta$
-and $s'_* \ge \alpha$.
+\cref{prop:sequences-limsup-order} and \cref{prop:sequences-limsup-limit} give
+$\limsup s'_n \le \beta$ and $\liminf s'_n \ge \alpha$.
 \end{proof}
 
 \begin{theorem}[Rearranging absolutely convergent series]\label{thm:rearrangement-absolute}

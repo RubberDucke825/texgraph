@@ -458,11 +458,11 @@ In particular $f + g$, $cf$ and $fg$ are bounded.
 Part (a) is clear, since $\norm{f}_E$ is the least upper bound of the nonnegative numbers
 $\abs{f(x)}$ (\cref{def:sup}). For (b), (c) and (d), \cref{thm:abs-props} gives, for each
 $x \in E$,
-\[
-  \abs{f(x) + g(x)} \le \norm{f}_E + \norm{g}_E, \quad
-  \abs{c f(x)} = \abs{c}\abs{f(x)}, \quad
+\begin{gather*}
+  \abs{f(x) + g(x)} \le \norm{f}_E + \norm{g}_E, \qquad
+  \abs{c f(x)} = \abs{c}\abs{f(x)}, \\
   \abs{f(x) g(x)} = \abs{f(x)}\abs{g(x)} \le \norm{f}_E \norm{g}_E,
-\]
+\end{gather*}
 and taking the supremum over $x$ yields (b), (d), and the inequality $\le$ in (c). For $c \ne 0$
 the reverse inequality in (c) follows by applying this to $c^{-1}(c f)$, and for $c = 0$ both sides
 vanish.
@@ -534,10 +534,10 @@ $f_n + g_n \to f + g$ and $f_n g_n \to f g$ uniformly on $E$.
 \begin{proof}
 By \cref{prop:functions-sup-norm-props},
 $\norm{(f_n + g_n) - (f + g)}_E \le \norm{f_n - f}_E + \norm{g_n - g}_E$, and
-\[
-  \norm{f_n g_n - f g}_E = \norm{(f_n - f) g_n + f (g_n - g)}_E
-  \le \norm{f_n - f}_E \bigl(\norm{g}_E + \norm{g_n - g}_E\bigr) + \norm{f}_E \norm{g_n - g}_E.
-\]
+\begin{align*}
+  \norm{f_n g_n - f g}_E &= \norm{(f_n - f) g_n + f (g_n - g)}_E \\
+  &\le \norm{f_n - f}_E \bigl(\norm{g}_E + \norm{g_n - g}_E\bigr) + \norm{f}_E \norm{g_n - g}_E.
+\end{align*}
 By \cref{thm:sup-norm-uniform} the quantities $\norm{f_n - f}_E$ and $\norm{g_n - g}_E$ tend to
 $0$ (they are finite for large $n$), so both right sides tend to $0$ by \cref{thm:limit-algebra},
 and \cref{thm:sup-norm-uniform} gives the claim.
@@ -709,10 +709,10 @@ The limit $g$ is continuous by \cref{thm:uniform-limit-continuous}, hence integr
 $f(x) = c + \int_a^x g(t)\,\dd t$. By \cref{thm:ftc-2} applied on $[a, x]$,
 $f_n(x) = f_n(a) + \int_a^x f_n'(t)\,\dd t$, and the estimate of \cref{thm:uniform-integration}
 on $[a, x]$ gives
-\[
-  \abs{f_n(x) - f(x)} \le \abs{f_n(a) - c} + (x - a) \norm{f_n' - g}_{[a,b]}
-  \le \abs{f_n(a) - c} + (b - a) \norm{f_n' - g}_{[a,b]}.
-\]
+\begin{align*}
+  \abs{f_n(x) - f(x)} &\le \abs{f_n(a) - c} + (x - a) \norm{f_n' - g}_{[a,b]} \\
+  &\le \abs{f_n(a) - c} + (b - a) \norm{f_n' - g}_{[a,b]}.
+\end{align*}
 The right side does not depend on $x$ and tends to $0$ (\cref{thm:sup-norm-uniform}), so
 $f_n \to f$ uniformly. Finally $f' = g$ on $[a, b]$ by \cref{thm:ftc-1}, because $g$ is
 continuous.
