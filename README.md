@@ -7,7 +7,7 @@ a local interactive reader. Click any result and a side panel shows the full DAG
 depends on, all the way back to definitions, with statements on hover. Dependencies come only from
 the explicit `\ref`/`\cref`/`\eqref`/… commands in a result's statement or proof; nothing is inferred.
 
-<!-- screenshot: docs/screenshot.png -->
+![texgraph: reader on the left, dependency DAG of Theorem 2.12 on the right](docs/screenshot.jpg)
 
 ## Features
 
