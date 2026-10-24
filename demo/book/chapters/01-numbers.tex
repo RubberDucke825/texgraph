@@ -81,8 +81,7 @@ For a rational $p > 0$ put
 Indeed $(2p + 2)^2 - 2(p + 2)^2 = 2p^2 - 4$. Clearly $q$ is rational and $q > 0$. If $p \in A$, then
 $p^2 - 2 < 0$, so $q > p$ by the first formula and $q^2 < 2$ by the second; thus $q \in A$ and $q$
 exceeds $p$. If $p \in B$, then $p^2 - 2 > 0$, so $q < p$ and $q^2 > 2$; thus $q \in B$ and $q$ is
-smaller than $p$. By \cref{ex:sqrt2-irrational} every positive rational lies in exactly one of $A$,
-$B$, or has square below $2$ or above $2$, so nothing is lost by this dichotomy.
+smaller than $p$.
 \end{proof}
 
 \section{Ordered sets and least upper bounds}\label{sec:numbers-order}
@@ -115,7 +114,7 @@ $\set{2} \subsetneq \set{1}$. So it is not an order in the sense of \cref{def:or
 \end{example}
 
 \begin{definition}[Bounds]\label{def:upper-bound}
-Let $S$ be an ordered set and $E \subseteq S$. An element $\beta \in S$ is an \emph{upper bound}
+Let $S$ be an ordered set (\cref{def:ordered-set}) and $E \subseteq S$. An element $\beta \in S$ is an \emph{upper bound}
 of $E$ if $x \le \beta$ for every $x \in E$; if $E$ has an upper bound it is \emph{bounded above}.
 Similarly $\beta$ is a \emph{lower bound} of $E$ if $\beta \le x$ for every $x \in E$, and $E$ is
 \emph{bounded below} if it has a lower bound. A set bounded above and below is \emph{bounded}.
@@ -125,7 +124,7 @@ Similarly $\beta$ is a \emph{lower bound} of $E$ if $\beta \le x$ for every $x \
 Let $S$ be an ordered set and $E \subseteq S$. An element $\alpha \in S$ is a \emph{least upper
 bound}, or \emph{supremum}, of $E$ if
 \begin{enumerate}[label=(\alph*)]
-\item $\alpha$ is an upper bound of $E$, and
+\item $\alpha$ is an upper bound of $E$ (\cref{def:upper-bound}), and
 \item no $\gamma < \alpha$ is an upper bound of $E$.
 \end{enumerate}
 We then write $\alpha = \sup E$. Dually, $\alpha$ is a \emph{greatest lower bound}, or
@@ -172,7 +171,8 @@ $n \in \N$ with $n\gamma > 1$, so $1/n < \gamma$ and $\gamma$ is not a lower bou
 
 \begin{definition}[Least-upper-bound property]\label{def:lub-property}
 An ordered set $S$ has the \emph{least-upper-bound property} if every nonempty subset
-$E \subseteq S$ that is bounded above has a supremum in $S$. It has the
+$E \subseteq S$ that is bounded above (\cref{def:upper-bound}) has a supremum in $S$
+(\cref{def:sup}). It has the
 \emph{greatest-lower-bound property} if every nonempty subset that is bounded below has an
 infimum in $S$.
 \end{definition}
@@ -245,14 +245,10 @@ $x^1 = x$ and $x^{n+1} = x^n x$, and $nx = x + \dots + x$ ($n$ summands) for $n 
 \end{definition}
 
 \begin{example}[Fields and non-fields]\label{ex:numbers-fields}
-\begin{enumerate}[label=(a)]
+\begin{enumerate}[label=(\alph*)]
 \item $\Q$ with its usual operations is a field.
-\end{enumerate}
-\begin{enumerate}[label=(b)]
 \item The two-element set $\set{0, 1}$ with $1 + 1 = 0$ and the other sums and products as
 usual (\emph{arithmetic modulo $2$}) is a field; in it $2 = 0$.
-\end{enumerate}
-\begin{enumerate}[label=(c)]
 \item $\Z$ satisfies every axiom of \cref{def:field} except (M4): $2$ has no integer reciprocal.
 \end{enumerate}
 \end{example}
@@ -370,9 +366,8 @@ $x = 0$ or $y = z$ give equality.
 $x^2 = (-x)(-x) > 0$ by \cref{prop:numbers-field-mixed}(d). Since $1 \ne 0$ and $1 = 1^2$, we get
 $1 > 0$.
 
-(e) First, $1/x \ne 0$ (\cref{prop:field-mult}(d)). If $1/x < 0$, then (c) would give
-$x \cdot (1/x) < x \cdot 0$... more precisely, applying (b) with the positive factor $x$ to
-$1/x < 0$ gives $1 = x(1/x) < x \cdot 0 = 0$, contradicting (d). So $1/x > 0$, and likewise
+(e) First, $1/x \ne 0$, since $x \cdot 0 = 0 \ne 1$ (\cref{prop:numbers-field-mixed}(a)). If
+$1/x < 0$, then applying (b) with the positive factor $x$ to $1/x < 0$ gives $1 = x(1/x) < x \cdot 0 = 0$, contradicting (d). So $1/x > 0$, and likewise
 $1/y > 0$. Then $(1/x)(1/y) > 0$ by (OF2), and multiplying $x < y$ by it, using (b), gives
 $1/y < 1/x$.
 \end{proof}
@@ -545,8 +540,9 @@ For every real $x > 0$ and every $n \in \N$ there is exactly one real $y > 0$ wi
 $x$.
 
 \emph{Existence.} Let $E = \set{t \in \R : t > 0,\ t^n < x}$. The number $t_0 = x/(1 + x)$ satisfies
-$0 < t_0 < 1$ and $t_0 < x$, so $t_0^n \le t_0 < x$ (\cref{prop:numbers-power-monotone}); thus
-$t_0 \in E$. If $t > 1 + x$, then $t > 1$ and $t^n \ge t > x$, so $t \notin E$; hence $1 + x$ is an
+$0 < t_0 < 1$ and $t_0 < x$, so $t_0^n \le t_0 < x$ (multiply $t_0^{n-1} \le 1$, a case of
+\cref{prop:numbers-power-monotone}, by $t_0$ using \cref{prop:ordered-field}(b)); thus
+$t_0 \in E$. If $t > 1 + x$, then $t > 1$ and similarly $t^n \ge t > x$, so $t \notin E$; hence $1 + x$ is an
 upper bound of $E$. By \cref{def:numbers-real-field,def:lub-property}, $y = \sup E$ exists, and
 $y \ge t_0 > 0$. We rule out $y^n < x$ and $y^n > x$; by trichotomy (\cref{def:ordered-set}) this
 leaves $y^n = x$.
@@ -638,7 +634,8 @@ upper bound, and $x = \sup\set{r_k}$ by \cref{def:sup}.
 It is convenient to adjoin two ideal points to $\R$, so that every set has a supremum.
 
 \begin{definition}[Extended real numbers]\label{def:extended-reals}
-The \emph{extended real number system} is $\eR = \R \cup \set{-\infty, +\infty}$, where
+The \emph{extended real number system} is $\eR = \R \cup \set{-\infty, +\infty}$
+(\cref{def:numbers-real-field}), where
 $-\infty$ and $+\infty$ are two new symbols, ordered by keeping the order of $\R$ and declaring
 $-\infty < x < +\infty$ for every $x \in \R$. For $x \in \R$ we adopt the conventions
 \[
@@ -708,7 +705,7 @@ The equation $x^2 + 1 = 0$ has no real solution (by \cref{prop:ordered-field}(d)
 non-negative). We enlarge $\R$ to a field in which it does.
 
 \begin{definition}[Complex numbers]\label{def:complex}
-A \emph{complex number} is an ordered pair $(a, b)$ of real numbers. Two complex numbers are equal
+A \emph{complex number} is an ordered pair $(a, b)$ of real numbers (\cref{def:numbers-real-field}). Two complex numbers are equal
 when both coordinates agree. The set of complex numbers is denoted $\C$, and for
 $z = (a, b)$ and $w = (c, d)$ we define
 \[
@@ -766,7 +763,7 @@ $(a, 0)(c, d) = (ac - 0d, ad + 0c) = (ac, ad)$.
 \end{proof}
 
 \begin{definition}[Imaginary unit]\label{def:numbers-imaginary-unit}
-The complex number $i = (0, 1)$ is called the \emph{imaginary unit}.
+The complex number $i = (0, 1) \in \C$ (\cref{def:complex}) is called the \emph{imaginary unit}.
 \end{definition}
 
 \begin{proposition}[Standard form]\label{prop:numbers-standard-form}
@@ -788,7 +785,7 @@ of a nonzero element is positive and $1 > 0$ (\cref{prop:ordered-field}(d)), so 
 \end{example}
 
 \begin{definition}[Conjugate, real and imaginary parts]\label{def:conjugate}
-For $z = a + bi$ with $a, b$ real, the \emph{complex conjugate} of $z$ is $\cl{z} = a - bi$. The
+For $z = a + bi$ with $a, b$ real (\cref{prop:numbers-standard-form}), the \emph{complex conjugate} of $z$ is $\cl{z} = a - bi$. The
 real numbers $\Re z = a$ and $\Im z = b$ are the \emph{real part} and \emph{imaginary part} of $z$.
 \end{definition}
 
@@ -919,7 +916,7 @@ algebra and the notion of length.
 
 \begin{definition}[Euclidean space]\label{def:euclidean-space}
 For $k \in \N$, let $\R^k$ be the set of all ordered $k$-tuples $\mathbf{x} = (x_1, \dots, x_k)$ of
-real numbers; the $x_j$ are the \emph{coordinates} of $\mathbf{x}$, and elements of $\R^k$ are
+real numbers (\cref{def:numbers-real-field}); the $x_j$ are the \emph{coordinates} of $\mathbf{x}$, and elements of $\R^k$ are
 called \emph{points} or \emph{vectors}. For $\mathbf{x}, \mathbf{y} \in \R^k$ and $\alpha \in \R$
 define
 \[
@@ -927,6 +924,8 @@ define
   \alpha \mathbf{x} = (\alpha x_1, \dots, \alpha x_k),
 \]
 the \emph{inner product} $\mathbf{x} \cdot \mathbf{y} = \sum_{j=1}^k x_j y_j$, and the \emph{norm}
+(the non-negative square root of a sum of squares, which exists by
+\cref{prop:ordered-field,thm:nth-root})
 $\abs{\mathbf{x}} = (\mathbf{x} \cdot \mathbf{x})^{1/2} = \bigl(\sum_{j=1}^k x_j^2\bigr)^{1/2}$.
 We write $\mathbf{0} = (0, \dots, 0)$ and $\mathbf{x} - \mathbf{y} = \mathbf{x} + (-1)\mathbf{y}$.
 With this structure $\R^k$ is called \emph{Euclidean $k$-space}.
@@ -1058,7 +1057,7 @@ A \emph{cut} is a set $\alpha \subseteq \Q$ such that
 \item if $p \in \alpha$ and $q < p$, then $q \in \alpha$;
 \item $\alpha$ has no largest element: for each $p \in \alpha$ some $r \in \alpha$ has $r > p$.
 \end{enumerate}
-We write $\Rint$ for... rather, we write $\mathcal{K}$ for the set of all cuts.
+We write $\mathcal{K}$ for the set of all cuts.
 \end{definition}
 
 \begin{lemma}[Elements and non-elements of a cut]\label{lem:numbers-cut-basic}
@@ -1114,7 +1113,7 @@ fails, and $\delta$ is not an upper bound of $A$. By \cref{def:sup}, $\gamma = \
 \end{proof}
 
 \begin{definition}[Addition of cuts]\label{def:numbers-cut-addition}
-For cuts $\alpha, \beta$ let $\alpha + \beta = \set{r + s : r \in \alpha,\ s \in \beta}$, let
+For cuts $\alpha, \beta$ (\cref{def:numbers-cut}) let $\alpha + \beta = \set{r + s : r \in \alpha,\ s \in \beta}$, let
 $0^* = \set{p \in \Q : p < 0}$, and let
 \[
   -\alpha = \set{p \in \Q : \text{there is } q \notin \alpha \text{ with } q < -p}.
@@ -1177,7 +1176,7 @@ positive rationals, by \cref{def:numbers-cut}(c). Let $\mathcal K^+$ be the set 
 and $1^* = \set{p \in \Q : p < 1}$.
 
 \begin{definition}[Product of positive cuts]\label{def:numbers-cut-mult-positive}
-For $\alpha, \beta \in \mathcal K^+$ let
+For positive cuts $\alpha, \beta \in \mathcal K^+$ (\cref{def:numbers-cut,prop:numbers-cut-order}) let
 \[
   \alpha\beta = \set{p \in \Q : p \le rs \text{ for some } r \in \alpha,\ s \in \beta \text{ with } r > 0,\ s > 0},
 \]
@@ -1380,7 +1379,7 @@ $\ge 0$. Interpret the condition geometrically.
 when $\abs{\mathbf{x} + \mathbf{y}} = \abs{\mathbf{x}} + \abs{\mathbf{y}}$ in $\R^k$.
 \item Show that for $k \ge 2$ and every $\mathbf{x} \in \R^k$ there are infinitely many
 $\mathbf{y} \ne \mathbf{0}$ with $\mathbf{x} \cdot \mathbf{y} = 0$, while for $k = 1$ this can fail.
-\item Let $\mathbf{a}, \mathbf{b} \in \R^k$ be distinct and $r > 0$. Show that the set of
+\item Let $\mathbf{a}, \mathbf{b} \in \R^k$ be distinct. Show that the set of
 $\mathbf{x}$ with $\abs{\mathbf{x} - \mathbf{a}} = 2\abs{\mathbf{x} - \mathbf{b}}$ is a sphere,
 and find its centre and radius.
 \item Let $\alpha$ be a cut. Show that $\alpha = r^*$ for some rational $r$ if and only if

@@ -19,7 +19,8 @@ monotonically increasing real function on $[a, b]$ and $f$ is a bounded real fun
 \section{Upper and lower sums}\label{sec:integration-sums}
 
 \begin{definition}[Partition]\label{def:partition}
-A \emph{partition} of $[a, b]$ is a finite set $P = \set{x_0, x_1, \dots, x_n}$ of points with
+A \emph{partition} of $[a, b]$ is a finite set of points $P = \set{x_0, x_1, \dots, x_n}$
+such that
 \[
   a = x_0 < x_1 < \dots < x_{n-1} < x_n = b .
 \]
@@ -115,11 +116,11 @@ $x_{i-1} < y < x_i$ for one index $i$. All subintervals other than $[x_{i-1}, x_
 the same terms to $L(P, f, \alpha)$ and $L(P^*, f, \alpha)$. Let $w_1$ and $w_2$ be the infima of $f$
 on $[x_{i-1}, y]$ and on $[y, x_i]$. Both are at least $m_i$, since they are infima over subsets of
 $[x_{i-1}, x_i]$ (\cref{def:sup}). Therefore
-\[
+\begin{align*}
   L(P^*, f, \alpha) - L(P, f, \alpha)
-  = (w_1 - m_i)\bigl(\alpha(y) - \alpha(x_{i-1})\bigr) + (w_2 - m_i)\bigl(\alpha(x_i) - \alpha(y)\bigr)
-  \ge 0,
-\]
+  &= (w_1 - m_i)\bigl(\alpha(y) - \alpha(x_{i-1})\bigr) \\
+  &\quad + (w_2 - m_i)\bigl(\alpha(x_i) - \alpha(y)\bigr) \ge 0,
+\end{align*}
 because both factors in each product are nonnegative. The argument for upper sums is the same with
 suprema, which can only decrease on smaller sets. These are the sums of
 \cref{def:riemann-stieltjes}.
@@ -292,10 +293,11 @@ $x_n = b$. Since $\alpha$ is increasing and its values at the $x_i$ strictly inc
 points satisfy $x_0 < x_1 < \dots < x_n$, so they form a partition $P$ with
 $\Delta\alpha_i = (\alpha(b) - \alpha(a))/n$ for every $i$. As $f$ is increasing, $M_i = f(x_i)$
 and $m_i = f(x_{i-1})$, and the differences telescope:
-\[
-  U(P, f, \alpha) - L(P, f, \alpha) = \frac{\alpha(b) - \alpha(a)}{n}\sum_{i=1}^n
-  \bigl(f(x_i) - f(x_{i-1})\bigr) = \frac{(\alpha(b) - \alpha(a))(f(b) - f(a))}{n}.
-\]
+\begin{align*}
+  U(P, f, \alpha) - L(P, f, \alpha)
+  &= \frac{\alpha(b) - \alpha(a)}{n}\sum_{i=1}^n \bigl(f(x_i) - f(x_{i-1})\bigr) \\
+  &= \frac{(\alpha(b) - \alpha(a))(f(b) - f(a))}{n}.
+\end{align*}
 By \cref{thm:archimedean} this is less than any given $\eps > 0$ for large $n$, and
 \cref{thm:integrability-criterion} finishes the proof.
 \end{proof}
@@ -475,8 +477,10 @@ If $P$ is a partition of $[a, b]$ containing $c$, then $P' = P \cap [a, c]$ and
 $P'' = P \cap [c, b]$ are partitions of $[a, c]$ and $[c, b]$, every pair of such partitions arises
 this way, and the subintervals of $P$ are exactly those of $P'$ together with those of $P''$. So
 \begin{equation}\label{eq:integration-split-sums}
-  U(P, f, \alpha) = U(P', f, \alpha) + U(P'', f, \alpha), \qquad
-  L(P, f, \alpha) = L(P', f, \alpha) + L(P'', f, \alpha).
+\begin{split}
+  U(P, f, \alpha) &= U(P', f, \alpha) + U(P'', f, \alpha), \\
+  L(P, f, \alpha) &= L(P', f, \alpha) + L(P'', f, \alpha).
+\end{split}
 \end{equation}
 
 Suppose $f \in \Rint(\alpha)$ on $[a, b]$ and let $\eps > 0$. Take $P$ with
@@ -489,8 +493,8 @@ Conversely, if $f$ is integrable on both pieces, choose $P'$ and $P''$ with gaps
 and let $P = P' \cup P''$; by \eqref{eq:integration-split-sums} its gap is less than $2\eps$, so
 $f \in \Rint(\alpha)$ on $[a, b]$.
 
-Finally, for such $P$, both $\int_a^b f\,\dd\alpha$ and $\int_a^c f\,\dd\alpha + \int_c^b f\,\dd\alpha$
-lie in $[L(P, f, \alpha), U(P, f, \alpha)]$, by \eqref{eq:integration-split-sums} and
+Finally, for such $P$, both $\int_a^b f\,\dd\alpha$ and the sum
+$\int_a^c f\,\dd\alpha + \int_c^b f\,\dd\alpha$ lie in $[L(P, f, \alpha), U(P, f, \alpha)]$, by \eqref{eq:integration-split-sums} and
 \cref{thm:upper-lower-ineq}. That interval has length less than $2\eps$, and $\eps$ is arbitrary.
 \end{proof}
 
@@ -1158,11 +1162,12 @@ inequality gives $\abs{\gamma'(t)} \le \abs{\gamma'(x_i)} + \eps$, so by
 \]
 Write $\gamma'(x_i) = \gamma'(t) + (\gamma'(x_i) - \gamma'(t))$ inside the last integral. By
 \cref{prop:integration-vector-props}, \cref{thm:vector-integral-norm} and the triangle inequality,
-\[
+\begin{align*}
   \abs{\int_{x_{i-1}}^{x_i} \gamma'(x_i)\,\dd t}
-  \le \abs{\int_{x_{i-1}}^{x_i} \gamma'(t)\,\dd t} + \int_{x_{i-1}}^{x_i}\abs{\gamma'(x_i) - \gamma'(t)}\,\dd t
-  \le \abs{\gamma(x_i) - \gamma(x_{i-1})} + \eps\,\Delta x_i .
-\]
+  &\le \abs{\int_{x_{i-1}}^{x_i} \gamma'(t)\,\dd t}
+     + \int_{x_{i-1}}^{x_i}\abs{\gamma'(x_i) - \gamma'(t)}\,\dd t \\
+  &\le \abs{\gamma(x_i) - \gamma(x_{i-1})} + \eps\,\Delta x_i .
+\end{align*}
 Combining and adding over $i$,
 \[
   \int_a^b \abs{\gamma'(t)}\,\dd t \le \Lambda(P, \gamma) + 2\eps(b - a) \le \Lambda(\gamma) + 2\eps(b - a).
@@ -1263,9 +1268,12 @@ rectifiable; \cref{thm:arc-length} needs its derivative hypothesis.
   \item A curve $\gamma$ on $[a, b]$ is \emph{Lipschitz} with constant $L$ if
     $\abs{\gamma(s) - \gamma(t)} \le L\abs{s - t}$ for all $s, t$. Prove that such a curve is
     rectifiable with $\Lambda(\gamma) \le L(b - a)$, without using derivatives.
-  \item For a real function $u$ on $[a, b]$ define its \emph{total variation} as
-    $\sup_P \sum_i \abs{u(x_i) - u(x_{i-1})}$. Prove that a curve $\gamma = (\gamma_1, \dots, \gamma_k)$
-    is rectifiable if and only if each $\gamma_j$ has finite total variation.
+  \item For a real function $u$ on $[a, b]$ define its \emph{total variation} to be
+    \[
+      V(u) = \sup_P \sum_{i=1}^n \abs{u(x_i) - u(x_{i-1})},
+    \]
+    the supremum over all partitions. Prove that a curve $\gamma = (\gamma_1, \dots, \gamma_k)$ is
+    rectifiable if and only if $V(\gamma_j) < \infty$ for each $j$.
   \item Prove that every increasing function on $[a, b]$ has finite total variation, and conclude
     that the graph of an increasing continuous function is a rectifiable curve. How long can such a
     graph be if $u(a) = 0$ and $u(b) = 1$?
