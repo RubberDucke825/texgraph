@@ -1,0 +1,21 @@
+# texgraph demo site (GitHub Pages): built by .github/workflows/pages.yml with
+#   uv run texgraph export --manifest demo/site.toml --out site
+# Paths are relative to this file; ${VAR} is expanded from the environment.
+title = "texgraph demo"
+notice_file = "notice.html"
+
+[[books]]
+name = "sample-book"
+path = "../examples/sample-book"
+
+[[books]]
+name = "basic-analysis-1"
+path = "_src/ra"
+config = "ra-vol1.toml"
+title = "Basic Analysis I: Introduction to Real Analysis"
+
+[[books]]
+name = "basic-analysis-2"
+path = "_src/ra"
+config = "ra-vol2.toml"
+title = "Basic Analysis II: Introduction to Real Analysis"

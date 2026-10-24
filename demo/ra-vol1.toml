@@ -1,0 +1,3 @@
+# Jiri Lebl, Basic Analysis I (https://github.com/jirilebl/ra): realanal.tex, realanal2.tex and
+# realanal12.tex share one folder, so the main file must be named.
+main = "realanal.tex"

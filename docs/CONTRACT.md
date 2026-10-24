@@ -278,7 +278,11 @@ If `node` is missing, the CLI falls back to `client` with a warning instead of l
 
 **Library mode**: `texgraph serve` with no book = library. Routes: `/` library page; `/book/<name>/` the app for a cached
 book (SPA fallback under that prefix); `/book/<name>/data/*` its data files; `/api/books` → JSON array of
-`{name, path, title, parsed_at, counts:{nodes,edges,unresolved}, url:"/book/<name>/"}`; `/api/status?book=<name>`.
+`{name, path, title, parsed_at, counts:{nodes,edges,unresolved}, url:"book/<name>/"}` (url RELATIVE, resolved
+against the page); `/api/site` → `{title, notice_html, generated_at, generator}`; `/api/status?book=<name>`; the same
+three endpoints also under `/book/<name>/api/`. The frontend resolves `data` and `api` relative to the page directory
+(`pageDir()` in `src/data/loadGraph.ts`), so the same build works at `/`, `/book/<name>/` and under a subpath such as
+GitHub Pages' `/texgraph/`.
 Single-book mode (`texgraph serve <book>`) keeps `/` and `/data/*` for that book and ALSO exposes `/api/books`,
 `/library` and `/book/<name>/…` for the other cached books. `texgraph demo` parses and serves `examples/sample-book`.
 Frontend: `dataBase()` in `src/data/loadGraph.ts` picks `/data` or `/book/<name>/data` from the pathname; the library
@@ -314,3 +318,11 @@ token file (import it before everything else). `reader.css` replaces `global.css
 
 **Tests**: QuantBook-specific tests read the book path from `TEXGRAPH_QUANTBOOK` and skip when unset. CI runs on the
 corpus and `examples/sample-book` only. `tools/check_public.sh` greps the tree for private strings before any push.
+
+## 11. Static export (2026-10-24)
+
+`texgraph export --manifest demo/site.toml --out DIR` (or `texgraph export BOOK --out DIR`) writes a fully static site:
+root = library (`index.html` + assets, `api/books`, `api/site`, `.nojekyll`), each book under `book/<name>/` with its own
+copy of the app, `data/`, and `api/`; single-book exports put `data/` and `api/` at the root and add `library.html`.
+PDF figures are converted to SVG with `pdftocairo` when available. `.github/workflows/pages.yml` builds the demo
+(Lebl's *Basic Analysis* I and II, fetched at a pinned commit, plus the sample book) and deploys it to GitHub Pages.

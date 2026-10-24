@@ -83,6 +83,12 @@ def _read_braced_name(tokens: list[Token], i: int) -> tuple[str | None, int]:
     return None, i
 
 
+def _render_time(name: str) -> bool:
+    """An include left for the renderer: a macro parameter (`#1.tex` inside a \\newcommand body, resolved
+    when the macro is expanded) or an xfig `.pdf_t` overlay (rendered as its PDF image)."""
+    return "#" in name or name.strip().endswith(".pdf_t")
+
+
 def resolve_tex(root: Path, base_dir: Path, name: str, extra: list[str] = ()) -> Path | None:
     name = name.strip().strip('"')
     for d in (root, base_dir, *(root / e for e in extra)):
@@ -235,7 +241,7 @@ def load(target: Path, main: Path | None = None, exclude: list[str] = ()) -> Loa
     includeonly: set[str] | None = None
     stack: list[Path] = []
     search: list[str] = []          # \input@path and \graphicspath directories
-    flags: dict[str, bool] = {}     # \newif switches
+    flags: dict[str, bool] = {"pdf": True}     # \newif switches; \ifpdf (ifpdf package) is true
 
     def rel(p: Path) -> str:
         try:
@@ -286,7 +292,7 @@ def load(target: Path, main: Path | None = None, exclude: list[str] = ()) -> Loa
                     star_j += 1
                 d_name, j = _read_braced_name(toks, star_j)
                 f_name, j = _read_braced_name(toks, j)
-                if d_name is None or f_name is None:
+                if d_name is None or f_name is None or _render_time(d_name + f_name):
                     out.append(t)
                     i += 1
                     continue
@@ -310,7 +316,7 @@ def load(target: Path, main: Path | None = None, exclude: list[str] = ()) -> Loa
                 continue
             if t.kind == CMD and t.value in ("input", "include", "includeonly", "subfile"):
                 name, j = _read_braced_name(toks, i + 1)
-                if name is None:
+                if name is None or (t.value != "includeonly" and _render_time(name)):
                     out.append(t)
                     i += 1
                     continue

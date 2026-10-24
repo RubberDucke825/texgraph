@@ -281,6 +281,13 @@ class Bibliography:
                 arg, _ = read_argument(toks, i + 1)
                 if arg and join(arg).strip() == "thebibliography":
                     num = 0
+            if t.kind == CMD and t.value == "bib":      # amsrefs \bib{key}{type}{fields}: label = key
+                key, _ = read_argument(toks, i + 1)
+                k = join(key or []).strip()
+                if k:
+                    num += 1
+                    self.items.setdefault(k, BibItem(k, num, k))
+                continue
             if t.kind == CMD and t.value == "bibitem":
                 opt, j = read_optional(toks, i + 1)
                 key, _ = read_argument(toks, j)

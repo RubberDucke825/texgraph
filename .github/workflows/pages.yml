@@ -1,0 +1,65 @@
+name: Pages
+
+# Live demo: https://rubberducke825.github.io/texgraph/ (library of the sample book and
+# Jiri Lebl's Basic Analysis I and II). See demo/README.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false   # let a running deployment finish
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "22"
+  LEBL_RA_COMMIT: e21ec524ca7d54f800c693b948020c188d21d01f   # also in demo/notice.html and demo/README.md
+
+jobs:
+  build:
+    name: Export the demo site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      # node runs the committed MathJax prerender bundle
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # pdftocairo converts the book's PDF figures to SVG
+      - name: Install poppler
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - run: uv sync
+      - name: Fetch Basic Analysis (pinned commit)
+        run: |
+          git init -q demo/_src/ra
+          git -C demo/_src/ra fetch -q --depth 1 https://github.com/jirilebl/ra "$LEBL_RA_COMMIT"
+          git -C demo/_src/ra checkout -q FETCH_HEAD
+      - name: Export
+        run: uv run texgraph export --manifest demo/site.toml --out site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

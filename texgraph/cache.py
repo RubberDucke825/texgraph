@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .parser import Parsed, find_main, parse_book, write_outputs
+from .parser import pdfsvg
 from .parser.build import PARSER_VERSION
 
 log = logging.getLogger(__name__)
@@ -100,7 +101,7 @@ def book_info(d: Path, name: str | None = None) -> dict:
         counts = {"nodes": None, "edges": None, "unresolved": None}
     path = meta.get("path", "")
     return {"name": name, "path": path, "title": _title(d, meta), "parsed_at": meta.get("parsed_at"),
-            "counts": counts, "url": f"/book/{name}/", "exists": bool(path) and Path(path).exists(),
+            "counts": counts, "url": f"book/{name}/", "exists": bool(path) and Path(path).exists(),
             "stale": is_stale(d), "parser_version": meta.get("parser_version")}
 
 
@@ -141,7 +142,7 @@ def ensure_parsed(book: Path, force: bool = False, out_dir: Path | None = None,
     out = out_dir or cache_dir_for(book)
     if not force and not is_stale(out):
         return EnsureResult(out, False, None)
-    parsed = parse_book(book, output=output, config=config)
+    parsed = parse_book(book, output=output, config=config, asset_cache=out / "assets" / pdfsvg.PREFIX)
     parsed.meta.setdefault("title", parsed.graph["book"].get("title", ""))   # for /api/books and `list`
     write_outputs(parsed, out)
     return EnsureResult(out, True, parsed)

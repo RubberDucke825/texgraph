@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import tikz
+from . import pdfsvg, tikz
 from . import tree as T
 from .bib import Bibliography
 from .classes import CLASSES, apply_class_theorems
@@ -55,8 +55,10 @@ class Parsed:
     meta: dict
     output: str
     images: list[str] = field(default_factory=list)
+    generated: dict[str, bytes] = field(default_factory=dict)   # assets/<rel> written by write_outputs
     root: Path | None = None
     label_numbers: dict[str, str] = field(default_factory=dict)   # label -> printed number
+    label_types: dict[str, str] = field(default_factory=dict)     # label -> cleveref type
     timings: dict[str, float] = field(default_factory=dict)
 
 
@@ -103,10 +105,31 @@ def _declarations(loaded: Loaded, cfg: BookConfig, warnings: list[dict]) -> Decl
     return decl
 
 
-def parse_book(target: Path, output: str = "chtml", config: Path | None = None) -> Parsed:
+def _external_labels(root: Path, loaded: Loaded, decl: Declarations, walker: Walker,
+                     warnings: list[dict]) -> None:
+    """xr's \\externaldocument[prefix]{doc}: when doc.tex sits in the book, parse it (labels only) and
+    add its labels under the prefix, so `\\ref{prefix-x}` prints the other document's number."""
+    from .model import Label
+    for prefix, name in decl.external_docs:
+        path = root / (name if name.endswith(".tex") else name + ".tex")
+        if not path.is_file() or path.resolve() == loaded.main.resolve():
+            warnings.append({"file": loaded.files[0] if loaded.files else "", "line": 0,
+                             "message": f"\\externaldocument{{{name}}}: {path.name} not found in the book; "
+                                        f"refs to {prefix}* stay unresolved"})
+            continue
+        ext = parse_book(path, output="none", _external=False)
+        for lab, num in ext.label_numbers.items():
+            walker.labels.setdefault(prefix + lab, Label(prefix + lab, "external", ext.label_types.get(lab, ""),
+                                                         num, None, "", path.name, 0))
+        loaded.files += [f["path"] for f in ext.meta["source_files"] if f["path"] not in loaded.files]
+
+
+def parse_book(target: Path, output: str = "chtml", config: Path | None = None,
+               asset_cache: Path | None = None, _external: bool = True) -> Parsed:
     """output: chtml (default) | svg | client (no pre-render: MathJax runs in the browser) |
     auto (svg unless book.html would exceed ~15 MB) | none (math left as TeX source).
-    config: explicit texgraph.toml (default: search the book dir, then $TEXGRAPH_HOME/<book>/)."""
+    config: explicit texgraph.toml (default: search the book dir, then $TEXGRAPH_HOME/<book>/).
+    asset_cache: where PDF figures converted to SVG are kept by content hash (default: not kept)."""
     t0 = time.perf_counter()
     target = Path(target)
     root = _book_root(target)
@@ -147,7 +170,16 @@ def parse_book(target: Path, output: str = "chtml", config: Path | None = None) 
     walker.tikz_enabled = cfg.tikz_enabled and tikz.tools_available()
     body_html = walker.render_document(nodes)
     tikz_html, tikz_warnings = tikz.render_all(walker.tikz_items, decl)
-    warnings += walker.warnings + walker.bib.warnings + tikz_warnings
+    fig_html, generated, fig_warnings = pdfsvg.render_all(loaded.root, walker.pdf_figures, asset_cache)
+    if walker.pdft_first is not None:
+        t = walker.pdft_first
+        fig_warnings.append({"file": t.file, "line": t.line,
+                             "message": f"{walker.pdft_count} xfig .pdf_t overlay(s): the drawing is shown, "
+                                        "its text labels are not rendered"})
+    warnings += walker.warnings + walker.bib.warnings + tikz_warnings + fig_warnings
+    if _external and decl.external_docs:
+        _external_labels(loaded.root, loaded, decl, walker, warnings)
+    loaded.files += [f for f in walker.extra_files if f not in loaded.files]
     rs = finalize(walker.results, walker.labels, walker.refs, walker.proofs, decl)
     warnings += rs.warnings + decl.macros.warnings
     t1 = time.perf_counter()
@@ -158,7 +190,7 @@ def parse_book(target: Path, output: str = "chtml", config: Path | None = None) 
             item.tex = fill(item.tex, {"Q": rs.ref_tex})
     macros = decl.macros.mathjax_macros()
     base_table = {"R": rs.ref_html, "P": rs.proof_for, "Q": rs.ref_tex, "B": [walker.bibliography_html()],
-                  "T": tikz_html}
+                  "T": tikz_html, "G": fig_html}
 
     def assemble(ts: Typeset) -> str:
         return fill(body_html, {**base_table, "M": ts.html})
@@ -236,10 +268,11 @@ def parse_book(target: Path, output: str = "chtml", config: Path | None = None) 
     t3 = time.perf_counter()
     timings = {"parse": round(t1 - t0, 3), "prerender": round(t2 - t1, 3),
                "assemble": round(t3 - t2, 3), "total": round(t3 - t0, 3)}
-    label_numbers = {name: lab.number for name, lab in walker.labels.items()}
+    label_numbers = {name: lab.number for name, lab in walker.labels.items() if lab.kind != "external"}
+    label_types = {name: lab.ref_type for name, lab in walker.labels.items() if lab.kind != "external"}
     return Parsed(graph=graph, book_html=book_html, report=report, css=ts.css, meta=meta,
-                  output=ts.output, images=walker.images, root=root, timings=timings,
-                  label_numbers=label_numbers)
+                  output=ts.output, images=walker.images, generated=generated, root=root, timings=timings,
+                  label_numbers=label_numbers, label_types=label_types)
 
 
 def write_outputs(p: Parsed, out_dir: Path) -> None:
@@ -256,5 +289,10 @@ def write_outputs(p: Parsed, out_dir: Path) -> None:
             dest = out_dir / "assets" / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p.root / rel, dest)
+    for rel, data in p.generated.items():
+        dest = out_dir / "assets" / rel
+        if not (dest.is_file() and dest.stat().st_size == len(data)):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
     # meta.json last: its presence marks a complete parse
     (out_dir / "meta.json").write_text(json.dumps(p.meta, indent=1), encoding="utf-8")

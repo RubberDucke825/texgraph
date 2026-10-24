@@ -9,7 +9,7 @@ PH_OPEN, PH_CLOSE = "", ""
 
 def ph(kind: str, idx: int) -> str:
     """kind: M = math html, R = xref html, Q = xref TeX (inside math), P = proof owner id,
-    B = bibliography list, T = TikZ picture."""
+    B = bibliography list, T = TikZ picture, G = PDF figure (converted to SVG)."""
     return f"{PH_OPEN}{kind}{idx}{PH_CLOSE}"
 
 

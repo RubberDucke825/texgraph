@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .tokenizer import CMD, PAR, SPECIAL, TEXT, WS, Token
+from .tokenizer import CMD, PAR, PARAM, SPECIAL, TEXT, WS, Token
 
 MATH_ENVS = {
     "equation", "equation*", "align", "align*", "alignat", "alignat*", "gather", "gather*",
@@ -94,6 +94,49 @@ class _Frame:
 
 
 SECTIONING = {"part", "chapter", "section", "subsection"}
+# definitions whose brace-group bodies are code, not document structure: a \begin{figure} in the
+# begin-code of \newenvironment and its \end{figure} in the end-code must not pair up as an Env
+_DEFINERS = {"newcommand": 1, "renewcommand": 1, "providecommand": 1, "DeclareRobustCommand": 1,
+             "newenvironment": 3, "renewenvironment": 3, "provideenvironment": 3,
+             "NewDocumentCommand": 2, "RenewDocumentCommand": 2, "ProvideDocumentCommand": 2,
+             "DeclareDocumentCommand": 2, "NewDocumentEnvironment": 4, "RenewDocumentEnvironment": 4,
+             "DeclareDocumentEnvironment": 4, "def": 1, "gdef": 1, "edef": 1, "xdef": 1}
+
+
+def _definition_end(tokens: list[Token], i: int) -> int:
+    r"""tokens[i] is a definer: index after its last body group (i + 1 if the shape is not recognised).
+    Groups to read after the command name: _DEFINERS[name]; a braced name counts as one more
+    for the \newcommand / \NewDocumentCommand families (environment names are always braced)."""
+    name = tokens[i].value
+    want = _DEFINERS[name]
+    k, n = i + 1, len(tokens)
+    while k < n and (tokens[k].kind == WS or (tokens[k].kind == TEXT and tokens[k].value.strip() == "*")):
+        k += 1
+    if k < n and tokens[k].kind == CMD:          # \newcommand\foo / \def\foo
+        k += 1
+    elif "environment" not in name.lower() and name not in ("def", "gdef", "edef", "xdef"):
+        want += 1                                # \newcommand{\foo}: the name is a group too
+    while want and k < n:
+        t = tokens[k]
+        if t.is_char("{"):
+            depth = 0
+            while k < n:
+                if tokens[k].is_char("{"):
+                    depth += 1
+                elif tokens[k].is_char("}"):
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            if k >= n:
+                return i + 1
+            want -= 1
+            k += 1
+        elif t.kind in (WS, TEXT, SPECIAL, PARAM) and not t.is_char("}"):
+            k += 1                               # [n][default] / #1#2 parameter text
+        else:
+            return i + 1
+    return k if want == 0 else i + 1
 
 
 def _unmatched_begins(tokens: list[Token]) -> set[int]:
@@ -149,9 +192,16 @@ def build(tokens: list[Token], warnings: list[dict] | None = None,
         return Env(frame.name, frame.children, tokens[frame.start:end],
                    tokens[frame.body_start:body_end], t0.file, t0.line)
 
+    code_until = 0                 # tokens before this index are a definition body (see _DEFINERS)
     while i < n:
         t = tokens[i]
         top = stack[-1]
+        if t.kind == CMD and t.value in _DEFINERS and i >= code_until:
+            code_until = _definition_end(tokens, i)
+        if i < code_until and t.kind != SPECIAL:
+            top.children.append(t)             # \begin/\end/math delimiters inside code stay tokens
+            i += 1
+            continue
         if t.kind == SPECIAL and t.value == "{":
             stack.append(_Frame("group", i, i + 1))
             i += 1

@@ -164,7 +164,7 @@ def test_library_api_books(library):
     alpha = books["Alpha"]
     assert alpha["title"] == "Alpha Book" and alpha["path"] == str(a.resolve())
     assert alpha["counts"] == {"nodes": 2, "edges": 1, "unresolved": 1}
-    assert alpha["url"] == "/book/Alpha/" and alpha["exists"] is True and alpha["current"] is False
+    assert alpha["url"] == "book/Alpha/" and alpha["exists"] is True and alpha["current"] is False
     assert alpha["parser_version"] == PARSER_VERSION and alpha["parsed_at"]
 
 

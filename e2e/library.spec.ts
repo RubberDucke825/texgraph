@@ -32,7 +32,7 @@ test('GET /api/books returns the cached books with the contract fields', async (
     for (const k of ['nodes', 'edges', 'unresolved'] as const) {
       expect(Number.isInteger(b.counts[k]) && b.counts[k] >= 0, `${b.name}.counts.${k}`).toBe(true);
     }
-    expect(b.url).toBe(`/book/${encodeURIComponent(b.name)}/`);
+    expect(b.url).toBe(`book/${encodeURIComponent(b.name)}/`); // relative to the site root (static exports)
   }
   expect(new Set(books!.map((b) => b.name)).size, 'book names are unique').toBe(books!.length);
 });
@@ -59,9 +59,9 @@ test('Open goes to /book/<name>/ and the reader loads that book from /book/<name
   test.skip(books!.length === 0, 'no cached books');
   const b = books![0];
   await page.goto('/library');
-  const graphReq = page.waitForRequest((r) => new URL(r.url()).pathname === `${b.url}data/graph.json`);
+  const graphReq = page.waitForRequest((r) => new URL(r.url()).pathname === `/${b.url}data/graph.json`);
   await page.locator(`[data-testid="book-row"][data-book="${b.name}"]`).getByRole('link', { name: 'Open' }).click();
-  await expect(page).toHaveURL((u) => u.pathname === b.url);
+  await expect(page).toHaveURL((u) => u.pathname === `/${b.url}`);
   await graphReq; // dataBase() picked the per-book prefix
   await expect(page.locator('section.result').first()).toBeAttached({ timeout: 30_000 });
   await expect(page.locator('section.result')).toHaveCount(b.counts.nodes);

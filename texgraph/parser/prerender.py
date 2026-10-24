@@ -72,7 +72,7 @@ def typeset(items: list[MathItem], macros: dict, output: str = "svg") -> Typeset
     return Typeset(html_out, data["css"], data["output"], warnings)
 
 
-_PH_RE = re.compile(re.escape(PH_OPEN) + r"([MRQPBT])(\d+)" + re.escape(PH_CLOSE))
+_PH_RE = re.compile(re.escape(PH_OPEN) + r"([MRQPBTG])(\d+)" + re.escape(PH_CLOSE))
 
 
 def fill(text: str, table: dict[str, dict[int, str] | list[str]]) -> str:

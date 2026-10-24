@@ -108,6 +108,7 @@ class Declarations:
     counter_nostar: set[str] = field(default_factory=set)    # \counterwithin*: reset only, no prefix
     tikz_setup: list[str] = field(default_factory=list)      # \usetikzlibrary & co. as source
     bib_files: list[str] = field(default_factory=list)
+    external_docs: list[tuple[str, str]] = field(default_factory=list)   # xr: (label prefix, document)
     beamer_numbered: bool = False
     has_document: bool = False
     warnings: list[dict] = field(default_factory=list)
@@ -147,6 +148,42 @@ def _cs_name(tokens: list[Token], i: int) -> tuple[str | None, int]:
     if tokens[j].kind == CMD:
         return tokens[j].value, j + 1
     return None, j
+
+
+def _with_suffix(d: Declarations, tokens: list[Token], j: int) -> int:
+    """suffix package: `\\WithSuffix\\newcommand\\thmref*[1]{body}` defines the starred variant of an
+    existing macro. The macro becomes `s`-flagged: `\\IfBooleanTF{#1}{starred body}{plain body}`, with
+    the parameters of both bodies shifted by one. Other suffixes and shapes: the definition is skipped
+    (never read as a redefinition of the base macro). Returns the index after the definition."""
+    k = skip_ws(tokens, j)
+    if k >= len(tokens) or tokens[k].kind != CMD or tokens[k].value not in (
+            "newcommand", "renewcommand", "providecommand", "DeclareRobustCommand"):
+        return j
+    cs, k = _cs_name(tokens, k + 1)
+    star, k = _star(tokens, k)
+    nargs_t, k = read_optional(tokens, k)
+    default, k = read_optional(tokens, k)
+    body, k = read_argument(tokens, k)
+    base = d.macros.macros.get(cs) if cs else None
+    nargs = int(_text_of(nargs_t)) if _text_of(nargs_t).isdigit() else 0
+    if not star or body is None or base is None or base.spec is not None or base.default is not None \
+            or default is not None or nargs != base.nargs:
+        return k
+    from .macros import Arg
+
+    def shift(toks: list[Token]) -> list[Token]:
+        return [Token(PARAM, str(int(t.value) + 1), f"#{int(t.value) + 1}", t.file, t.line)
+                if t.kind == PARAM and t.value.isdigit() else t for t in toks]
+
+    def grp(toks: list[Token], at: Token) -> list[Token]:
+        return [Token(SPECIAL, "{", "{", at.file, at.line), *toks, Token(SPECIAL, "}", "}", at.file, at.line)]
+
+    t0 = tokens[j]
+    flag = Token(PARAM, "1", "#1", t0.file, t0.line)
+    combined = ([Token(CMD, "IfBooleanTF", "\\IfBooleanTF", t0.file, t0.line)] + grp([flag], t0)
+                + grp(shift(body), t0) + grp(shift(base.body), t0))
+    d.macros.define(Macro(cs, nargs + 1, combined, None, (Arg("t", "*"),) + (Arg("m"),) * nargs))
+    return k
 
 
 def _keyvals(tokens: list[Token]) -> dict[str, list[Token]]:
@@ -371,6 +408,8 @@ def scan(tokens: list[Token]) -> Declarations:
                 if cs is not None:
                     d.macros.define(_paired_delimiter(cs, left or [], right or [], body,
                                                       nargs if body is not None else 1, t.file, t.line))
+            elif name == "WithSuffix":
+                j = _with_suffix(d, tokens, j)
             elif name in ("newcommand", "renewcommand", "providecommand", "DeclareRobustCommand"):
                 _, j = _star(tokens, j)
                 cs, j = _cs_name(tokens, j)
@@ -492,6 +531,11 @@ def scan(tokens: list[Token]) -> Declarations:
                 d.affils.append(arg or [])
             elif name == "date":
                 d.date, j = read_argument(tokens, j)
+            elif name in ("externaldocument", "externalcitedocument"):
+                opt, j = read_optional(tokens, j)
+                arg, j = read_argument(tokens, j)
+                if name == "externaldocument" and _text_of(arg):
+                    d.external_docs.append((_text_of(opt), _text_of(arg)))
             elif name == "graphicspath":
                 arg, j = read_argument(tokens, j)
                 d.graphicspath = [p.strip("{} ") for p in _text_of(arg).split("}") if p.strip("{} ")]
@@ -503,4 +547,23 @@ def scan(tokens: list[Token]) -> Declarations:
                                "message": f"could not parse \\{name} declaration: {exc}"})
             j = i + 1
         i = max(j, i + 1)
+    _package_macros(d)
     return d
+
+
+# math macros of packages MathJax lacks (defined only when the package is loaded and the book does
+# not define the name itself)
+_PACKAGE_MACROS = {"nicefrac": ("nicefrac", r"{}^{#1}\!/\!{}_{#2}", 2),
+                   "units": ("nicefrac", r"{}^{#1}\!/\!{}_{#2}", 2),
+                   "xfrac": ("sfrac", r"{}^{#1}\!/\!{}_{#2}", 2),
+                   "vogtwidebar": ("widebar", r"\overline{#1}", 1),
+                   "mathabx": ("widebar", r"\overline{#1}", 1)}
+
+
+def _package_macros(d: Declarations) -> None:
+    from .macros import macro_from_tex
+    for pkg in d.packages:
+        if pkg in _PACKAGE_MACROS:
+            name, body, nargs = _PACKAGE_MACROS[pkg]
+            if name not in d.macros:
+                d.macros.define(macro_from_tex(name, body, nargs))

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import logging
+import os
 import re
 import unicodedata
 from dataclasses import dataclass, replace
@@ -21,7 +22,7 @@ from .macros import instantiate, read_argument, read_macro_args, read_optional, 
 from .model import PH_OPEN, Label, MathItem, Proof, Ref, Result, ph
 from .numbering import Counters, _roman
 from .preamble import Callout, Declarations, TheoremType, _keyvals
-from .tokenizer import CMD, PAR, PARAM, SPECIAL, TEXT, VERB, WS, Token, join
+from .tokenizer import CMD, PAR, PARAM, SPECIAL, TEXT, VERB, WS, Token, join, tokenize
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ KNOWN_ENVS = {"document", "proof", "enumerate", "itemize", "description", "compa
               "frame", "list", "frontmatter", "keyword", "keywords", "sloppypar", "spacing", "singlespace",
               "onehalfspace", "doublespace", "adjustwidth", "landscape", "samepage", "multicols",
               "multicols*", "otherlanguage", "otherlanguage*", "linenumbers", "refsection", "titlepage",
-              "acknowledgments", "acknowledgements", "acks"}
+              "acknowledgments", "acknowledgements", "acks", "longtable", "bibchapter", "biblist"}
 # drawing / code environments we cannot render: shown as source, one warning per environment
 OPAQUE_ENVS = {"tikzpicture", "pgfpicture", "tikzcd", "forest", "circuitikz", "axis",
                "algorithmic", "algorithmic*", "pspicture", "picture"}
@@ -88,7 +89,8 @@ IGNORE = {
     "doublespacing", "singlespacing", "noqed", "printindex", "printglossary", "printnomenclature",
     "newpage", "ignorespacesafterend", "hrule", "hrulefill", "dotfill", "break", "goodbreak",
     "titlepage", "theendnotes", "listofalgorithms", "FloatBarrier", "newblock", "medbreak", "smallbreak",
-    "bigbreak", "centerline", "nolinebreak",
+    "bigbreak", "centerline", "nolinebreak", "flushright", "flushleft", "makeglossaries", "makeindex",
+    "endhead", "endfirsthead", "endfoot", "endlastfoot", "printglossaries",
 }
 # commands whose arguments are swallowed silently: spec chars  * = optional star,
 # [ = optional arg, { = mandatory arg
@@ -138,7 +140,44 @@ SKIP_ARGS = {
     "setbeamersize": "{", "AtBeginSection": "[{", "AtBeginSubsection": "[{", "logo": "{",
     "titlegraphic": "{", "framesubtitle": "{", "tnotetext": "[{", "hyphenation": "{",
     "TabPositions": "{", "NumTabs": "{",
+    # glossaries / microtype / hyperref bookmarks / rules: no visible output in the reader
+    "glsadd": "[{", "glsaddall": "[", "setglossarystyle": "{", "loadglsentries": "[{",
+    "newglossaryentry": "{{", "microtypesetup": "{", "pdfbookmark": "[{{", "rule": "[{{",
+    "externaldocument": "[{",
 }
+_INCLUDES = {"input", "include", "import", "subimport"}
+# page-breaking commands inside math that MathJax does not know: dropped (with their [n] / =<number>)
+_MATH_NOOPS = {"allowbreak", "displaybreak", "postdisplaypenalty", "predisplaypenalty", "penalty",
+               "nobreak", "pagebreak", "nopagebreak"}
+
+
+def _strip_math_noops(toks: list[Token]) -> list[Token]:
+    out: list[Token] = []
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if not (t.kind == CMD and t.value in _MATH_NOOPS):
+            out.append(t)
+            i += 1
+            continue
+        i += 1
+        if i < len(toks) and toks[i].is_char("["):              # \displaybreak[3]
+            k = next((k for k in range(i, min(i + 6, len(toks))) if toks[k].is_char("]")), None)
+            i = k + 1 if k is not None else i
+        elif t.value.endswith("penalty"):                       # \postdisplaypenalty=100
+            while i < len(toks) and toks[i].kind == WS:
+                i += 1
+            if i < len(toks) and toks[i].kind == TEXT:
+                m = re.match(r"\s*=?\s*-?\d+", toks[i].value)
+                if m:
+                    rest = toks[i].value[m.end():]
+                    if rest:
+                        toks = toks[:i] + [Token(TEXT, rest, rest, toks[i].file, toks[i].line)] + toks[i + 1:]
+                    else:
+                        i += 1
+    return out
+
+
 CITE_CMDS = {"cite", "citep", "citet", "parencite", "textcite", "autocite", "Cite", "Citep", "Citet",
              "Parencite", "Textcite", "Autocite", "footcite", "smartcite", "Smartcite", "supercite",
              "citealp", "citealt", "Citealp", "Citealt", "citeauthor", "Citeauthor", "citeyear",
@@ -296,6 +335,12 @@ class Walker:
         self._math_index: dict[tuple[str, bool], int] = {}
         self.warnings: list[dict] = []
         self.images: list[str] = []
+        self.pdf_figures: list[str] = []      # PDF images (book-relative), converted to SVG by build
+        self._pdf_index: dict[str, int] = {}
+        self.pdft_first: Token | None = None  # first xfig .pdf_t overlay (labels are not rendered)
+        self.pdft_count = 0
+        self._pdft_depth = 0
+        self.extra_files: list[str] = []      # files read at render time (staleness)
         self.emitted_ids: set[str] = set()
         self.target = Target("other", "page", "")
         self.mainmatter = True
@@ -572,6 +617,8 @@ class Walker:
             if j < len(nodes) and isinstance(nodes[j], Token) and nodes[j].src.startswith("="):
                 j = self._skip(nodes, j + 1)
             return j + 1
+        if name in _INCLUDES and (k := self._pdf_t(nodes, i, ctx, out)) is not None:
+            return k
         if name in SKIP_ARGS:
             return self._skip_spec(nodes, j, SKIP_ARGS[name])
         if name in IGNORE:
@@ -643,6 +690,12 @@ class Walker:
             b, j = self._arg(nodes, j)
             out.text(self.inline(b, ctx))
             return j
+        if name == "parbox":
+            j = self._skip_spec(nodes, j, "[[[{")
+            b, j = self._arg(nodes, j)
+            out.text(f'<span class="parbox" style="display:inline-block;vertical-align:middle">'
+                     f'{self.inline(b, ctx)}</span>')
+            return j
         if name == "ensuremath":
             arg, j = self._arg(nodes, j)
             toks = flatten(arg or [])
@@ -681,6 +734,47 @@ class Walker:
         out.text(f'<span class="tex-unknown" title="{attr(chr(92) + name)} not supported">'
                  f"{esc(src(nodes[i:k]))}</span>")
         return k
+
+    def _pdf_t(self, nodes: list, i: int, ctx: Ctx, out: Out) -> int | None:
+        """\\input{x.pdf_t} / \\subimport*{dir/}{x.pdf_t}, left to render time by the loader. An xfig
+        overlay (picture with \\put labels over a PDF) renders as its PDF drawing, labels dropped (one
+        warning per book); any other .pdf_t is TeX (several drawings, tikzcd, math) and is rendered."""
+        t: Token = nodes[i]
+        j = i + 1
+        d_arg = None
+        if t.value in ("import", "subimport"):
+            _, j = self._star(nodes, j)
+            d_arg, j = self._arg(nodes, j)
+        f_arg, j = self._arg(nodes, j)
+        name = src(f_arg).strip()
+        if not name.endswith(".pdf_t"):
+            return None
+        rel = src(d_arg).strip() + name if d_arg is not None else name
+        if t.value == "subimport" and t.file:
+            rel = str(Path(t.file).parent / rel)
+        rel = os.path.normpath(rel)
+        path = self.root / rel if self.root is not None else None
+        if path is None or os.path.isabs(rel) or rel.startswith("..") or not path.is_file():
+            self.warn(t.file, t.line, f"\\{t.value}{{{name}}}: file not found, skipped")
+            return j
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if rel not in self.extra_files:
+            self.extra_files.append(rel)
+        if re.search(r"\\begin\{picture\}\(0,0\)", text):      # xfig: drawing, then \\put labels
+            if "\\put" in text:
+                self.pdft_count += 1
+                self.pdft_first = self.pdft_first or t
+            for m in re.finditer(r"\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", text):
+                out.text(self._image(str(Path(rel).parent / m.group(1).strip()), t))
+            return j
+        if self._pdft_depth > 4:
+            return j
+        self._pdft_depth += 1
+        try:
+            self._render(T.build(tokenize(text, rel), self.warnings), ctx, out)
+        finally:
+            self._pdft_depth -= 1
+        return j
 
     def _skip_overlay(self, nodes: list, j: int) -> int:
         """beamer overlay specification <2-> after a command."""
@@ -999,8 +1093,16 @@ class Walker:
             body = self.block(children[j:], replace(ctx, float_kind=kind))
             self.target = saved
             out.blk(f'<figure class="{kind}">{body}</figure>')
-        elif name in ("tabular", "tabular*", "tabularx", "array"):
+        elif name in ("tabular", "tabular*", "tabularx", "array", "longtable"):
             out.blk(self._tabular(env, ctx))
+        elif name == "bibchapter":   # amsrefs
+            children = list(env.children)
+            title, j = self._opt(children, 0)
+            head = self.inline(title, ctx) if title else "Bibliography"
+            out.blk(f'<section class="bibliography"><h2 class="bibliography-title">{head}</h2>'
+                    f'{self.block(children[j:], ctx)}</section>')
+        elif name == "biblist":
+            out.blk(self._amsrefs(env, ctx))
         elif name in ("verbatim", "verbatim*", "Verbatim", "lstlisting", "minted"):
             body = "".join(t.value for t in env.children if isinstance(t, Token) and t.kind == VERB)
             if name in ("Verbatim", "lstlisting", "minted"):
@@ -1403,14 +1505,65 @@ class Walker:
         return (f'<section class="bibliography"><h2 class="bibliography-title">References</h2>'
                 f'<ol class="bib-list">{"".join(lis)}</ol></section>')
 
+    def _amsrefs(self, env: T.Env, ctx: Ctx) -> str:
+        """amsrefs `\\begin{biblist} \\bib{key}{type}{author={..}, title={..}, ..} ...`."""
+        children = list(env.children)
+        _, k = self._opt(children, 0)
+        lis = []
+        while k < len(children):
+            nd = children[k]
+            if not (isinstance(nd, Token) and nd.is_cmd("bib")):
+                k += 1
+                continue
+            key, k = self._arg(children, k + 1)
+            _, k = self._arg(children, k)
+            body, k = self._arg(children, k)
+            fields: list[tuple[str, list]] = []
+            pending = None
+            for f in body or []:
+                if isinstance(f, Token) and f.kind == TEXT:
+                    m = re.search(r"([A-Za-z]+)\s*=\s*$", f.value)
+                    pending = m.group(1).lower() if m else pending
+                elif isinstance(f, T.Group) and pending:
+                    fields.append((pending, f.children))
+                    pending = None
+            key_s = src(key).strip()
+            authors = [self.inline(v, ctx) for n, v in fields if n in ("author", "editor")]
+            title = next((self.inline(v, ctx) for n, v in fields if n == "title"), "")
+            rest = [self.inline(v, ctx) + (" ed." if n == "edition" else "") for n, v in fields
+                    if n not in ("author", "editor", "title", "date", "review", "label", "language")]
+            date_s = next((self.inline(v, ctx) for n, v in fields if n == "date"), "")
+            def stop(h: str) -> str:   # "Sherbert, Donald R." takes no second period
+                return "" if re.sub(r"<[^>]+>", "", h).rstrip()[-1:] in (".", "?", "!") else "."
+
+            bits = [f'<span class="bib-label">[{esc(key_s)}]</span>']
+            if authors:
+                names = " and ".join(authors)
+                bits.append(f'<span class="bib-authors">{names}{stop(names)}</span>')
+            if title:
+                bits.append(f'<span class="bib-title"><em>{title}</em>{stop(title)}</span>')
+            if rest:
+                bits.append(f'<span class="bib-venue">{", ".join(rest)}{"," if date_s else "."}</span>')
+            if date_s:
+                bits.append(f'<span class="bib-year">{date_s}.</span>')
+            lis.append(f'<li id="bib-{attr(key_s)}">{" ".join(bits)}</li>')
+        return f'<ul class="bib-list">{"".join(lis)}</ul>'
+
     def _image(self, path: str, tok: Token) -> str:
         if self.root is None:
             return f'<img class="graphic" src="{attr(path)}" alt="">'
         dirs = [""] + self.decl.graphicspath
+        if tok.file.endswith(".pdf_t"):          # \\includegraphics inside an imported .pdf_t
+            dirs.insert(0, str(Path(tok.file).parent))
         for d in dirs:
             for ext in ("", ".png", ".jpg", ".jpeg", ".svg", ".gif", ".pdf"):
                 rel = str(Path(d) / (path + ext)) if d else path + ext
                 if (self.root / rel).is_file():
+                    if rel.lower().endswith(".pdf"):    # browsers do not show PDFs in <img>: SVG via build
+                        if rel not in self._pdf_index:
+                            self._pdf_index[rel] = len(self.pdf_figures)
+                            self.pdf_figures.append(rel)
+                        return ph("G", self._pdf_index[rel])
                     if rel not in self.images:
                         self.images.append(rel)
                     return f'<img class="graphic" src="data/assets/{attr(rel)}" alt="">'
@@ -1490,6 +1643,8 @@ class Walker:
             return
         if any(t.kind == CMD and t.value in ("ensuremath", "xspace") for t in toks):
             toks = [t for t in toks if not (t.kind == CMD and t.value in ("ensuremath", "xspace"))]
+        if any(t.kind == CMD and t.value in _MATH_NOOPS for t in toks):
+            toks = _strip_math_noops(toks)
         toks = self._math_refs(toks, ctx)
         raw = join(m.toks)
         if not m.display:

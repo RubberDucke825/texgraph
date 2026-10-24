@@ -2,8 +2,10 @@
 
 Single-book mode (`texgraph serve <book>`): `/` is the app, `/data/*` that book's cache dir.
 Library mode (`texgraph serve`): `/` is the app, which shows the library because `/data/graph.json` 404s.
-Both modes: `/library` (app), `/book/<name>/` (app, SPA fallback), `/book/<name>/data/*`, `/api/books`,
-`/api/status[?book=<name>]`. `/data/fonts/*` falls back to the shipped MathJax fonts.
+Both modes: `/library` (app), `/book/<name>/` (app, SPA fallback), `/book/<name>/data/*`, `/api/books`
+(entry urls relative to the site root: `book/<name>/`), `/api/site`, `/api/status[?book=<name>]`, and
+`/book/<name>/api/{books,site,status}` (the app resolves `api/` relative to its page, as in a static
+export). `/data/fonts/*` falls back to the shipped MathJax fonts.
 """
 from __future__ import annotations
 
@@ -15,13 +17,23 @@ import sys
 import threading
 import webbrowser
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
-from . import FRONTEND_DIST
-from .cache import book_dir, book_info, cache_root, cached_books, ensure_parsed, is_stale, read_meta, summary_lines
+from . import FRONTEND_DIST, __version__
+from .cache import (
+    book_dir,
+    book_info,
+    cache_root,
+    cached_books,
+    ensure_parsed,
+    is_stale,
+    read_meta,
+    summary_lines,
+)
 from .parser.build import PARSER_VERSION
 from .prerender import fonts_dir
 
@@ -67,9 +79,10 @@ class App:
     """book/out_dir are the primary book (single-book mode); both None for library mode."""
 
     def __init__(self, book: Path | None, out_dir: Path | None, dist: Path, output: str = "chtml",
-                 config: Path | None = None):
+                 config: Path | None = None, notice_html: str = ""):
         self.primary = (Target(out_dir.name, book, out_dir, config)
                         if book is not None and out_dir is not None else None)
+        self.notice_html = notice_html
         self.output = output
         self.dist = dist
         self._locks: dict[Path, threading.Lock] = {}
@@ -120,6 +133,15 @@ class App:
             return {"book": meta.get("book", t.name), "name": t.name, "parsed_at": meta.get("parsed_at"),
                     "stale": is_stale(t.out_dir), "reparsed": reparsed, "exists": exists,
                     "parser_version": meta.get("parser_version"), "server_parser_version": PARSER_VERSION}
+
+    def site(self) -> dict:
+        """/api/site: what a static export writes to api/site (title, footer notice, generator)."""
+        title = ""
+        if self.primary is not None:
+            title = book_info(self.primary.out_dir, self.primary.name).get("title", "")
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        return {"title": title or "texgraph", "notice_html": self.notice_html, "generated_at": now,
+                "generator": f"texgraph {__version__}"}
 
     def books(self) -> list[dict]:
         out = []
@@ -193,18 +215,8 @@ def make_handler(app: App):
             split = urlsplit(self.path)
             path = unquote(split.path)
             query = parse_qs(split.query)
-            if path == "/api/status":
-                name = query.get("book", [None])[0]
-                try:
-                    st = app.status(name)
-                except Exception as exc:   # report parse failures to the client instead of hanging
-                    log.exception("re-parse failed")
-                    return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"re-parse failed: {exc}")
-                if st is None:
-                    return self._error(HTTPStatus.NOT_FOUND, f"unknown book: {name}")
-                return self._json(HTTPStatus.OK, st)
-            if path == "/api/books":
-                return self._json(HTTPStatus.OK, app.books())
+            if path in ("/api/status", "/api/books", "/api/site"):
+                return self._api(path[len("/api/"):], query.get("book", [None])[0])
             if path.startswith("/api/"):
                 return self._error(HTTPStatus.NOT_FOUND, "not found")
             if path.startswith("/data/"):
@@ -219,8 +231,26 @@ def make_handler(app: App):
                     return self._redirect(f"/book/{quote(name)}/{q}")
                 if rest.startswith("data/"):
                     return self._data(t, rest[len("data/"):])
+                if rest in ("api/status", "api/books", "api/site"):
+                    return self._api(rest[len("api/"):], name)
+                if rest.startswith("api/"):
+                    return self._error(HTTPStatus.NOT_FOUND, "not found")
                 return self._app(rest)
             return self._app(path.lstrip("/"))
+
+        def _api(self, what: str, name: str | None):
+            if what == "books":
+                return self._json(HTTPStatus.OK, app.books())
+            if what == "site":
+                return self._json(HTTPStatus.OK, app.site())
+            try:   # status
+                st = app.status(name)
+            except Exception as exc:   # report parse failures to the client instead of hanging
+                log.exception("re-parse failed")
+                return self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"re-parse failed: {exc}")
+            if st is None:
+                return self._error(HTTPStatus.NOT_FOUND, f"unknown book: {name}")
+            return self._json(HTTPStatus.OK, st)
 
         def _data(self, t: Target | None, rel: str):
             f = _inside(t.out_dir, rel) if t is not None else None
@@ -254,16 +284,16 @@ def make_server(app: App, host: str = "127.0.0.1", port: int = 9000) -> Threadin
 
 def serve(book: Path | None, port: int = 9000, open_browser: bool = True, force: bool = False,
           dist: Path = FRONTEND_DIST, out_dir: Path | None = None, output: str = "chtml",
-          host: str = "127.0.0.1", config: Path | None = None) -> int:
+          host: str = "127.0.0.1", config: Path | None = None, notice_html: str = "") -> int:
     """Serve one book (plus the library), or only the library when `book` is None."""
     if book is not None:
         res = ensure_parsed(book, force=force, out_dir=out_dir, output=output, config=config)
         if res.parsed is not None:
             print("\n".join(summary_lines(res.parsed.report, res.parsed.timings, 10)))
-        app = App(book, res.out_dir, dist, output, config)
+        app = App(book, res.out_dir, dist, output, config, notice_html)
         what = res.out_dir.name
     else:
-        app = App(None, None, dist, output)
+        app = App(None, None, dist, output, notice_html=notice_html)
         n = len(cached_books())
         what = f"library ({n} cached book{'s' if n != 1 else ''} in {cache_root()})"
     if not dist.is_dir():

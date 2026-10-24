@@ -75,7 +75,7 @@ def _num(lab: Label) -> str:
 def _kind(lab: Label | None) -> str:
     if lab is None:
         return "unresolved"
-    return lab.kind if lab.kind in ("result", "equation", "section", "remark") else "other"
+    return lab.kind if lab.kind in ("result", "equation", "section", "remark", "external") else "other"
 
 
 def _join_list(items: list[str]) -> str:
@@ -168,7 +168,7 @@ def render_ref_html(ref: Ref, labels: dict[str, Label], namer: Namer) -> str:
         if rec is None:
             out.append(f'<a class="xref xref-unresolved" data-label="{attr(lab)}" data-node-id="" '
                        f'data-kind="unresolved">{body}</a>')
-        elif ref.star:
+        elif ref.star or rec.kind == "external":   # external: an xr label of another document
             out.append(f'<span class="xref-nolink">{body}</span>')
         else:
             out.append(f'<a class="xref" href="#{attr(anchor)}" data-label="{attr(lab)}" '
@@ -185,7 +185,7 @@ def render_ref_tex(ref: Ref, labels: dict[str, Label], namer: Namer) -> str:
     for text, lab in ref_segments(ref, labels, namer):
         t = text if ref.cmd == "hyperref" else _tex_escape(text)
         rec = labels.get(lab) if lab else None
-        if rec is None or ref.star:
+        if rec is None or ref.star or rec.kind == "external":
             parts.append(t)
         else:
             parts.append(f"\\href{{#{rec.anchor}}}{{{t}}}")

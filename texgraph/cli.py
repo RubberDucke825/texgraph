@@ -1,4 +1,4 @@
-"""texgraph command line: parse | serve | demo | report | list | forget (CONTRACT.md §6, §10)."""
+"""texgraph command line: parse | serve | demo | export | report | list | forget (CONTRACT.md §6, §10)."""
 from __future__ import annotations
 
 import argparse
@@ -50,10 +50,36 @@ def _cmd_parse(args) -> int:
     return 0
 
 
+def _notice(args) -> str:
+    if not getattr(args, "notice_file", None):
+        return ""
+    p = Path(args.notice_file).expanduser()
+    if not p.is_file():
+        raise BookError(f"notice file not found: {args.notice_file}")
+    return p.read_text(encoding="utf-8")
+
+
 def _serve(args, book: Path | None) -> int:
     from .server import serve
     return serve(book, port=args.port, open_browser=not args.no_open, force=args.force,
-                 out_dir=_out(args), output=args.math, host=args.host, config=_config(args))
+                 out_dir=_out(args), output=args.math, host=args.host, config=_config(args),
+                 notice_html=_notice(args))
+
+
+def _cmd_export(args) -> int:
+    from .export import book_site, export, load_manifest
+    if bool(args.manifest) == bool(args.book):
+        raise BookError("export: pass either BOOK or --manifest FILE")
+    if args.manifest:
+        if args.config or args.notice_file or args.title:
+            raise BookError("export: --config/--notice-file/--title are for BOOK; put them in the manifest")
+        m = Path(args.manifest).expanduser()
+        if not m.is_file():
+            raise BookError(f"manifest not found: {args.manifest}")
+        site, single = load_manifest(m), args.single
+    else:
+        site, single = book_site(_book_path(args.book), _config(args), _notice(args), args.title), True
+    return export(site, Path(args.out).expanduser(), single=single, force=args.force, output=args.math)
 
 
 def _cmd_serve(args) -> int:
@@ -129,11 +155,23 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("serve", help="serve a book (parsing it if stale), or the library of cached books")
     sp.add_argument("book", nargs="?", help="book directory or main .tex file; omit for the library")
     sp.add_argument("--out", help="cache directory to parse into and serve from (default ~/.texgraph/<book>/)")
+    sp.add_argument("--notice-file", metavar="FILE", help="HTML shown in the library footer (/api/site)")
     _serve_args(sp)
     sp.set_defaults(func=_cmd_serve)
     sp = sub.add_parser("demo", help="parse and serve the bundled sample book")
     _serve_args(sp)
     sp.set_defaults(func=_cmd_demo, out=None)
+    sp = sub.add_parser("export", help="write a static site (e.g. for GitHub Pages) of a book or a library")
+    sp.add_argument("book", nargs="?", help="book directory or main .tex file (or use --manifest)")
+    sp.add_argument("--manifest", metavar="FILE", help="site.toml listing the books (see demo/site.toml)")
+    sp.add_argument("--out", required=True, help="output directory (emptied first if it holds an export)")
+    sp.add_argument("--force", action="store_true", help="re-parse every book even if up to date")
+    sp.add_argument("--single", action="store_true",
+                    help="one-book layout (data/ at the root) for a manifest with a single book")
+    sp.add_argument("--notice-file", metavar="FILE", help="HTML footer for the library page (BOOK only)")
+    sp.add_argument("--title", help="site and book title (BOOK only; default: the book's \\title)")
+    _math_arg(sp)
+    sp.set_defaults(func=_cmd_export)
     sp = sub.add_parser("report", help="print the parse report summary")
     sp.add_argument("book")
     sp.add_argument("--limit", type=int, default=50)

@@ -9,6 +9,12 @@ a local interactive reader. Click any result and a side panel shows the full DAG
 depends on, all the way back to definitions, with statements on hover. Dependencies come only from
 the explicit `\ref`/`\cref`/`\eqref`/… commands in a result's statement or proof; nothing is inferred.
 
+**Live demo:** https://rubberducke825.github.io/texgraph/ is a library with Jiří Lebl's
+*Basic Analysis: Introduction to Real Analysis*, Volumes I and II, plus the bundled sample book.
+Lebl's book ([jirka.org/ra](https://www.jirka.org/ra/)) is rendered from
+[github.com/jirilebl/ra](https://github.com/jirilebl/ra) at commit `e21ec52` under its CC BY-SA 4.0 license
+(it is dual-licensed CC BY-SA 4.0 / CC BY-NC-SA 4.0). How the site is built: [demo/README.md](demo/README.md).
+
 ![texgraph: reader on the left, dependency DAG of Theorem 2.12 on the right](docs/screenshot.jpg)
 
 ## Features
@@ -50,11 +56,20 @@ and re-parses if anything changed.
 | `texgraph report BOOK` | print the last report |
 | `texgraph list` / `texgraph forget NAME` | manage cached books |
 | `texgraph demo` | serve the bundled sample book |
+| `texgraph export BOOK --out DIR` | write a static site of one book (any static host, e.g. GitHub Pages) |
+| `texgraph export --manifest site.toml --out DIR` | static site of a library of books ([demo/site.toml](demo/site.toml)) |
 
 Options for `parse` and `serve`: `--out DIR` (cache elsewhere), `--config FILE` (a `texgraph.toml`),
 `--math chtml|svg|client|none|auto` (`client` typesets in the browser and is the automatic fallback when
 `node` is missing). For `serve` and `demo`: `--port N` (default 9000), `--no-open`, `--host` (LAN; default
-loopback only).
+loopback only). `serve` also takes `--notice-file FILE` (HTML footer for the library page).
+
+`texgraph export` parses each book (cached under `~/.texgraph/.export/<name>/`) and writes the app,
+the data and an `api/` folder of JSON files, so the result works from any static file server. A
+manifest lists the books (`name`, `path`, optional `config` and `title`, paths relative to the
+manifest, `${VAR}` expanded) plus a site `title` and `notice_file`. `--single` uses the one-book
+layout for a one-book manifest; `--force` re-parses everything. The exit status is non-zero if any
+book fails. PDF figures are converted to SVG when `pdftocairo` (poppler) is installed.
 
 ## Configuring a book (`texgraph.toml`)
 
