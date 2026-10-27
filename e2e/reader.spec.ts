@@ -173,3 +173,20 @@ test('enumerate labels such as "(i)" are drawn by li::before from data-label', a
   expect(await li.evaluate((el) => getComputedStyle(el.parentElement!).listStyleType)).toBe('none');
   expect((await li.innerText()).trimStart().startsWith(label)).toBe(false);
 });
+
+test('hovering a cross-reference shows the target statement', async ({ page }) => {
+  const link = reader(page).locator('a.xref[data-node-id]:not([data-node-id=""]):not(.xref-unresolved)').first();
+  await link.scrollIntoViewIfNeeded();
+  const pop = page.getByTestId('popover');
+  await expect(pop).toHaveCount(0);
+  await link.hover();
+  await expect(pop).toBeVisible();
+  expect(((await pop.innerText()) ?? '').trim().length).toBeGreaterThan(10);
+  // The popover names the target result.
+  const id = (await link.getAttribute('data-node-id'))!;
+  const g = await loadGraph(page.request);
+  const n = g.g.nodes.find((x) => x.id === id)!;
+  await expect(pop.locator('.dag-popover-label')).toContainText(n.number);
+  await page.mouse.move(1, 1);
+  await expect(pop).toBeHidden();
+});

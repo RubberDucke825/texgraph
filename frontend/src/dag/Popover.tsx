@@ -6,11 +6,14 @@ import { typeClass } from './typeStyle'
 
 export interface PopoverTarget { id: string; rect: DOMRect }
 
+/** 'side': beside the anchor, left first (DAG nodes, panel on the right). 'below': under the anchor, above if it does not fit (reader links). */
+export type PopoverPlacement = 'side' | 'below'
+
 const GAP = 10
 const MARGIN = 8
 
-export function Popover({ graph, target, onEnter, onLeave }: {
-  graph: GraphIndex; target: PopoverTarget; onEnter(): void; onLeave(): void
+export function Popover({ graph, target, placement = 'side', onEnter, onLeave }: {
+  graph: GraphIndex; target: PopoverTarget; placement?: PopoverPlacement; onEnter(): void; onLeave(): void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
@@ -29,14 +32,22 @@ export function Popover({ graph, target, onEnter, onLeave }: {
     const { width, height } = el.getBoundingClientRect()
     const vw = window.innerWidth, vh = window.innerHeight
     const r = target.rect
-    // Prefer the left side of the node (the panel is on the right of the screen), flip if it does not fit.
-    let left = r.left - GAP - width
-    if (left < MARGIN) left = r.right + GAP
-    if (left + width > vw - MARGIN) left = Math.max(MARGIN, vw - MARGIN - width)
-    let top = r.top
-    if (top + height > vh - MARGIN) top = Math.max(MARGIN, vh - MARGIN - height)
-    setPos({ left, top })
-  }, [target, mathDone])
+    let left: number, top: number
+    if (placement === 'below') {
+      // Under the link, aligned with its left edge; above it when there is no room below.
+      left = Math.min(r.left, vw - MARGIN - width)
+      top = r.bottom + GAP
+      if (top + height > vh - MARGIN) top = r.top - GAP - height
+    } else {
+      // Prefer the left side of the node (the panel is on the right of the screen), flip if it does not fit.
+      left = r.left - GAP - width
+      if (left < MARGIN) left = r.right + GAP
+      if (left + width > vw - MARGIN) left = vw - MARGIN - width
+      top = r.top
+      if (top + height > vh - MARGIN) top = vh - MARGIN - height
+    }
+    setPos({ left: Math.max(MARGIN, left), top: Math.max(MARGIN, top) })
+  }, [target, placement, mathDone])
 
   if (!n) return null
   return createPortal(

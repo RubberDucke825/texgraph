@@ -1,9 +1,12 @@
-import { memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Popover, type PopoverTarget } from '../dag/Popover'
 import { dataBase } from '../data/loadGraph'
 import { needsClientMath, typesetVisible } from '../math/typeset'
 import { useSession, type ReadingAnchor } from '../state/session'
 
 const FLASH_MS = 1500
+const HOVER_SHOW_MS = 300   // pointer rest on a cross-reference before its statement appears
+const HOVER_HIDE_MS = 150   // grace period to move the pointer from the link into the popover
 const XLINK = 'http://www.w3.org/1999/xlink'
 
 interface Props {
@@ -167,6 +170,59 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
     })
   }, [])
 
+  // Pointer rest (or keyboard focus) on a cross-reference to a result shows that result's statement in the DAG's
+  // popover, under the link. Hidden on leave, scroll, click (the click re-roots the DAG) and Escape; it stays while
+  // the pointer is over the popover itself.
+  const graph = useSession((s) => s.graph)
+  const [hover, setHover] = useState<PopoverTarget | null>(null)
+  const showT = useRef(0)
+  const hideT = useRef(0)
+  const hideNow = useCallback(() => { clearTimeout(showT.current); clearTimeout(hideT.current); setHover(null) }, [])
+  const keepOpen = useCallback(() => clearTimeout(hideT.current), [])
+  useEffect(() => {
+    const scroller = scrollRef.current!
+    const root = rootRef.current!
+    const linkOf = (t: EventTarget | null): HTMLElement | null => {
+      const a = t instanceof Element ? t.closest<HTMLElement>('a.xref[data-node-id]') : null
+      return a && root.contains(a) && a.dataset.nodeId && !a.classList.contains('xref-unresolved') ? a : null
+    }
+    const leavesLink = (a: HTMLElement, e: MouseEvent | FocusEvent) =>
+      !(e.relatedTarget instanceof Node && a.contains(e.relatedTarget))
+    const show = (a: HTMLElement, delay: number) => {
+      clearTimeout(showT.current)
+      clearTimeout(hideT.current)
+      const id = a.dataset.nodeId!
+      showT.current = window.setTimeout(() => setHover({ id, rect: a.getBoundingClientRect() }), delay)
+    }
+    const onOver = (e: MouseEvent) => { const a = linkOf(e.target); if (a && leavesLink(a, e)) show(a, HOVER_SHOW_MS) }
+    const onOut = (e: MouseEvent) => {
+      const a = linkOf(e.target)
+      if (!a || !leavesLink(a, e)) return
+      clearTimeout(showT.current)
+      hideT.current = window.setTimeout(() => setHover(null), HOVER_HIDE_MS)
+    }
+    const onFocusIn = (e: FocusEvent) => { const a = linkOf(e.target); if (a) show(a, 0) }
+    const onFocusOut = (e: FocusEvent) => { if (linkOf(e.target)) hideNow() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') hideNow() }
+    scroller.addEventListener('mouseover', onOver)
+    scroller.addEventListener('mouseout', onOut)
+    scroller.addEventListener('focusin', onFocusIn)
+    scroller.addEventListener('focusout', onFocusOut)
+    scroller.addEventListener('scroll', hideNow, { passive: true })
+    scroller.addEventListener('click', hideNow)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      hideNow()
+      scroller.removeEventListener('mouseover', onOver)
+      scroller.removeEventListener('mouseout', onOut)
+      scroller.removeEventListener('focusin', onFocusIn)
+      scroller.removeEventListener('focusout', onFocusOut)
+      scroller.removeEventListener('scroll', hideNow)
+      scroller.removeEventListener('click', hideNow)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [hideNow])
+
   // Reader → store: clicks, delegated on the scroll container.
   useEffect(() => {
     const scroller = scrollRef.current!
@@ -233,9 +289,14 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
   }, [])
 
   return (
-    <div className="reader" data-testid="reader" ref={scrollRef}>
-      <div className="book-root" ref={rootRef} />
-    </div>
+    <>
+      <div className="reader" data-testid="reader" ref={scrollRef}>
+        <div className="book-root" ref={rootRef} />
+      </div>
+      {hover && graph ? (
+        <Popover graph={graph} target={hover} placement="below" onEnter={keepOpen} onLeave={hideNow} />
+      ) : null}
+    </>
   )
 })
 
