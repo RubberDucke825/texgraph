@@ -38,6 +38,17 @@ jobs:
       - run: uv sync
       - name: Export
         run: uv run texgraph export --manifest demo/site.toml --out site
+      # a second book exported locally (its source is not in the repo), shipped as the
+      # quantbook-site.tar.gz asset of the quantbook-site release; skipped if absent
+      - name: Add the prebuilt quantbook export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download quantbook-site -p quantbook-site.tar.gz -D "$RUNNER_TEMP" || { echo "no prebuilt quantbook, skipping"; exit 0; }
+          tar -xzf "$RUNNER_TEMP/quantbook-site.tar.gz" -C site/book
+          jq --slurpfile b site/book/quantbook/library-entry.json '. + $b' site/api/books > "$RUNNER_TEMP/books"
+          mv "$RUNNER_TEMP/books" site/api/books
+          rm site/book/quantbook/library-entry.json
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
