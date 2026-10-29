@@ -48,7 +48,7 @@ function getElk(lane: Lane): Promise<Elk> {
 
 /**
  * Warm the user-facing ELK worker (its JIT keeps improving for several runs) so the first real
- * layout is fast. Called when the DAG module is imported, i.e. at app start. Each run is small and
+ * layout is fast. Called once the first graph is loaded and the browser is idle. Each run is small and
  * waits until no user request is in flight, so a click never queues behind more than one run.
  */
 export function warmElk(): void {

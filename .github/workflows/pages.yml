@@ -49,6 +49,9 @@ jobs:
           jq --slurpfile b site/book/quantbook/library-entry.json '. + $b' site/api/books > "$RUNNER_TEMP/books"
           mv "$RUNNER_TEMP/books" site/api/books
           rm site/book/quantbook/library-entry.json
+          # the tarball's copy of the app may predate this build: serve the book with the app just exported
+          rm -rf site/book/quantbook/assets site/book/quantbook/mathjax-fonts
+          cp -R site/index.html site/assets site/mathjax-fonts site/book/quantbook/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

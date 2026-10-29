@@ -120,11 +120,19 @@ def _needs_reparse(out: Path, spec: BookSpec) -> bool:
     return False
 
 
+STATIC_META = '<meta name="texgraph-static" content="1">'
+
+
 def _copy_app(dest: Path) -> None:
     if not (FRONTEND_DIST / "index.html").is_file():
         raise BookError(f"built frontend not found at {FRONTEND_DIST}: run `cd frontend && npm run build`")
     shutil.copytree(FRONTEND_DIST, dest, dirs_exist_ok=True,
                     ignore=lambda d, names: ["data"] if Path(d) == FRONTEND_DIST else [])
+    # Mark the copy static: with no server behind it, the app skips its /status round trip.
+    index = dest / "index.html"
+    html = index.read_text(encoding="utf-8")
+    if STATIC_META not in html:
+        index.write_text(html.replace("</head>", f"  {STATIC_META}\n  </head>", 1), encoding="utf-8")
 
 
 def _write_json(path: Path, obj) -> None:

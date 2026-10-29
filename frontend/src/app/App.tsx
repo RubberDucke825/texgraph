@@ -18,9 +18,12 @@ type Load =
 
 const isLibraryPath = (pathname = location.pathname) => /\/library\/?$/.test(pathname)
 
+// `texgraph export` adds this meta to its copies of the app: a static site has no server to ask about changes.
+const isStatic = !!document.querySelector('meta[name="texgraph-static"]')
+
 /**
  * GET <api>/status once: lets the server re-parse a stale book before we fetch its data. Failures are ignored (dev
- * has no backend; a static site has no status file, so 404 or a non-JSON body is normal).
+ * has no backend, so 404 or a non-JSON body is normal). Skipped on a static export.
  */
 async function checkStatus(): Promise<void> {
   const book = bookName()
@@ -156,7 +159,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
   const panelOpen = useSession((s) => s.panelOpen)
   const closePanel = useSession((s) => s.closePanel)
 
-  const [load, setLoad] = useState<Load>({ state: 'loading', step: 'Checking for changes…' })
+  const [load, setLoad] = useState<Load>({ state: 'loading', step: isStatic ? 'Loading book…' : 'Checking for changes…' })
   const [report, setReport] = useState<ParseReport | null>(null)
   const [proofsCollapsed, setProofsCollapsed] = useState(() => readLS(LS_PROOFS_COLLAPSED) === 'true')
   const [readerApi, setReaderApi] = useState<ReaderApi | null>(null)
@@ -168,9 +171,11 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      await checkStatus()
-      if (cancelled) return
-      setLoad({ state: 'loading', step: 'Loading book…' })
+      if (!isStatic) {
+        await checkStatus()
+        if (cancelled) return
+        setLoad({ state: 'loading', step: 'Loading book…' })
+      }
       try {
         const [g, html] = await Promise.all([loadGraph(), loadBookHtml(), mathFontsReady()])
         if (cancelled) return

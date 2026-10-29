@@ -25,9 +25,20 @@ declare global { interface Window { __texgraph?: { lastLayoutMs: number } & Reco
 // The hash sync must run even while the panel is closed (reload with #node=… reopens it), so it
 // is installed when this module is first imported, not only when DagPanel mounts.
 installUrlSync()
-warmElk()
-// Once the book's graph is loaded, precompute default layouts in the ELK worker.
-const startPrefetch = (g: GraphIndex | null) => { if (g) setTimeout(() => prefetchLayouts(g), 0) }
+// Once the book's graph is loaded (together with book.html, so the reader is mounting), warm ELK and
+// precompute default layouts in its worker, but only once the browser is idle: the worker's 1.5 MB
+// chunk would otherwise compete with the reader's first paint. A click before then boots ELK on demand.
+const whenIdle = (cb: () => void) =>
+  typeof requestIdleCallback === 'function' ? requestIdleCallback(cb, { timeout: 5000 }) : setTimeout(cb, 1500)
+let warmed = false
+const startPrefetch = (g: GraphIndex | null) => {
+  if (!g) return
+  whenIdle(() => {
+    if (useSession.getState().graph !== g) return   // replaced meanwhile; the new graph has its own run
+    if (!warmed) { warmed = true; warmElk() }
+    prefetchLayouts(g)
+  })
+}
 startPrefetch(useSession.getState().graph)
 useSession.subscribe((s, p) => { if (s.graph !== p.graph) startPrefetch(s.graph) })
 

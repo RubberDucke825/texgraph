@@ -55,6 +55,7 @@ def test_export_manifest_two_books(tmp_path, monkeypatch):
     assert not (out / "data" / "graph.json").exists() and not (out / "library.html").exists()
     for page_dir in (out, out / "book" / "one", out / "book" / "two"):
         assert (page_dir / "index.html").is_file() and (page_dir / "mathjax-fonts").is_dir()
+        assert (page_dir / "index.html").read_text().count('<meta name="texgraph-static"') == 1
         assert any((page_dir / "assets").glob("index-*.js"))
         assert not (page_dir / "api" / "status").exists()
     books = json.loads((out / "api" / "books").read_text())
@@ -92,6 +93,7 @@ def test_export_single_book_cli(tmp_path, capsys):
     assert re.search(r"sample-book\s+49\s+\d+\s+0\s+\d+\s+parsed", printed)
     assert (out / "data" / "graph.json").is_file() and not (out / "book").exists()
     assert (out / "library.html").read_text() == (out / "index.html").read_text()
+    assert '<meta name="texgraph-static" content="1">' in (out / "index.html").read_text()
     books = json.loads((out / "api" / "books").read_text())
     assert len(books) == 1 and books[0]["url"] == "./"
     site = json.loads((out / "api" / "site").read_text())
