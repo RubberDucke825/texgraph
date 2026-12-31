@@ -7,7 +7,6 @@ These tests only use the CLI contract (CONTRACT.md 6) and the output files
 
 Environment overrides:
     TEXGRAPH_CMD        command prefix instead of "uv run --project <repo> texgraph"
-    TEXGRAPH_QUANTBOOK  path of the QuantBook folder; test_quantbook.py skips when unset
 """
 from __future__ import annotations
 
@@ -28,7 +27,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 CORPUS = REPO / "tests" / "corpus"
 SCHEMA = REPO / "schema" / "graph.schema.json"
-QUANTBOOK: Path | None = Path(os.environ["TEXGRAPH_QUANTBOOK"]).expanduser() if os.environ.get("TEXGRAPH_QUANTBOOK") else None
 
 
 # --------------------------------------------------------------------------- CLI

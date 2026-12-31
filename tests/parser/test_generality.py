@@ -1,4 +1,4 @@
-"""The parser must not depend on QuantBook: other classes, counters, ref styles, file layouts."""
+"""The parser must not depend on any one book: other classes, counters, ref styles, file layouts."""
 import pytest
 
 from conftest import nodes_by_id, xrefs
@@ -96,12 +96,12 @@ See \ref{md:a}.
 
 
 def test_no_book_specific_names_in_package():
-    """Nothing QuantBook-specific (env names, label prefixes, titles) may be hardcoded."""
+    """Nothing specific to one book (env names, label prefixes, titles) may be hardcoded."""
     from pathlib import Path
     import texgraph
     pkg = Path(texgraph.__file__).parent
     text = "\n".join(p.read_text() for p in pkg.rglob("*.py")) + (pkg / "prerender" / "prerender.mjs").read_text()
-    for needle in ("intuition", "pitfall", "Quant Lens", "mt-", "QuantBook", "measure-theory"):
+    for needle in ("intuition", "pitfall", "Quant Lens", "mt-", "measure-theory"):
         assert needle not in text, needle
 
 

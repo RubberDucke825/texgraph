@@ -10,26 +10,13 @@
 # Built-in checks (generic, safe to publish):
 #   - home-directory paths (/Users/<name>/, /home/<name>/) and Desktop/School
 #   - personal-looking e-mail addresses (gmail, outlook, ...)
-#   - "QuantBook" outside the files listed in QUANTBOOK_ALLOWED
-#   - the private book's title in the committed dev mock frontend/public/data/book.html
-# Private checks (your name, e-mail, ...): one extended regex per line, matched
+# Private checks (your name, e-mail, private book titles, ...): one extended regex per line, matched
 # case-insensitively, in the file named by $TEXGRAPH_PRIVATE_PATTERNS, default
 # .git/info/private-patterns. That file lives inside .git and is never pushed.
 set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 2
 
-# Files allowed to mention QuantBook: docs, and the tests that read TEXGRAPH_QUANTBOOK.
-QUANTBOOK_ALLOWED='
-docs/
-tests/acceptance/conftest.py
-tests/acceptance/oracle.py
-tests/acceptance/test_quantbook.py
-tests/parser/test_quantbook.py
-tests/parser/test_generality.py
-'
-MOCK=frontend/public/data/book.html
-MOCK_FORBIDDEN='Measure-Theoretic Probability'
 PRIVATE=${TEXGRAPH_PRIVATE_PATTERNS:-$(git rev-parse --git-dir)/info/private-patterns}
 
 tmp=$(mktemp -d) || exit 2
@@ -68,13 +55,6 @@ scan() {
 
 scan 'home-directory path' -E '(/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|Desktop/School)'
 scan 'personal e-mail address' -Ei '[A-Za-z0-9._%+-]+@(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|me|qq|163)\.com'
-scan 'QuantBook outside the allowed files' -E 'QuantBook' "$QUANTBOOK_ALLOWED"
-
-if [ -f "$MOCK" ] && grep -q -F "$MOCK_FORBIDDEN" "$MOCK"; then
-  fail=1
-  printf '\n== %s is a parse of the private book (contains "%s"); regenerate it from examples/sample-book\n' \
-    "$MOCK" "$MOCK_FORBIDDEN"
-fi
 
 if [ -f "$PRIVATE" ]; then
   while IFS= read -r re || [ -n "$re" ]; do

@@ -40,7 +40,6 @@ jobs:
       - run: uv sync
       - name: Fetch the Stacks Project corpus (pinned commit, SHA-256 checked)
         run: uv run python tests/corpus/stacks/fetch.py
-      # TEXGRAPH_QUANTBOOK is unset, so the private-book tests skip
       - run: uv run pytest tests/parser tests/acceptance -q -rs
 
   frontend:

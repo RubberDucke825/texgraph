@@ -23,7 +23,7 @@ Use `uv run python -m pytest` if `.venv/bin/pytest` complains about its interpre
 
 - `texgraph/_static/` and `texgraph/prerender/` are committed build output. After any change under `frontend/`, run the build and commit its output with the change; CI fails on a stale build. Don't edit those folders by hand.
 - A parser change comes with a unit test or a corpus case. Corpus text must be redistributable; third-party material comes only through a hashed `fetch.py`.
-- Tests against the private book read its path from `TEXGRAPH_QUANTBOOK` and skip when it is unset. CI never sets it.
+- Tests against the private book live in `tests/private/`, which is ignored through `.git/info/exclude`.
 - Ports 9000 (server) and 9001 (Vite, strict) are this project's.
 
 ## Hard rules

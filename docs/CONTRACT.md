@@ -2,14 +2,14 @@
 
 This document was the shared contract between the parallel coding agents that built texgraph ("Agent A/B/C/D",
 "orchestrator"). It remains the reference for the data files, JSON schema, DOM conventions, CLI and server routes.
-Sections about agent ownership are historical. "QuantBook" is the private primary test book (not included).
+Sections about agent ownership are historical. "The test book" is a private book used as the primary test input (not included).
 
 Fixed by the orchestrator on 2026-10-23. Agents implement against this; if something here is
 impossible, say so in your report instead of silently changing it.
 
 ## 0. Ground rules
 
-- **`$TEXGRAPH_QUANTBOOK (the primary private test book)` is read-only.** Never create, modify or move anything
+- **The test book is read-only.** Never create, modify or move anything
   inside it (no `.aux`, no `_minted`, nothing). Any compile goes to a directory under `~/.texgraph/` or the
   scratchpad.
 - Repo root: `<repo root>`. Each agent only writes inside its own directories (below).
@@ -27,7 +27,7 @@ LaTeX-DAG/
   pyproject.toml                    (orchestrator skeleton; Agent A may add deps)
   texgraph/                         (Agent A)  Python package: parser, prerender driver, CLI, server
     cli.py  server.py  parser/...  prerender/prerender.mjs
-  tests/parser/                     (Agent A)  pytest for the parser, run against QuantBook + tests/corpus
+  tests/parser/                     (Agent A)  pytest for the parser, run against the test book + tests/corpus
   tests/corpus/                     (Agent D)  hand-written .tex edge cases + expected.json per case
   tests/corpus/stacks/              (Agent D)  one Stacks Project chapter (downloaded once)
   e2e/                              (Agent D)  Playwright (Node) end-to-end tests, own package.json
@@ -63,8 +63,8 @@ In Vite dev these come from `frontend/public/data/` (mock). In `texgraph serve` 
 {
   "schema_version": 1,
   "book": {
-    "name": "QuantBook",                       // cache dir basename
-    "path": "/path/to/QuantBook",
+    "name": "MyBook",                          // cache dir basename
+    "path": "/path/to/MyBook",
     "main_file": "main.tex",
     "title": "Title TBD",
     "parsed_at": "2026-10-23T18:00:00Z",
@@ -131,13 +131,13 @@ the UI must not hang on them.
 ## 4. book.html anchor conventions
 
 Fragment, UTF-8, no scripts. Math is pre-rendered MathJax **CHTML** (`<mjx-container class="MathJax" jax="CHTML" [display="true"]>`;
-SVG was 20 MB for QuantBook vs 4.8 MB for CHTML). The woff fonts live in the cache dir and are served at `/data/fonts/`;
+SVG was 20 MB for the test book vs 4.8 MB for CHTML). The woff fonts live in the cache dir and are served at `/data/fonts/`;
 `/data/mathjax.css` references them. `--math svg|chtml|none` on the CLI overrides.
 Every `\label` becomes an `id` somewhere. Structure:
 
 ```html
 <article class="book">
-  <h1 class="chapter" id="ch:measure" data-number="1">Measure-Theoretic Probability</h1>   <!-- \chapter* has no data-number -->
+  <h1 class="chapter" id="ch:sequences" data-number="1">Sequences and Limits</h1>   <!-- \chapter* has no data-number -->
   <h2 class="section" id="sec:mt-spaces" data-number="1.1">Measure Spaces</h2>
   <h3 class="subsection" id="auto-sub-3" data-number="1.1.1">Generated σ-algebras</h3>
   <p>…prose…</p>
@@ -225,13 +225,13 @@ typeset CHTML back into book.html and the node fields; emits `mathjax.css` and c
 missing: warn, keep TeX in `<span class="math">`.
 
 ## 7. Acceptance criteria (verbatim from the brief)
-- On QuantBook, ≥95% of reference commands resolve to a node; every unresolved one in the report with file+line.
-- Every theorem-like environment in QuantBook renders with readable math.
+- On the test book, ≥95% of reference commands resolve to a node; every unresolved one in the report with file+line.
+- Every theorem-like environment in the test book renders with readable math.
 - Clicking any result renders its full ancestry DAG in < 500 ms.
 - After navigating 5+ nodes, "Back to original" restores both DAG root and exact reader scroll position.
 - Panel width adjustable, persists across reloads.
 - No single malformed environment prevents the rest of the book from loading.
-- No files inside the QuantBook folder are created or modified.
+- No files inside the test book folder are created or modified.
 
 ## 8. DOM test ids (B and C must set these; D's Playwright tests rely on them)
 
@@ -316,7 +316,7 @@ token file (import it before everything else). `reader.css` replaces `global.css
 `.dag-edge-back`, `.dag-node-pinned`) are listed at the top of panel.css. Custom type colours are
 `oklch(var(--dyn-l) var(--dyn-c) <hue>)`; `injectTypeColors` emits `--result-color` in that form.
 
-**Tests**: QuantBook-specific tests read the book path from `TEXGRAPH_QUANTBOOK` and skip when unset. CI runs on the
+**Tests**: Tests against the test book are kept out of the repository. CI runs on the
 corpus and `examples/sample-book` only. `tools/check_public.sh` greps the tree for private strings before any push.
 
 ## 11. Static export (2026-10-24)

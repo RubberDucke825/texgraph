@@ -43,9 +43,6 @@ uv run texgraph serve examples/sample-book --no-open --port 9000     # terminal 
 cd e2e && BASE_URL=http://127.0.0.1:9000 npx playwright test         # terminal 2
 ```
 
-Some tests run against a private book that is not in the repository. They read its path
-from `TEXGRAPH_QUANTBOOK` and skip when it is unset; CI never sets it.
-
 ## Where things live
 
 | Path | What |
