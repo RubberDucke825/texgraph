@@ -4,7 +4,7 @@ import type { GraphIndex } from '../data/loadGraph'
 import { Popover, type PopoverTarget } from '../dag/Popover'
 import { typesetIn } from '../dag/math'
 import { assignTypeHues, legendTypes, typeClass } from '../dag/typeStyle'
-import { useSession } from '../state/session'
+import { useSession, type StudyView } from '../state/session'
 import { buildStudy, placeDots, type Dot, type Entry, type Sort, type Study } from './study'
 
 const HOVER_MS = 120
@@ -22,15 +22,15 @@ const curve = (a: Dot, b: Dot, most: number) => {
   return `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
 }
 
-export function BookMap({ graph, learn: start, onClose }: { graph: GraphIndex; learn: string | null; onClose(): void }) {
+export function BookMap({ graph, from }: { graph: GraphIndex; from: StudyView }) {
   assignTypeHues(graph)
   const study = useMemo(() => buildStudy(graph), [graph])
   const types = useMemo(() => legendTypes(graph), [graph])
-  const [only, setOnly] = useState<ReadonlySet<string>>(new Set())
-  const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<Sort>('links')
-  const [goal, setGoal] = useState(start)
-  const [picked, setPicked] = useState(() => (start ? study.pathTo(start)[0].id : null))
+  const [only, setOnly] = useState<ReadonlySet<string>>(new Set(from.only))
+  const [query, setQuery] = useState(from.query)
+  const [sort, setSort] = useState<Sort>(from.sort)
+  const [goal, setGoal] = useState(from.learn)
+  const [picked, setPicked] = useState(() => from.picked ?? (from.learn ? study.pathTo(from.learn)[0].id : null))
 
   const list = useMemo(() => {
     const base = goal ? study.pathTo(goal) : query.trim() ? study.search(query) : study.ordered(sort)
@@ -60,7 +60,7 @@ export function BookMap({ graph, learn: start, onClose }: { graph: GraphIndex; l
   })
   const search = (text: string) => { setQuery(text); setGoal(null) }
   const learnFor = (id: string) => { setGoal(id); setQuery(''); setOnly(new Set()); setPicked(study.pathTo(id)[0].id) }
-  const read = (id: string) => { onClose(); useSession.getState().jumpTo(id) }
+  const read = (id: string) => useSession.getState().jumpTo(id, { map: { learn: goal, picked, only: [...only], query, sort } })
   const openGraph = (id: string) => {
     read(id)
     useSession.getState().restore({
@@ -74,7 +74,7 @@ export function BookMap({ graph, learn: start, onClose }: { graph: GraphIndex; l
       <DotField graph={graph} study={study} shown={list} picked={picked} goal={goal} onPick={setPicked} />
       <div className="dag-root map-side">
         <div className="map-query">
-          <input type="search" autoFocus data-testid="map-search" value={query} placeholder="Search in plain words, e.g. continuous on a compact set"
+          <input type="search" autoFocus={!from.learn && !from.picked} data-testid="map-search" value={query} placeholder="Search in plain words, e.g. continuous on a compact set"
             aria-label="Search results" onChange={(e) => search(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) setPicked(list[0].id) }} />
           <div className="map-chips" role="group" aria-label="Show only">

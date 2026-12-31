@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { GraphIndex } from '../data/loadGraph'
+import type { Sort } from '../map/study'
 
 export type Mode = 'deps' | 'usedby'
 
@@ -9,6 +10,14 @@ export type Mode = 'deps' | 'usedby'
  * neither), and `off` = that block's top minus the reader's top, in px (≤ 0 when the block starts above the fold).
  */
 export interface ReadingAnchor { id: string; off: number }
+
+export interface StudyView { learn: string | null; picked: string | null; only: string[]; query: string; sort: Sort }
+
+export interface Spot { top: number; anchor: ReadingAnchor | null }
+
+export interface Place extends Spot { id: string | null; session: SessionSnapshot; map: StudyView | null }
+
+export interface JumpFrom { id?: string | null; anchor?: ReadingAnchor | null; map?: StudyView }
 
 export interface SessionSnapshot {
   selectedId: string | null
@@ -25,6 +34,10 @@ export interface SessionSnapshot {
 
 export interface SessionState extends SessionSnapshot {
   graph: GraphIndex | null
+  map: StudyView | null
+  graphDepth: { key: string; depth: number } | null
+  places: Place[]
+  locate: ((id: string | null) => Spot) | null
   jumpRequest: { id: string; nonce: number } | null
   /** B scrolls the reader to `anchor` (else `top`) whenever this changes (set by backToOrigin / restore). */
   scrollRestore: { top: number; anchor?: ReadingAnchor | null; nonce: number } | null
@@ -40,8 +53,13 @@ export interface SessionState extends SessionSnapshot {
   backToOrigin(): void
   setMode(m: Mode): void
   pin(id: string | null): void
-  /** Ask the reader to scroll to + flash a block. Does not change selection. */
-  jumpTo(id: string): void
+  /** Ask the reader to scroll to + flash a block. Keeps the selection and remembers the place it leaves. */
+  jumpTo(id: string, from?: JumpFrom): void
+  returnTo(index?: number, session?: Partial<SessionSnapshot>): void
+  forgetPlaces(from?: number): void
+  openMap(learn: string | null): void
+  closeMap(): void
+  setGraphDepth(key: string, depth: number): void
   closePanel(): void
   openGraph(): void
   closeGraph(): void
@@ -60,6 +78,10 @@ export const useSession = create<SessionState>((set, get) => ({
   pinnedId: null,
   panelOpen: false,
   graphOpen: false,
+  map: null,
+  graphDepth: null,
+  places: [],
+  locate: null,
   jumpRequest: null,
   scrollRestore: null,
 
@@ -91,9 +113,23 @@ export const useSession = create<SessionState>((set, get) => ({
   },
   setMode: (mode) => set({ mode }),
   pin: (pinnedId) => set({ pinnedId }),
-  jumpTo: (id) => set((s) => ({ graphOpen: false, jumpRequest: { id, nonce: (s.jumpRequest?.nonce ?? 0) + 1 } })),
+  jumpTo: (id, from = {}) => set((s) => ({
+    graphOpen: false, map: null, places: leaving(s, from), jumpRequest: { id, nonce: (s.jumpRequest?.nonce ?? 0) + 1 },
+  })),
+  returnTo: (index = get().places.length - 1, session) => set((s) => {
+    const place = s.places[index]
+    if (!place) return s
+    return {
+      ...(session ?? place.session), places: s.places.slice(0, index), map: place.map,
+      scrollRestore: { top: place.top, anchor: place.anchor, nonce: (s.scrollRestore?.nonce ?? 0) + 1 },
+    }
+  }),
+  forgetPlaces: (from = 0) => set((s) => ({ places: s.places.slice(0, from) })),
+  openMap: (learn) => set({ map: { learn, picked: null, only: [], query: '', sort: 'links' } }),
+  closeMap: () => set({ map: null }),
+  setGraphDepth: (key, depth) => set({ graphDepth: { key, depth } }),
   closePanel: () => set({ panelOpen: false, graphOpen: false }),
-  openGraph: () => set({ graphOpen: true, pinnedId: null }),
+  openGraph: () => set({ graphOpen: true, graphDepth: null, pinnedId: null }),
   closeGraph: () => set({ graphOpen: false, pinnedId: null }),
   restore: (s) =>
     set((prev) => {
@@ -104,6 +140,16 @@ export const useSession = create<SessionState>((set, get) => ({
         : s
     }),
 }))
+
+function leaving(s: SessionState, from: JumpFrom): Place[] {
+  const id = from.id !== undefined ? from.id : s.panelOpen ? s.originId : null
+  const spot = s.locate?.(id) ?? { top: 0, anchor: null }
+  const place: Place = { ...spot, anchor: from.anchor ?? spot.anchor, id, session: snapshot(s), map: from.map ?? null }
+  const last = s.places[s.places.length - 1]
+  const sameView = !!last && !!last.map === !!place.map && !!last.session.graphOpen === !!s.graphOpen
+  if (!sameView || last.id !== id || (!id && !place.map)) return [...s.places, place]
+  return [...s.places.slice(0, -1), { ...place, top: last.top, anchor: from.anchor ?? last.anchor }]
+}
 
 /** Snapshot of the navigable state, for URL sync and tests. */
 export function snapshot(s: SessionState): SessionSnapshot {

@@ -24,12 +24,12 @@ function groupsOf(graph: GraphIndex, id: string, mode: Mode): Group[] {
   ].filter((g) => g.ids.length)
 }
 
-export function Notes({ onLearn }: { onLearn(id: string): void }) {
+export function Notes() {
   const graph = useSession((s) => s.graph)
   const id = useSession((s) => s.selectedId)
   const mode = useSession((s) => s.mode)
   const trail = useSession((s) => s.trail)
-  const { setMode, goToCrumb, reroot, openGraph } = useSession.getState()
+  const { setMode, goToCrumb, reroot, openGraph, openMap } = useSession.getState()
   const ref = useRef<HTMLDivElement>(null)
   const groups = useMemo(() => (graph && id ? groupsOf(graph, id, mode) : []), [graph, id, mode])
   useEffect(() => {
@@ -90,7 +90,7 @@ export function Notes({ onLearn }: { onLearn(id: string): void }) {
       {needs ? (
         <footer>
           <button type="button" data-testid="notes-graph" onClick={openGraph}>See as graph</button>
-          <button type="button" data-testid="notes-learn" onClick={() => onLearn(id)}>Learn it step by step ({needs + 1})</button>
+          <button type="button" data-testid="notes-learn" onClick={() => openMap(id)}>Learn it step by step ({needs + 1})</button>
         </footer>
       ) : graph.dependents(id).length ? (
         <footer><button type="button" data-testid="notes-graph" onClick={openGraph}>See as graph</button></footer>

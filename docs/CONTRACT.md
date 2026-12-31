@@ -244,6 +244,7 @@ missing: warn, keep TeX in `<span class="math">`.
 | `note-item` | one result listed in the notes (carries `data-node-id`); opens in place | B |
 | `notes-deps`, `notes-usedby`, `notes-graph`, `notes-learn`, `notes-back` | controls in the notes | B |
 | `dag-panel` | the full-width graph view (absent from DOM when closed) | B wraps C |
+| `return`, `return-dismiss` | in the reader after a jump (absent otherwise): back to the place it left, or stay | B |
 | `map-toggle`, `display-menu` | header buttons: the study map; the menu that holds the two toggles below | B |
 | `theme-toggle`, `proofs-toggle` | header buttons | B |
 | `proof-toggle` | per-proof collapse button (inside each `.proof`) | B |

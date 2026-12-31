@@ -191,9 +191,9 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
   const [tocOpen, setTocOpen] = useState(initialTocOpen)
   const graphOpen = useSession((s) => s.graphOpen)
   const closeGraph = useSession((s) => s.closeGraph)
-  const [map, setMap] = useState<{ learn: string | null } | null>(null)
-  const closeMap = useCallback(() => setMap(null), [])
-  const learn = useCallback((id: string) => setMap({ learn: id }), [])
+  const map = useSession((s) => s.map)
+  const openMap = useSession((s) => s.openMap)
+  const closeMap = useSession((s) => s.closeMap)
   const narrow = useMedia(NARROW)
 
   useMathJaxCss()
@@ -264,7 +264,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
         <a className="app-library-link" href={bookName() ? siteRoot() : `${pageDir()}library`} data-testid="library-link">Library</a>
         <div className="app-actions">
           {load.state === 'ready' && (
-            <button data-testid="map-toggle" aria-pressed={!!map} onClick={() => setMap(map ? null : { learn: null })}>
+            <button data-testid="map-toggle" aria-pressed={!!map} onClick={() => (map ? closeMap() : openMap(null))}>
               {map ? 'Back to text' : 'Study map'}
             </button>
           )}
@@ -306,7 +306,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
                 <Reader html={load.html} proofsCollapsed={proofsCollapsed} onReady={setReaderApi} />
               </>
             }
-            right={<Notes onLearn={learn} />}
+            right={<Notes />}
           />
           {graphOpen ? (
             <div className="graph-view" data-testid="dag-panel">
@@ -314,7 +314,7 @@ function BookApp({ theme, toggleTheme, onNoBook }: ThemeProps & { onNoBook(): vo
               <DagPanel />
             </div>
           ) : null}
-          {map && graph ? <BookMap key={map.learn} graph={graph} learn={map.learn} onClose={closeMap} /> : null}
+          {map && graph ? <BookMap graph={graph} from={map} /> : null}
         </div>
       )}
     </div>

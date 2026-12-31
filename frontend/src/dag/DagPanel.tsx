@@ -109,7 +109,7 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
   const allDepths = useMemo(() => bfsDepths(graph, root, mode), [graph, root, mode])
   const maxDepth = useMemo(() => { let m = 0; for (const d of allDepths.values()) if (d > m) m = d; return m }, [allDepths])
   const rootKey = `${root}|${mode}`
-  const [depthPick, setDepthPick] = useState<{ key: string; depth: number } | null>(null)
+  const depthPick = useSession((s) => s.graphDepth)
   const depth = Math.min(depthPick && depthPick.key === rootKey ? depthPick.depth : OPENING_DEPTH, maxDepth)
   const layoutKey = layoutKeyOf(root, mode, depth)
 
@@ -266,7 +266,7 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
     return () => ro.disconnect()
   }, [rf, mode])
 
-  const onDepth = useCallback((d: number) => { navStart = performance.now(); setDepthPick({ key: rootKey, depth: d }) }, [rootKey])
+  const onDepth = useCallback((d: number) => { navStart = performance.now(); useSession.getState().setGraphDepth(rootKey, d) }, [rootKey])
   const onFit = useCallback(() => {
     const el = canvasRef.current
     if (!shown || !el || !el.clientWidth) { rf.fitView({ ...FIT, duration: 200 }); return }

@@ -114,7 +114,8 @@ Declarations found in the book always apply; the config adds to or overrides the
   to start again from it.
 - **Learn it step by step** lists everything the result needs, earliest first; the arrow keys move through it.
 
-Escape goes back one level at a time, and the browser's back and forward buttons work too.
+Whenever you jump somewhere, a "Back to Theorem …" button returns you to the exact place you left, with the same notes,
+graph or study step open; the browser's back button does the same. Escape closes the graph, then the notes.
 
 ## Known limits
 

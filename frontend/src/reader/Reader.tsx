@@ -2,7 +2,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 
 import { Popover, type PopoverTarget } from '../dag/Popover'
 import { dataBase } from '../data/loadGraph'
 import { needsClientMath, typesetVisible } from '../math/typeset'
-import { useSession, type ReadingAnchor } from '../state/session'
+import { useSession, type ReadingAnchor, type Spot } from '../state/session'
+import { Return } from './Return'
 
 const FLASH_MS = 1500
 const PICKED_ROOM = 120
@@ -94,7 +95,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
     let recordRaf = 0
     let putRaf = 0
     let frames = 0 // > 0 while putting the position back (those scrolls are ours: not recorded)
-    const record = () => { recordRaf = 0; kept = readingAnchor(scroller, root, true) }
+    const record = () => { recordRaf = 0; kept = readingAnchor(scroller, root, true); forgetReached(scroller, root) }
     const onScroll = () => { if (!recordRaf && frames <= 0) recordRaf = requestAnimationFrame(record) }
     const onPick = (e: Event) => {
       cancelAnimationFrame(recordRaf)
@@ -161,6 +162,19 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
     setAllProofs(rootRef.current!, proofsCollapsed)
   }, [proofsCollapsed])
 
+  useEffect(() => {
+    const locate = (id: string | null): Spot => {
+      const scroller = scrollRef.current!
+      const root = rootRef.current!
+      const el = id ? blockFor(root, id) : null
+      if (!id || !el) return { top: scroller.scrollTop, anchor: readingAnchor(scroller, root, true) }
+      const off = topIn(scroller, el)
+      return { top: scroller.scrollTop, anchor: { id, off: startsInView(scroller, el) ? off : PICKED_TOP } }
+    }
+    useSession.setState({ locate })
+    return () => useSession.setState({ locate: null })
+  }, [])
+
   // Store → DOM: jump requests, exact scroll restore, selection outline.
   useEffect(() => {
     return useSession.subscribe((s, prev) => {
@@ -174,6 +188,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
         settleRef.current = settleScroll(scroller, root, s.scrollRestore.top, s.scrollRestore.anchor)
       }
       if (s.selectedId !== prev.selectedId) markSelected(root, prev.selectedId, s.selectedId)
+      if (s.places !== prev.places) requestAnimationFrame(() => forgetReached(scroller, root))
     })
   }, [])
 
@@ -250,7 +265,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
 
       const link = target.closest('a')
       if (link && root.contains(link)) {
-        handleLink(e, link, root, scroller, settleRef)
+        handleLink(e, link, root, scroller)
         return
       }
 
@@ -299,6 +314,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
     <>
       <div className="reader" data-testid="reader" ref={scrollRef}>
         <div className="book-root" ref={rootRef} />
+        <Return />
       </div>
       {hover && graph ? (
         <Popover graph={graph} target={hover} placement="below" onEnter={keepOpen} onLeave={hideNow} />
@@ -369,6 +385,22 @@ function clickedAnchor(scroller: HTMLElement, root: HTMLElement, target: EventTa
   if (!(b instanceof HTMLElement)) return null
   const id = b.id || b.dataset.nodeId || `~${Array.prototype.indexOf.call(container.children, b)}`
   return { id, off: b.getBoundingClientRect().top - scroller.getBoundingClientRect().top }
+}
+
+const topIn = (scroller: HTMLElement, el: HTMLElement) => el.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+
+const startsInView = (scroller: HTMLElement, el: HTMLElement) => {
+  const top = topIn(scroller, el)
+  return top >= 0 && top < scroller.clientHeight - PICKED_ROOM
+}
+
+function forgetReached(scroller: HTMLElement, root: HTMLElement) {
+  const { places, forgetPlaces } = useSession.getState()
+  const last = places[places.length - 1]
+  if (!last?.anchor || last.map || last.session.graphOpen) return
+  const el = anchorElement(root, last.anchor.id)
+  const moved = el ? Math.abs(topIn(scroller, el) - last.anchor.off) : 0
+  if (!el || startsInView(scroller, el) || moved < scroller.clientHeight / 2) forgetPlaces(places.length - 1)
 }
 
 function anchorElement(root: HTMLElement, id: string): HTMLElement | null {
@@ -549,9 +581,7 @@ function roman(n: number): string {
 }
 
 /** a.xref (HTML) or an <a href="#…"> produced by MathJax \href inside an mjx-container (SVG or HTML). */
-function handleLink(
-  e: MouseEvent, link: Element, root: HTMLElement, scroller: HTMLElement, settleRef: { current: (() => void) | null },
-) {
+function handleLink(e: MouseEvent, link: Element, root: HTMLElement, scroller: HTMLElement) {
   const isXref = link.classList.contains('xref')
   const href = link.getAttribute('href') ?? link.getAttributeNS(XLINK, 'href') ?? ''
   if (!isXref && !(link.closest('mjx-container') && href.startsWith('#'))) return // ordinary link: leave alone
@@ -561,19 +591,20 @@ function handleLink(
   const targetId = href.startsWith('#') ? safeDecode(href.slice(1)) : ''
   const nodeId = isXref ? (link as HTMLElement).dataset.nodeId ?? '' : resolveNode(root, targetId)
 
+  const s = useSession.getState()
+  const enclosing =
+    link.closest<HTMLElement>('.result')?.dataset.nodeId ?? link.closest<HTMLElement>('.proof')?.dataset.for ?? null
+  const from = { id: enclosing, anchor: clickedAnchor(scroller, root, link) }
   if (!nodeId) {
-    if (targetId) jump(root, targetId, settleRef) // section / equation / remark: in-text jump only
+    if (targetId) s.jumpTo(targetId, from) // section / equation / remark: in-text jump only
     return
   }
   if (e.metaKey || e.ctrlKey || e.button === 1) {
-    jump(root, targetId && byId(root, targetId) ? targetId : nodeId, settleRef)
+    s.jumpTo(targetId && byId(root, targetId) ? targetId : nodeId, from)
     return
   }
 
   // Plain click: re-root the DAG on the target, never scroll.
-  const s = useSession.getState()
-  const enclosing =
-    link.closest<HTMLElement>('.result')?.dataset.nodeId ?? link.closest<HTMLElement>('.proof')?.dataset.for ?? null
   if (!s.panelOpen || enclosing !== s.originId) {
     s.openFromReader(enclosing ?? nodeId, scroller.scrollTop, readingAnchor(scroller, root))
     if (enclosing && enclosing !== nodeId) useSession.getState().reroot(nodeId)

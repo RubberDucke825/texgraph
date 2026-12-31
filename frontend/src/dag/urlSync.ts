@@ -107,15 +107,24 @@ export function installUrlSync(): () => void {
   const unsub = useSession.subscribe((s, prev) => {
     if (!ready) { if (s.graph) init(); return }
     if (applying) return
+    const left = s.places.length > prev.places.length
+    const recount = s.places.length !== prev.places.length
     const nav = navChanged(s, prev)
-    if (!nav && s.mode === prev.mode && s.originScrollTop === prev.originScrollTop && s.originAnchor === prev.originAnchor) return
+    if (!nav && !recount && s.mode === prev.mode && s.originScrollTop === prev.originScrollTop && s.originAnchor === prev.originAnchor) return
     const hash = encodeHash(s)
-    if (hash === location.hash || (hash === '' && location.hash === '')) return
-    if (nav) history.pushState(null, '', urlOf(hash))
-    else history.replaceState(null, '', urlOf(hash))
+    const same = hash === location.hash
+    if (same && !recount) return
+    const entry = { places: s.places.length }
+    if (left || (nav && !same)) history.pushState(entry, '', urlOf(hash))
+    else history.replaceState(entry, '', urlOf(hash))
   })
 
-  const onPop = () => { if (ready) fromHash() }
+  const onPop = (e: PopStateEvent) => {
+    if (!ready) return
+    fromHash()
+    applying = true
+    try { useSession.getState().returnTo((e.state as { places?: number } | null)?.places ?? 0, {}) } finally { applying = false }
+  }
   window.addEventListener('popstate', onPop)
   if (useSession.getState().graph) init()
 
