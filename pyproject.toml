@@ -58,7 +58,7 @@ exclude = ["**/__pycache__", "**/*.pyc", "texgraph/_static/data"]
 "examples/sample-book" = "texgraph/_examples/sample-book"
 
 [tool.hatch.build.targets.sdist]
-include = ["texgraph", "examples/sample-book", "README.md", "LICENSE", "pyproject.toml"]
+include = ["/texgraph", "/examples/sample-book", "/README.md", "/LICENSE", "/pyproject.toml"]
 exclude = ["**/__pycache__", "texgraph/_static/data"]
 
 [tool.pytest.ini_options]

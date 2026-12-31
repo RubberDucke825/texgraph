@@ -5,7 +5,7 @@
 **Point it at your LaTeX and read it as a web page that knows what every theorem depends on.**
 
 ```sh
-uv tool install git+https://github.com/RubberDucke825/texgraph
+uv tool install texgraph
 texgraph serve path/to/your/paper-or-book
 ```
 
@@ -14,11 +14,11 @@ everything runs on your computer. Click a theorem and its notes open beside the 
 its proof needs, and what later results use it. Dependencies come only from the `\ref`, `\cref`, `\eqref`, … commands
 in a result's statement or proof; nothing is guessed.
 
-![A theorem in the text, with the eight results its proof is built on listed beside it](docs/screenshot.jpg)
+![A theorem in the text, with the eight results its proof is built on listed beside it](https://raw.githubusercontent.com/RubberDucke825/texgraph/main/docs/screenshot.jpg)
 
 **See it first:** https://rubberducke825.github.io/texgraph/ shows *Foundations of Mathematical Analysis*, an original
-book written for texgraph ([demo/book](demo/book/main.tex), MIT) that follows the classical route of Rudin's
-*Principles of Mathematical Analysis*. How the site is built: [demo/README.md](demo/README.md).
+book written for texgraph ([demo/book](https://github.com/RubberDucke825/texgraph/blob/main/demo/book/main.tex), MIT) that follows the classical route of Rudin's
+*Principles of Mathematical Analysis*. How the site is built: [demo/README.md](https://github.com/RubberDucke825/texgraph/blob/main/demo/README.md).
 
 ## Features
 
@@ -45,7 +45,7 @@ You need Python 3.12+ and [uv](https://docs.astral.sh/uv/) (or pipx). Node 18+ i
 ahead of time; without it, your browser does it.
 
 ```sh
-uv tool install git+https://github.com/RubberDucke825/texgraph
+uv tool install texgraph
 texgraph demo                      # opens a bundled sample book
 texgraph serve path/to/your/book   # a folder with main.tex, or a path to the main .tex file
 ```
@@ -64,7 +64,7 @@ and re-parses if anything changed.
 | `texgraph list` / `texgraph forget NAME` | manage cached books |
 | `texgraph demo` | serve the bundled sample book |
 | `texgraph export BOOK --out DIR` | write a static site of one book (any static host, e.g. GitHub Pages) |
-| `texgraph export --manifest site.toml --out DIR` | static site of a library of books ([demo/site.toml](demo/site.toml)) |
+| `texgraph export --manifest site.toml --out DIR` | static site of a library of books ([demo/site.toml](https://github.com/RubberDucke825/texgraph/blob/main/demo/site.toml)) |
 
 Options for `parse` and `serve`: `--out DIR` (cache elsewhere), `--config FILE` (a `texgraph.toml`),
 `--math chtml|svg|client|none|auto` (`client` typesets in the browser and is the automatic fallback when
@@ -80,7 +80,7 @@ book fails. PDF figures are converted to SVG when `pdftocairo` (poppler) is inst
 
 ## Writing a book for texgraph
 
-See [docs/WRITING.md](docs/WRITING.md) for a template and the conventions that give a complete dependency graph.
+See [docs/WRITING.md](https://github.com/RubberDucke825/texgraph/blob/main/docs/WRITING.md) for a template and the conventions that give a complete dependency graph.
 
 ## Configuring a book (`texgraph.toml`)
 
