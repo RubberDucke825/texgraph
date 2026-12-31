@@ -2,26 +2,34 @@
 
 [![CI](https://github.com/RubberDucke825/texgraph/actions/workflows/ci.yml/badge.svg)](https://github.com/RubberDucke825/texgraph/actions/workflows/ci.yml)
 
-**Read a LaTeX math book as a web page, and see what every theorem depends on.**
+**Point it at your LaTeX and read it as a web page that knows what every theorem depends on.**
 
-texgraph turns a theorem-heavy LaTeX document (a textbook, lecture notes, a thesis, a paper) into
-a local interactive reader. Click any result and a side panel shows the full DAG of results it
-depends on, all the way back to definitions, with statements on hover. Dependencies come only from
-the explicit `\ref`/`\cref`/`\eqref`/… commands in a result's statement or proof; nothing is inferred.
+```sh
+uv tool install git+https://github.com/RubberDucke825/texgraph
+texgraph serve path/to/your/paper-or-book
+```
 
-**Live demo:** https://rubberducke825.github.io/texgraph/ renders *Foundations of Mathematical Analysis*,
-an original book written for texgraph ([demo/book](demo/book/main.tex), MIT) whose eleven chapters follow the
-classical route of Rudin's *Principles of Mathematical Analysis*, from the axioms of the real numbers to Stokes'
-theorem and Lebesgue integration. How the site is built: [demo/README.md](demo/README.md).
+It works on lecture notes, a thesis, a paper or a textbook. Your folder is only read, never written to, and
+everything runs on your computer. Click a theorem and its notes open beside the text: what its statement needs, what
+its proof needs, and what later results use it. Dependencies come only from the `\ref`, `\cref`, `\eqref`, … commands
+in a result's statement or proof; nothing is guessed.
 
-![texgraph: reader on the left, dependency DAG of Theorem 2.12 on the right](docs/screenshot.jpg)
+![A theorem in the text, with the eight results its proof is built on listed beside it](docs/screenshot.jpg)
+
+**See it first:** https://rubberducke825.github.io/texgraph/ shows *Foundations of Mathematical Analysis*, an original
+book written for texgraph ([demo/book](demo/book/main.tex), MIT) that follows the classical route of Rudin's
+*Principles of Mathematical Analysis*. How the site is built: [demo/README.md](demo/README.md).
 
 ## Features
 
-- Reader with pre-rendered MathJax, clickable results, collapsible proofs, light/dark theme.
-- Dependency panel: full transitive ancestry (or "used by"), direct dependencies emphasised,
-  statement vs proof edges, hover statements, pin + re-root, breadcrumbs, "Back to origin" that also
-  restores your exact reading position, browser back/forward, depth slider.
+- **Text first.** Pre-rendered math, collapsible proofs, light and dark themes, and any result's statement when you
+  hover over a reference to it.
+- **Notes beside the text.** Each result a theorem is built on, with a two-line reminder. Open one to read it in full
+  and see what that one is built on.
+- **A graph when you want it.** It opens with the direct dependencies only; a slider adds one step at a time, back to
+  the first definitions.
+- **A study map of the whole book.** Search in plain words, filter by definition, theorem or lemma, sort by most
+  connected, or learn everything a theorem needs in order.
 - Works on any book: theorem types come from the document's own `\newtheorem`, `\declaretheorem`,
   `\newmdtheoremenv`, `\newtcbtheorem` declarations (plus known classes such as llncs, acmart, svmono),
   numbering follows LaTeX (shared counters, `\numberwithin`, `\the<counter>` redefinitions, appendices),
@@ -33,8 +41,8 @@ theorem and Lebesgue integration. How the site is built: [demo/README.md](demo/R
 
 ## Install
 
-Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/) (or pipx), and optionally Node 18+
-for pre-rendering math (without Node, math is typeset in the browser instead).
+You need Python 3.12+ and [uv](https://docs.astral.sh/uv/) (or pipx). Node 18+ is optional: with it, math is rendered
+ahead of time; without it, your browser does it.
 
 ```sh
 uv tool install git+https://github.com/RubberDucke825/texgraph
@@ -99,12 +107,14 @@ Declarations found in the book always apply; the config adds to or overrides the
 
 ## Using the reader
 
-- Click a result's header to open its dependency DAG. The reader does not scroll.
-- Click a cross-reference in the text to re-root the DAG on it; Cmd/Ctrl-click to jump there instead.
-- In the DAG: hover a node for its statement, click to pin it, double-click (or "Re-root here") to
-  re-root, "Jump to in text" to scroll the reader. Breadcrumbs and "Back to …" undo the exploration
-  and restore your reading position; browser back/forward work too.
-- "Used by" flips the graph to show what depends on the selected result.
+- **Click a result's header** to open its notes. The text stays where it is.
+- **In the notes**, click a name to open it in place. "Used by" shows what comes later; "Read in book" takes you there.
+- **Click a reference in the text** to move the notes to it; Cmd/Ctrl-click to jump there instead.
+- **See as graph** shows the same result as a graph. Hover over a box for its statement, click to pin it, double-click
+  to start again from it.
+- **Learn it step by step** lists everything the result needs, earliest first; the arrow keys move through it.
+
+Escape goes back one level at a time, and the browser's back and forward buttons work too.
 
 ## Known limits
 

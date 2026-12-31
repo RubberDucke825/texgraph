@@ -1,6 +1,6 @@
 // Table of contents on the left of the reader: items, jumps, current-position highlight, toggle, coexistence with the DAG panel.
 import { expect, test, type Page } from '@playwright/test';
-import { anchorOffset, gotoBook, hashAnchor, loadGraph, openFromReader, panel, reader, rerootVia,
+import { anchorOffset, gotoBook, hashAnchor, loadGraph, openFromReader, openNotes, panel, reader, rerootVia,
   setScroll, waitRoot } from './helpers';
 
 const toc = (page: Page) => page.getByTestId('toc');
@@ -101,13 +101,14 @@ test('the toggle hides and shows the contents, keeps the reading position, and p
   await expect(toc(page)).toBeVisible();
 });
 
-test('with the contents open, the DAG panel opens and Back to origin restores the reading position', async ({ page, request }) => {
+test('with the contents open, the graph opens and Back to origin restores the reading position', async ({ page, request }) => {
   const g = await loadGraph(request);
   const origin = g.deepest();
   const dep = [...g.deps.get(origin)!][0];
   test.skip(!dep, 'needs a result with a dependency');
-  await openFromReader(page, origin);
+  await openNotes(page, origin);
   await expect(toc(page)).toBeVisible();
+  await openFromReader(page, origin);
   const pos = hashAnchor(page.url());
   expect(pos).not.toBeNull();
   await rerootVia(page, dep);

@@ -36,6 +36,8 @@ export function bfsDepths(g: GraphIndex, root: string, mode: Mode): Map<string, 
   return depth
 }
 
+export const OPENING_DEPTH = 1
+
 /**
  * Root + ancestors (deps) or descendants (usedby), limited to BFS depth <= limit.
  * Edges always point dependency -> user. Back edges (found by an iterative DFS from the root in

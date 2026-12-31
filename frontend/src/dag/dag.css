@@ -50,7 +50,6 @@
   font-weight: 600; color: var(--surface); background: var(--fg);
 }
 .dag-root .dag-back:hover:not(:disabled) { background: color-mix(in oklab, var(--fg) 85%, var(--surface)); }
-.dag-root .dag-back:disabled { color: var(--fg-faint); background: var(--surface-2); border-right: 1px solid var(--border); font-weight: 500; }
 .dag-crumbs {
   flex: 1; min-width: 0; display: flex; align-items: center;
   padding: 0 var(--space-2) 0 10px;
@@ -80,14 +79,12 @@
 }
 .dag-mode span.on { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-control); }
 
-.dag-depth, .dag-check { display: inline-flex; align-items: center; gap: 7px; color: var(--fg-muted); white-space: nowrap; }
+.dag-depth { display: inline-flex; align-items: center; gap: 7px; color: var(--fg-muted); white-space: nowrap; }
 .dag-depth-val { font-variant-numeric: tabular-nums; min-width: 3ch; color: var(--fg); font-weight: 500; }
-.dag-check { cursor: pointer; }
-.dag-check input { margin: 0; width: 14px; height: 14px; accent-color: var(--accent); }
 
 /* range: hairline track, ink thumb */
 .dag-depth input[type="range"] {
-  -webkit-appearance: none; appearance: none; width: 88px; height: 16px; margin: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: 200px; height: 16px; margin: 0; background: transparent; cursor: pointer;
 }
 .dag-depth input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: var(--border-strong); }
 .dag-depth input[type="range"]::-moz-range-track { height: 2px; border-radius: 1px; background: var(--border-strong); }

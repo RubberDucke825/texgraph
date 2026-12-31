@@ -2,7 +2,7 @@
 //   texgraph serve tests/corpus/wide --port 9002 --no-open
 //   WIDE_BASE_URL=http://127.0.0.1:9002 npx playwright test stress.spec.ts
 import { expect, test } from '@playwright/test';
-import { expectDagNodes, gotoBook, lastLayoutMs, loadGraph, openFromReader, toggleMode } from './helpers';
+import { expectDagNodes, gotoBook, lastLayoutMs, loadGraph, openFromReader, showAll, toggleMode } from './helpers';
 
 const WIDE = process.env.WIDE_BASE_URL;
 const ROOT = process.env.WIDE_ROOT ?? 'thm:wide-main';
@@ -17,6 +17,8 @@ test('wide ancestry renders every node with layout under 2 s', async ({ page, re
   expect(want.size).toBeGreaterThan(220);
   await gotoBook(page);
   await openFromReader(page, ROOT, 20_000);
+  expect(await page.getByTestId('dag-node').count()).toBeLessThan(want.size / 2);
+  await showAll(page);
   await expectDagNodes(page, want, 20_000);
   const ms = await lastLayoutMs(page);
   expect(typeof ms).toBe('number');
@@ -33,6 +35,7 @@ test('used-by from a foundation definition shows its large descendant set', asyn
   await gotoBook(page);
   await openFromReader(page, leaf, 20_000);
   await toggleMode(page);
+  await showAll(page);
   await expectDagNodes(page, want, 20_000);
   expect((await lastLayoutMs(page))!).toBeLessThan(2000);
 });

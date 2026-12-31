@@ -102,8 +102,8 @@ const OPTIONS: Record<string, string> = {
 const thoroughness = (n: number) => (n <= 200 ? '3' : '1')
 
 /** Memo key for one view of the DAG. DagPanel and the prefetcher must agree on it. */
-export const layoutKeyOf = (root: string, mode: string, depth: number, directOnly: boolean) =>
-  `${root}|${mode}|${depth}|${directOnly ? 1 : 0}`
+export const layoutKeyOf = (root: string, mode: string, depth: number) =>
+  `${root}|${mode}|${depth}`
 
 /** Number of user-requested layouts in flight; background prefetch yields while > 0. */
 let demand = 0

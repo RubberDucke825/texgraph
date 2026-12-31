@@ -239,16 +239,21 @@ missing: warn, keep TeX in `<span class="math">`.
 |---|---|---|
 | `reader` | the scrollable reader container (its `scrollTop` is the reading position) | B |
 | `divider` | the draggable split handle | B |
-| `dag-panel` | the side panel root (absent from DOM when closed) | B wraps C |
+| `notes-panel` | the side panel beside the text (absent from DOM when closed); `divider` resizes it | B |
+| `notes` | the notes on one result: `data-root` = its id, `data-mode` = `deps` or `usedby` | B |
+| `note-item` | one result listed in the notes (carries `data-node-id`); opens in place | B |
+| `notes-deps`, `notes-usedby`, `notes-graph`, `notes-learn`, `notes-back` | controls in the notes | B |
+| `dag-panel` | the full-width graph view (absent from DOM when closed) | B wraps C |
+| `map-toggle`, `display-menu` | header buttons: the study map; the menu that holds the two toggles below | B |
 | `theme-toggle`, `proofs-toggle` | header buttons | B |
 | `proof-toggle` | per-proof collapse button (inside each `.proof`) | B |
 | `dag-canvas` | the React Flow wrapper | C |
 | `dag-node` | each rendered node; also carries `data-node-id`, `data-direct="true"` on direct deps of the root, `data-root="true"` on the root | C |
 | `dag-edge` | each edge; carries `data-source="statement|proof"` | C |
 | `crumb` | each breadcrumb (carries `data-node-id`) | C |
-| `back-to-origin` | the "Back to …" button | C |
+| `back-to-origin` | the "Back to …" button (absent while the root is the origin) | C |
 | `mode-toggle` | deps / used-by switch | C |
-| `depth-slider`, `direct-only`, `fit-view` | controls | C |
+| `depth-slider`, `fit-view` | controls; the slider starts at 1, the direct dependencies | C |
 | `popover` | hover statement popover (portal) | C |
 | `pinned` | pinned statement area; inside it `reroot`, `jump-to-text`, `unpin` buttons | C |
 | `dag-ready` | an element (can be hidden) whose `data-root` equals the current root id **after** layout has rendered; tests wait for it | C |

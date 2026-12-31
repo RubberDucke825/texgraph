@@ -7,11 +7,9 @@ export function TopBar(props: {
   depth: number
   maxDepth: number
   onDepth(d: number): void
-  directOnly: boolean
-  onDirectOnly(v: boolean): void
   hasCycle: boolean
 }) {
-  const { graph, depth, maxDepth, onDepth, directOnly, onDirectOnly, hasCycle } = props
+  const { graph, depth, maxDepth, onDepth, hasCycle } = props
   const trail = useSession((s) => s.trail)
   const selectedId = useSession((s) => s.selectedId)
   const originId = useSession((s) => s.originId)
@@ -33,16 +31,15 @@ export function TopBar(props: {
     <div className="dag-topbar">
       <div className="dag-row">
         <div className="dag-where">
-          <button
+          {atOrigin ? null : <button
             type="button"
             className="dag-back"
             data-testid="back-to-origin"
-            disabled={atOrigin}
             onClick={backToOrigin}
             title={originId ? `Back to ${graph.longLabel(originId)} and its reading position` : undefined}
           >
             ← Back to {originId ? label(originId) : '…'}
-          </button>
+          </button>}
           <div className="dag-crumbs" ref={crumbsRef} aria-label="Exploration trail">
             {trail.map((id, i) => {
               const current = i === trail.length - 1 && id === selectedId
@@ -76,11 +73,11 @@ export function TopBar(props: {
           onClick={() => setMode(mode === 'deps' ? 'usedby' : 'deps')}
           title="Switch between dependencies and results that use this one"
         >
-          <span className={mode === 'deps' ? 'on' : ''}>Depends on</span>
+          <span className={mode === 'deps' ? 'on' : ''}>Built on</span>
           <span className={mode === 'usedby' ? 'on' : ''}>Used by</span>
         </button>
-        <label className="dag-depth" title="Maximum distance from the root">
-          Depth
+        <label className="dag-depth">
+          {mode === 'deps' ? 'Steps back' : 'Steps forward'}
           <input
             type="range"
             data-testid="depth-slider"
@@ -88,14 +85,10 @@ export function TopBar(props: {
             max={Math.max(1, maxDepth)}
             step={1}
             value={Math.max(1, depth)}
-            disabled={maxDepth <= 1 || directOnly}
+            disabled={maxDepth <= 1}
             onChange={(e) => onDepth(Number(e.target.value))}
           />
-          <span className="dag-depth-val">{maxDepth === 0 ? '0' : `${depth}/${maxDepth}`}</span>
-        </label>
-        <label className="dag-check">
-          <input type="checkbox" data-testid="direct-only" checked={directOnly} onChange={(e) => onDirectOnly(e.target.checked)} />
-          Direct only
+          <span className="dag-depth-val">{depth} of {maxDepth}</span>
         </label>
         {hasCycle ? <span className="dag-cycle" title="Some references form a cycle; one edge per cycle is drawn against the flow">cycle detected</span> : null}
       </div>

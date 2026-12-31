@@ -1,7 +1,7 @@
 // localStorage keys shared with tests (CONTRACT §8 / DECISIONS 27). Values are plain strings.
 export const LS_THEME = 'texgraph.theme'                    // 'light' | 'dark' (absent = follow system)
 export const LS_PROOFS_COLLAPSED = 'texgraph.proofsCollapsed' // 'true' | 'false'
-export const LS_PANEL_WIDTH = 'texgraph.panelWidth'          // integer px
+export const LS_PANEL_WIDTH = 'texgraph.notesWidth'          // integer px
 export const LS_TOC_OPEN = 'texgraph.tocOpen'                // 'true' | 'false' (absent = open on wide screens)
 
 export function readLS(key: string): string | null {

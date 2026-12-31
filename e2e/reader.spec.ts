@@ -1,7 +1,7 @@
 // Reader behaviour (DECISIONS 16-20, CONTRACT 4/8).
 import { expect, test } from '@playwright/test';
-import { gotoBook, loadGraph, openFromReader, panel, reader, scrollReaderTo,
-  scrollTop, sectionOf, setScroll, waitRoot } from './helpers';
+import { gotoBook, loadGraph, notes, openMenu, openNotes, reader, scrollReaderTo,
+  scrollTop, sectionOf, setScroll, waitNote } from './helpers';
 
 test.beforeEach(async ({ page }) => { await gotoBook(page); });
 
@@ -14,8 +14,8 @@ test('book renders one section.result per node', async ({ page, request }) => {
   }
 });
 
-test('clicking a result header opens the DAG panel and keeps the reader position', async ({ page }) => {
-  await expect(panel(page)).toHaveCount(0);
+test('clicking a result header opens its notes and keeps the reader position', async ({ page }) => {
+  await expect(notes(page)).toHaveCount(0);
   // the first result header below 3000 px (or half-way down a short book), 120 px under the reader's top
   const max = await reader(page).evaluate((r) => r.scrollHeight - r.clientHeight);
   const start = Math.min(3000, Math.floor(max / 2));
@@ -35,22 +35,22 @@ test('clicking a result header opens the DAG panel and keeps the reader position
     h.getBoundingClientRect().top - h.closest('[data-testid="reader"]')!.getBoundingClientRect().top);
   const before = await onScreen();
   await header.click();
-  await expect(panel(page)).toBeVisible();
-  await waitRoot(page, id!);
+  await expect(notes(page)).toBeVisible();
+  await waitNote(page, id!);
   await expect.poll(async () => Math.abs((await onScreen()) - before)).toBeLessThanOrEqual(1);
 });
 
-test('plain click on a cross-ref re-roots the DAG and does not scroll', async ({ page, request }) => {
+test('plain click on a cross-ref moves the notes to it and does not scroll', async ({ page, request }) => {
   const g = await loadGraph(request);
   const opener = g.g.nodes[0].id;
-  await openFromReader(page, opener);
+  await openNotes(page, opener);
   // a resolved xref that points at a node other than the current root
   const xref = page.locator(`a.xref[data-node-id]:not([data-node-id=""]):not([data-node-id="${opener}"])`).nth(5);
   await scrollReaderTo(page, xref, 300);
   const target = (await xref.getAttribute('data-node-id'))!;
   const before = await scrollTop(page);
   await xref.click();
-  await waitRoot(page, target);
+  await waitNote(page, target);
   await page.waitForTimeout(300);
   expect(await scrollTop(page)).toBe(before);
 });
@@ -96,6 +96,7 @@ test('global proofs toggle hides every .proof-body and shows them again', async 
   const bodies = page.locator('.proof-body');
   expect(await bodies.count()).toBeGreaterThan(0);
   await expect(page.locator('.proof-body:visible').first()).toBeVisible();
+  await openMenu(page);
   await page.getByTestId('proofs-toggle').click();
   await expect(page.locator('.proof-body:visible')).toHaveCount(0);
   await page.getByTestId('proofs-toggle').click();
@@ -114,6 +115,7 @@ test('per-proof toggle collapses only that proof', async ({ page }) => {
 test('theme toggle flips data-theme on <html>', async ({ page }) => {
   const html = page.locator('html');
   const before = await html.getAttribute('data-theme');
+  await openMenu(page);
   await page.getByTestId('theme-toggle').click();
   await expect(html).toHaveAttribute('data-theme', /^(light|dark)$/);
   const after = await html.getAttribute('data-theme');
@@ -148,11 +150,11 @@ test('proof chevron: aria-expanded, .collapsed and the rotated ::before flip on 
   await expect.poll(() => toggle.evaluate((el) => getComputedStyle(el, '::before').transform)).toBe(open);
 });
 
-test('hovering a result header reveals "See dependencies"', async ({ page }) => {
+test('hovering a result header reveals "What it needs"', async ({ page }) => {
   const header = page.locator('section.result .result-header').first();
   await header.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
-  expect(await header.evaluate(pseudo, 'content')).toContain('See dependencies');
+  expect(await header.evaluate(pseudo, 'content')).toContain('What it needs');
   await expect.poll(() => header.evaluate(pseudo, 'opacity')).toBe('0');
   await header.hover();
   await expect.poll(() => header.evaluate(pseudo, 'opacity')).toBe('1');

@@ -59,6 +59,7 @@ export async function loadGraph(request: APIRequestContext): Promise<G> {
 
 export const reader = (page: Page) => page.getByTestId('reader');
 export const panel = (page: Page) => page.getByTestId('dag-panel');
+export const notes = (page: Page) => page.getByTestId('notes');
 export const ready = (page: Page) => page.getByTestId('dag-ready');
 export const sectionOf = (page: Page, id: string) => page.locator(`section.result[data-node-id="${id}"]`);
 export const headerOf = (page: Page, id: string) => sectionOf(page, id).locator('.result-header').first();
@@ -114,11 +115,28 @@ export async function waitRoot(page: Page, id: string, timeout = 5_000) {
   await expect(ready(page)).toHaveAttribute('data-root', id, { timeout });
 }
 
-/** opens the DAG on `id` by clicking its header in the reader; returns the reader scrollTop at the click */
-export async function openFromReader(page: Page, id: string, timeout = 5_000): Promise<number> {
+export async function waitNote(page: Page, id: string) {
+  await expect(notes(page)).toHaveAttribute('data-root', id);
+}
+
+export async function openMenu(page: Page) {
+  if (!(await page.getByTestId('theme-toggle').isVisible())) await page.getByTestId('display-menu').click();
+}
+
+/** opens the notes on `id` by clicking its header in the reader; returns the reader scrollTop at the click */
+export async function openNotes(page: Page, id: string): Promise<number> {
+  if (await panel(page).isVisible()) await page.getByTestId('panel-close').click();
   await scrollReaderTo(page, headerOf(page, id));
   const top = await scrollTop(page);
   await headerOf(page, id).click();
+  await waitNote(page, id);
+  return top;
+}
+
+/** opens the graph on `id`: its header in the reader, then "See as graph"; returns the reader scrollTop at the click */
+export async function openFromReader(page: Page, id: string, timeout = 5_000): Promise<number> {
+  const top = await openNotes(page, id);
+  await page.getByTestId('notes-graph').click();
   await expect(panel(page)).toBeVisible();
   await waitRoot(page, id, timeout);
   return top;
@@ -165,6 +183,12 @@ export async function rerootVia(page: Page, id: string) {
   await expect(pinned).toBeVisible();
   await pinned.getByTestId('reroot').click();
   await waitRoot(page, id);
+}
+
+/** the graph opens on the nearest layers only; this moves the depth slider to the end */
+export async function showAll(page: Page) {
+  const slider = page.getByTestId('depth-slider');
+  if (await slider.isEnabled()) await slider.fill((await slider.getAttribute('max'))!);
 }
 
 export async function crumbIds(page: Page): Promise<string[]> {

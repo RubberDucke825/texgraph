@@ -4,7 +4,7 @@ import '@xyflow/react/dist/style.css'
 import './dag.css'
 import type { GraphIndex } from '../data/loadGraph'
 import { useSession, type Mode } from '../state/session'
-import { bfsDepths, extractSubgraph, type Subgraph } from './subgraph'
+import { bfsDepths, extractSubgraph, OPENING_DEPTH, type Subgraph } from './subgraph'
 import { layoutKeyOf, layoutSubgraph, NODE_W, warmElk, type Layout } from './layout'
 import { prefetchLayouts } from './prefetch'
 import { fitAll, initialViewport, type Box } from './viewport'
@@ -62,6 +62,7 @@ const FIT = { padding: 0.12, maxZoom: 1.1, minZoom: 0.05 }
 // Height of the bottom band kept free for the map dock when the map is shown
 // (15 px panel margin + 20 px "Hide map" button + 4 px gap + 76 px map).
 const MINIMAP_RESERVE = 116
+const MINIMAP_FROM = 30
 const LS_MINIMAP = 'texgraph.dag.minimap'
 const readMinimapPref = () => { try { return localStorage.getItem(LS_MINIMAP) !== '0' } catch { return true } }
 const writeMinimapPref = (on: boolean) => { try { localStorage.setItem(LS_MINIMAP, on ? '1' : '0') } catch { /* private mode */ } }
@@ -104,17 +105,15 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
   const far = useStore(farSelector)
   const toggleMinimap = useCallback(() => setMinimapOn((v) => { writeMinimapPref(!v); return !v }), [])
 
-  // Depth: defaults to the max of the current ancestry; resets whenever root or mode changes.
+  // Depth: opens one step from the root; resets whenever root or mode changes.
   const allDepths = useMemo(() => bfsDepths(graph, root, mode), [graph, root, mode])
   const maxDepth = useMemo(() => { let m = 0; for (const d of allDepths.values()) if (d > m) m = d; return m }, [allDepths])
   const rootKey = `${root}|${mode}`
   const [depthPick, setDepthPick] = useState<{ key: string; depth: number } | null>(null)
-  const depth = depthPick && depthPick.key === rootKey ? Math.min(depthPick.depth, maxDepth) : maxDepth
-  const [directOnly, setDirectOnly] = useState(false)
-  const limit = directOnly ? Math.min(1, maxDepth) : depth
-  const layoutKey = layoutKeyOf(root, mode, depth, directOnly)
+  const depth = Math.min(depthPick && depthPick.key === rootKey ? depthPick.depth : OPENING_DEPTH, maxDepth)
+  const layoutKey = layoutKeyOf(root, mode, depth)
 
-  const sub = useMemo(() => extractSubgraph(graph, root, mode, limit, allDepths), [graph, root, mode, limit, allDepths])
+  const sub = useMemo(() => extractSubgraph(graph, root, mode, depth, allDepths), [graph, root, mode, depth, allDepths])
 
   const [shownRaw, setShown] = useState<Shown | null>(null)
   const shown = shownRaw && shownRaw.graph === graph ? shownRaw : null   // never render a layout against another graph
@@ -137,7 +136,7 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
       const p = layout.positions.get(id) ?? { x: 0, y: 0, h: 34 }
       const n = graph.byId.get(id)!
       return {
-        id, type: 'dag', position: { x: p.x, y: p.y }, width: NODE_W, height: p.h,
+        id, type: 'dag', position: { x: p.x, y: p.y }, width: NODE_W, height: p.h, zIndex: 2,
         data: {
           label: graph.shortLabel(id), nameHtml: n.name_html.trim() && n.name_text.trim() ? n.name_html : '',
           type: n.type, isRoot: id === s.root, isDirect: s.direct.has(id), isPinned: false, height: p.h,
@@ -166,13 +165,14 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
     const box = (id: string): Box => { const p = s.layout.positions.get(id)!; return { x: p.x, y: p.y, w: NODE_W, h: p.h } }
     return { all: s.sub.nodeIds.map(box), root: box(s.root), neighbours: [...s.sub.direct].map(box) }
   }
-  const reserve = () => (minimapOn ? MINIMAP_RESERVE : 0)
+  const roomy = sub.nodeIds.length <= MINIMAP_FROM
+  const reserve = () => (minimapOn && !roomy ? MINIMAP_RESERVE : 0)
   const initialView = useCallback((s: Shown) => {
     const el = canvasRef.current
     if (!el || !el.clientWidth || !el.clientHeight) { rf.fitView(FIT); return }
     const { all, root, neighbours } = boxesOf(s)
     rf.setViewport(initialViewport(all, root, neighbours, s.sub.mode, el.clientWidth, el.clientHeight, reserve()))
-  }, [rf, minimapOn])
+  }, [rf, minimapOn, roomy])
 
   // After a new layout is in the DOM: frame it, record timing, expose dag-ready.
   const [readyKey, setReadyKey] = useState<string | null>(null)
@@ -267,18 +267,16 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
   }, [rf, mode])
 
   const onDepth = useCallback((d: number) => { navStart = performance.now(); setDepthPick({ key: rootKey, depth: d }) }, [rootKey])
-  const onDirectOnly = useCallback((v: boolean) => { navStart = performance.now(); setDirectOnly(v) }, [])
   const onFit = useCallback(() => {
     const el = canvasRef.current
     if (!shown || !el || !el.clientWidth) { rf.fitView({ ...FIT, duration: 200 }); return }
     rf.setViewport(fitAll(boxesOf(shown).all, el.clientWidth, el.clientHeight, reserve()), { duration: 200 })
-  }, [rf, shown, minimapOn])
+  }, [rf, shown, minimapOn, roomy])
 
   const lonely = shown && shown.key === layoutKey && shown.sub.nodeIds.length === 1
   return (
     <>
-      <TopBar graph={graph} depth={depth} maxDepth={maxDepth} onDepth={onDepth} directOnly={directOnly}
-        onDirectOnly={onDirectOnly} hasCycle={sub.hasCycle} />
+      <TopBar graph={graph} depth={depth} maxDepth={maxDepth} onDepth={onDepth} hasCycle={sub.hasCycle} />
       <div className="dag-canvas" data-testid="dag-canvas" ref={canvasRef} {...(far ? { 'data-lod': 'far' } : {})}>
         <ArrowDefs />
         <ReactFlow
@@ -305,12 +303,12 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
             <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => rf.zoomOut({ duration: 150 })}>−</button>
             <button type="button" data-testid="fit-view" aria-label="Fit view" title="Fit graph to view" onClick={onFit}>FIT</button>
           </Panel>
-          <Panel position="bottom-right" className="dag-mapdock">
+          {roomy ? null : <Panel position="bottom-right" className="dag-mapdock">
             <button type="button" data-testid="minimap-toggle" aria-pressed={minimapOn} onClick={toggleMinimap}
               title={minimapOn ? 'Hide the minimap' : 'Show the minimap'}>{minimapOn ? 'Hide map' : 'Map'}</button>
             {minimapOn ? <MiniMap pannable zoomable className="dag-minimap" nodeClassName={minimapClass}
               nodeStrokeWidth={0} nodeBorderRadius={2} maskColor="var(--minimap-mask)" /> : null}
-          </Panel>
+          </Panel>}
         </ReactFlow>
         {lonely ? (
           <div className="dag-note">
@@ -321,7 +319,7 @@ function DagView({ graph, root, mode, pinnedId }: { graph: GraphIndex; root: str
           <span data-testid="dag-ready" data-root={shown.root} data-mode={mode} data-count={shown.sub.nodeIds.length} hidden />
         ) : null}
       </div>
-      <Legend graph={graph} />
+      <Legend graph={graph} shown={sub.nodeIds} />
       {hover ? (
         <Popover graph={graph} target={hover} onEnter={() => clearTimeout(hideT.current)} onLeave={hideNow} />
       ) : null}

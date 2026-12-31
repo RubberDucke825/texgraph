@@ -73,7 +73,7 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 
 .side-panel {
   flex: none; position: relative; min-width: 280px; overflow: hidden;
-  background: var(--surface); display: flex; flex-direction: column;
+  background: var(--bg); display: flex; flex-direction: column;
 }
 .panel-close {
   position: absolute; top: 8px; right: 8px; z-index: 20;
@@ -139,7 +139,7 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .book-root .result[data-type="corollary"] { --kind: var(--result-color, var(--c-corollary)); }
 .book-root .result[data-type="example"] { --kind: var(--result-color, var(--c-example)); }
 
-/* The header is the click target: no button chrome. Hover = tint band + "See dependencies". */
+/* The header is the click target: no button chrome. Hover = tint band + "What it needs". */
 .book-root .result-header {
   display: block; position: relative;
   margin: -0.7em -1.15em 0.35em -1.25em; padding: 0.6em 1.15em 0.3em 1.25em;
@@ -148,7 +148,7 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 }
 .book-root .result-header::before {
   /* floated so the space is reserved and nothing shifts when it appears */
-  content: "See dependencies \2192";
+  content: "What it needs \2192";
   float: right; margin: 0.2em 0 0 1em;
   font: 500 var(--text-ui-sm)/1.4 var(--font-sans); color: var(--kind-text);
   opacity: 0; transition: opacity .12s;
@@ -168,9 +168,9 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .book-root .result-body > :first-child { margin-top: 0; }
 .book-root .result-body > :last-child { margin-bottom: 0; }
 
-/* selected = ink ring (hue-neutral), and the header says where it went */
-.book-root .result.is-selected { outline: 2px solid var(--select); outline-offset: 3px; }
-.book-root .result.is-selected > .result-header::before { content: "Shown in panel"; opacity: 1; color: var(--fg-muted); }
+.book-root .result.is-selected { background: var(--kind-tint); border-color: color-mix(in oklab, var(--kind) 40%, var(--border)); }
+.book-root .result.is-selected > .result-header { background: none; }
+.book-root .result.is-selected > .result-header::before { content: none; }
 
 /* ---------- proofs ---------- */
 .book-root .proof {

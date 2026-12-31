@@ -20,6 +20,7 @@ export interface SessionSnapshot {
   mode: Mode
   pinnedId: string | null
   panelOpen: boolean
+  graphOpen?: boolean
 }
 
 export interface SessionState extends SessionSnapshot {
@@ -42,6 +43,8 @@ export interface SessionState extends SessionSnapshot {
   /** Ask the reader to scroll to + flash a block. Does not change selection. */
   jumpTo(id: string): void
   closePanel(): void
+  openGraph(): void
+  closeGraph(): void
   /** Used by URL-hash sync (C) on popstate / initial load. */
   restore(s: Partial<SessionSnapshot>): void
 }
@@ -56,6 +59,7 @@ export const useSession = create<SessionState>((set, get) => ({
   mode: 'deps',
   pinnedId: null,
   panelOpen: false,
+  graphOpen: false,
   jumpRequest: null,
   scrollRestore: null,
 
@@ -63,7 +67,7 @@ export const useSession = create<SessionState>((set, get) => ({
   openFromReader: (id, scrollTop, anchor = null) =>
     set({
       selectedId: id, originId: id, originScrollTop: scrollTop, originAnchor: anchor, trail: [id], pinnedId: null,
-      panelOpen: true,
+      panelOpen: true, graphOpen: false,
     }),
   reroot: (id) => {
     const { trail } = get()
@@ -87,8 +91,10 @@ export const useSession = create<SessionState>((set, get) => ({
   },
   setMode: (mode) => set({ mode }),
   pin: (pinnedId) => set({ pinnedId }),
-  jumpTo: (id) => set((s) => ({ jumpRequest: { id, nonce: (s.jumpRequest?.nonce ?? 0) + 1 } })),
-  closePanel: () => set({ panelOpen: false }),
+  jumpTo: (id) => set((s) => ({ graphOpen: false, jumpRequest: { id, nonce: (s.jumpRequest?.nonce ?? 0) + 1 } })),
+  closePanel: () => set({ panelOpen: false, graphOpen: false }),
+  openGraph: () => set({ graphOpen: true, pinnedId: null }),
+  closeGraph: () => set({ graphOpen: false, pinnedId: null }),
   restore: (s) =>
     set((prev) => {
       const next = { ...prev, ...s }
@@ -101,6 +107,6 @@ export const useSession = create<SessionState>((set, get) => ({
 
 /** Snapshot of the navigable state, for URL sync and tests. */
 export function snapshot(s: SessionState): SessionSnapshot {
-  const { selectedId, originId, originScrollTop, originAnchor, trail, mode, pinnedId, panelOpen } = s
-  return { selectedId, originId, originScrollTop, originAnchor, trail, mode, pinnedId, panelOpen }
+  const { selectedId, originId, originScrollTop, originAnchor, trail, mode, pinnedId, panelOpen, graphOpen } = s
+  return { selectedId, originId, originScrollTop, originAnchor, trail, mode, pinnedId, panelOpen, graphOpen }
 }

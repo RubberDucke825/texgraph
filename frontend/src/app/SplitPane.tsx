@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LS_PANEL_WIDTH, readLS, writeLS } from './storage'
 
 const MIN = 280
+const DEFAULT = 340
 const maxWidth = () => Math.floor(window.innerWidth * 0.8)
 const clamp = (w: number) => Math.max(MIN, Math.min(maxWidth(), Math.round(w)))
 
 function initialWidth(): number {
   const n = Number(readLS(LS_PANEL_WIDTH))
-  // A dense DAG is unreadable at 440 px on a wide screen: default to 38 % of the window.
-  return Number.isFinite(n) && n > 0 ? n : Math.max(440, Math.round(window.innerWidth * 0.38))
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT
 }
 
 interface Props {
@@ -71,8 +71,8 @@ export function SplitPane({ left, right, open, onClose }: Props) {
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           />
-          <aside className="side-panel" data-testid="dag-panel" style={{ width: shown }}>
-            <button className="panel-close" data-testid="panel-close" aria-label="Close panel" title="Close (Esc)" onClick={onClose}>
+          <aside className="side-panel" data-testid="notes-panel" style={{ width: shown }}>
+            <button className="panel-close" data-testid="notes-close" aria-label="Close notes" title="Close (Esc)" onClick={onClose}>
               ×
             </button>
             {right}

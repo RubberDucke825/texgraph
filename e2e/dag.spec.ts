@@ -1,7 +1,7 @@
 // DAG panel (CONTRACT 8, DECISIONS 11/14/15). Expected node sets come from /data/graph.json, never the UI.
 import { expect, test } from '@playwright/test';
-import { type G, crumbIds, dagNode, ensureClickable, dagNodeIds, expectDagNodes, gotoBook, headerOf, lastLayoutMs,
-  loadGraph, openFromReader, scrollReaderTo, toggleMode, waitRoot } from './helpers';
+import { type G, crumbIds, dagNode, ensureClickable, dagNodeIds, expectDagNodes, gotoBook, lastLayoutMs,
+  loadGraph, openFromReader, openNotes, showAll, toggleMode, waitRoot } from './helpers';
 
 // Roots come from DAG_ROOT / USEDBY_ROOT, else they are chosen from graph.json
 // (deepest dependency chain / most descendants), so the spec is book-agnostic.
@@ -19,6 +19,7 @@ test.beforeEach(async ({ page, request }) => {
   test.skip((g.deps.get(ROOT)?.size ?? 0) === 0, 'book has no edges');
   await gotoBook(page);
   await openFromReader(page, ROOT);
+  await showAll(page);
 });
 
 test('shows exactly the root and its full ancestry', async ({ page }) => {
@@ -52,11 +53,11 @@ test('layout finishes in under 500 ms', async ({ page }) => {
   expect(ms!).toBeLessThan(500);
 });
 
-test('CONTRACT 7: click on a result header to rendered DAG in under 500 ms (in-page clock)', async ({ page }) => {
+test('CONTRACT 7: "See as graph" to rendered DAG in under 500 ms (in-page clock)', async ({ page }) => {
   // measured from the click event to dag-ready[data-root] changing, so Playwright's own
   // actionability waits are excluded; uses a second root because ROOT is already open
   const other = USEDBY_ROOT !== ROOT && g.g.nodes.some((n) => n.id === USEDBY_ROOT) ? USEDBY_ROOT : g.g.nodes[0].id;
-  await scrollReaderTo(page, headerOf(page, other));
+  await openNotes(page, other);
   await page.evaluate((root) => {
     const w = window as unknown as { __t: { click: number; ready: number } };
     w.__t = { click: 0, ready: 0 };
@@ -67,7 +68,7 @@ test('CONTRACT 7: click on a result header to rendered DAG in under 500 ms (in-p
     };
     requestAnimationFrame(tick);
   }, other);
-  await headerOf(page, other).click();
+  await page.getByTestId('notes-graph').click();
   await waitRoot(page, other);
   const t = await page.evaluate(() => (window as unknown as { __t: { click: number; ready: number } }).__t);
   expect(t.click).toBeGreaterThan(0);
@@ -101,30 +102,45 @@ test('reroot from the pinned panel changes the root and adds a crumb', async ({ 
   await dagNode(page, other).click();
   await page.getByTestId('pinned').getByTestId('reroot').click();
   await waitRoot(page, other);
+  await showAll(page);
   expect(await crumbIds(page)).toEqual([ROOT, other]);
   await expectDagNodes(page, new Set([other, ...g.ancestors(other)]));
 });
 
-test('depth slider at 1 shows only the root and its direct dependencies', async ({ page }) => {
-  await page.getByTestId('depth-slider').fill('1');
-  await expectDagNodes(page, new Set([ROOT, ...g.deps.get(ROOT)!]));
+test('the graph opens one step deep, and each slider step adds the next layer', async ({ page }) => {
+  await openFromReader(page, ROOT);
+  const slider = page.getByTestId('depth-slider');
+  await expect(slider).toHaveValue('1');
+  let layer = [ROOT];
+  const want = new Set(layer);
+  for (let step = 1; step <= Math.min(3, Number(await slider.getAttribute('max'))); step++) {
+    if (step > 1) await slider.press('ArrowRight');
+    await expect(slider).toHaveValue(String(step));
+    layer = [...new Set(layer.flatMap((id) => [...g.deps.get(id)!]))].filter((id) => !want.has(id));
+    layer.forEach((id) => want.add(id));
+    await expectDagNodes(page, want);
+  }
 });
 
-test('direct-only checkbox shows only the root and its direct dependencies', async ({ page }) => {
-  await page.getByTestId('direct-only').check();
-  await expectDagNodes(page, new Set([ROOT, ...g.deps.get(ROOT)!]));
-  await page.getByTestId('direct-only').uncheck();
-  await expectDagNodes(page, new Set([ROOT, ...g.ancestors(ROOT)]));
+test('a new root starts again at one step', async ({ page }) => {
+  const other = [...g.deps.get(ROOT)!].sort((a, b) => g.ancestors(b).size - g.ancestors(a).size)[0];
+  await ensureClickable(page, other);
+  await dagNode(page, other).click();
+  await page.getByTestId('pinned').getByTestId('reroot').click();
+  await waitRoot(page, other);
+  await expectDagNodes(page, new Set([other, ...g.deps.get(other)!]));
 });
 
 test('mode toggle shows all descendants ("used by")', async ({ page }) => {
   await openFromReader(page, USEDBY_ROOT);
   await toggleMode(page);
+  await showAll(page);
   const want = new Set([USEDBY_ROOT, ...g.descendants(USEDBY_ROOT)]);
   await expectDagNodes(page, want);
   const shown = new Set(await dagNodeIds(page));
   for (const d of g.dependents.get(USEDBY_ROOT)!) expect(shown.has(d), `direct dependent ${d}`).toBe(true);
   await toggleMode(page);
+  await showAll(page);
   await expectDagNodes(page, new Set([USEDBY_ROOT, ...g.ancestors(USEDBY_ROOT)]));
 });
 

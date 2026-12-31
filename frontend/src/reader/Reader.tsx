@@ -5,6 +5,8 @@ import { needsClientMath, typesetVisible } from '../math/typeset'
 import { useSession, type ReadingAnchor } from '../state/session'
 
 const FLASH_MS = 1500
+const PICKED_ROOM = 120
+const PICKED_TOP = 16
 const HOVER_SHOW_MS = 300   // pointer rest on a cross-reference before its statement appears
 const HOVER_HIDE_MS = 150   // grace period to move the pointer from the link into the popover
 const XLINK = 'http://www.w3.org/1999/xlink'
@@ -87,6 +89,7 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
     const scroller = scrollRef.current!
     const root = rootRef.current!
     let width = scroller.clientWidth
+    let height = scroller.clientHeight
     let kept: ReadingAnchor | null = null
     let recordRaf = 0
     let putRaf = 0
@@ -110,8 +113,12 @@ export const Reader = memo(function Reader({ html, proofsCollapsed, onReady }: P
       if (--frames > 0) putRaf = requestAnimationFrame(put)
     }
     const ro = new ResizeObserver(() => {
-      if (scroller.clientWidth === width) return
+      const selected = clickedAnchor(scroller, root, root.querySelector('.result.is-selected'))
+      const covered = [kept, selected].find((a) => a && a.off < height && a.off > scroller.clientHeight - PICKED_ROOM)
+      height = scroller.clientHeight
+      if (scroller.clientWidth === width && !covered) return
       width = scroller.clientWidth
+      if (covered) kept = { ...covered, off: PICKED_TOP }
       cancelAnimationFrame(putRaf)
       frames = 3
       put()

@@ -3,7 +3,7 @@
 // Needs CLIENT_MATH_BASE_URL: a `texgraph serve <book> --math client` on its own port, e.g.
 //   uv run texgraph serve examples/sample-book --math client --out /tmp/tg-client --no-open --port 9001
 import { expect, test, type Page } from '@playwright/test';
-import { G, type Graph } from './helpers';
+import { G, showAll, type Graph } from './helpers';
 
 const BASE = process.env.CLIENT_MATH_BASE_URL;
 test.skip(!BASE, 'CLIENT_MATH_BASE_URL not set (a `texgraph serve <book> --math client`)');
@@ -62,7 +62,7 @@ test('book.html ships raw TeX and the reader typesets the math in view', async (
   await expect(page.locator(`section.result[data-node-id="${id}"] span.math.typeset mjx-container`).first()).toBeVisible();
 });
 
-test('popover and pinned statements are typeset on demand', async ({ page }) => {
+test('notes, popover and pinned statements are typeset on demand', async ({ page }) => {
   const g = new G(raw);
   // a root whose DAG contains another node with math in its statement
   const withMath = new Set(raw.nodes.filter((n) => hasMath(n.statement_html)).map((n) => n.id));
@@ -76,8 +76,14 @@ test('popover and pinned statements are typeset on demand', async ({ page }) => 
   const header = page.locator(`section.result[data-node-id="${root}"] .result-header`).first();
   await header.scrollIntoViewIfNeeded();
   await header.click();
+  const notes = page.getByTestId('notes');
+  await expect(notes).toHaveAttribute('data-root', root);
+  await expect(notes.locator('span.math:not(.typeset)')).toHaveCount(0, { timeout: 10_000 });
+  await page.getByTestId('notes-graph').click();
   await expect(page.getByTestId('dag-ready')).toHaveAttribute('data-root', root, { timeout: 10_000 });
   const node = page.locator(`[data-testid="dag-node"][data-node-id="${target}"]`);
+  await showAll(page);
+  await expect(node).toBeAttached();
   await page.getByTestId('fit-view').click();
   await node.hover();
   const pop = page.getByTestId('popover');
